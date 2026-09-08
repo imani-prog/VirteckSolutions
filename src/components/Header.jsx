@@ -22,9 +22,9 @@ export default function Header() {
   return (
     <header
       className={`sticky top-0 z-40 border-b transition-colors ${
-        scrolled ? 'bg-orange/95 backdrop-blur border-line' : 'bg-orange border-transparent'
+        scrolled ? 'bg-orange-400 backdrop-blur border-line' : 'bg-orange border-transparent'
       }`}
-      style={{ backgroundColor: 'var(--color-ink)', borderColor: scrolled ? 'var(--color-line)' : 'transparent' }}
+      style={{ backgroundColor: 'var(--color-orange-700)', borderColor: scrolled ? 'var(--color-line)' : 'transparent' }}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4">
         <a href="#top" className="flex items-center gap-2.5">

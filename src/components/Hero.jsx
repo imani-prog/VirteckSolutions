@@ -1,4 +1,5 @@
 import { SITE, waLink } from '../config'
+import HeroImage from '../assets/Laptops.jpg'
 import { WhatsAppIcon, LaptopIcon, PhoneIcon, HeadphonesIcon } from './Icons'
 
 const snapshot = [
@@ -9,7 +10,14 @@ const snapshot = [
 
 export default function Hero() {
   return (
-    <section id="top" className="border-b" style={{ backgroundColor: 'var(--color-ink)', borderColor: 'var(--color-line)' }}>
+    <section
+      id="top"
+      className="border-b bg-cover bg-center"
+      style={{
+        backgroundImage: ` url(${HeroImage})`,
+        borderColor: 'var(--color-line)',
+      }}
+    >
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-[1.1fr_0.9fr] md:py-24">
         <div className="flex flex-col justify-center">
           <h1
