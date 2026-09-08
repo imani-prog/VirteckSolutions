@@ -1,0 +1,114 @@
+// A small, consistent line-icon set drawn for this catalog — same stroke weight
+// throughout so devices, actions and marks all read as one system.
+
+const base = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'square', strokeLinejoin: 'miter' }
+
+export function LaptopIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} {...base}>
+      <rect x="6" y="7" width="20" height="13" />
+      <path d="M3 24h26l-2.5-4h-21z" />
+      <path d="M13 24h6" />
+    </svg>
+  )
+}
+
+export function PhoneIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} {...base}>
+      <rect x="9" y="4" width="14" height="24" />
+      <path d="M14 25h4" />
+    </svg>
+  )
+}
+
+export function HeadphonesIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} {...base}>
+      <path d="M6 20v-4a10 10 0 0 1 20 0v4" />
+      <rect x="4" y="19" width="5" height="8" />
+      <rect x="23" y="19" width="5" height="8" />
+    </svg>
+  )
+}
+
+export function TvIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} {...base}>
+      <rect x="4" y="6" width="24" height="16" />
+      <path d="M12 27h8" />
+      <path d="M16 22v5" />
+    </svg>
+  )
+}
+
+export function AccessoryIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} {...base}>
+      <circle cx="16" cy="16" r="5" />
+      <path d="M16 4v4M16 24v4M4 16h4M24 16h4M7.5 7.5l2.8 2.8M21.7 21.7l2.8 2.8M7.5 24.5l2.8-2.8M21.7 10.3l2.8-2.8" />
+    </svg>
+  )
+}
+
+export function WhatsAppIcon({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.39 1.26 4.81L2 22l5.41-1.36a9.86 9.86 0 0 0 4.63 1.17h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2Zm5.76 14.06c-.24.68-1.4 1.32-1.94 1.4-.5.08-1.12.11-1.81-.12-.42-.13-.95-.31-1.64-.6-2.9-1.25-4.79-4.18-4.94-4.37-.14-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.26-.29.58-.36.77-.36l.55.01c.18.01.42-.07.65.5.24.58.81 2 .88 2.15.07.14.12.31.02.5-.1.19-.15.31-.3.48-.14.17-.3.37-.43.5-.14.14-.29.29-.13.57.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.14.46.12.63-.07.17-.2.72-.84.92-1.13.19-.29.38-.24.63-.14.26.1 1.65.78 1.93.92.29.14.48.21.55.33.07.12.07.68-.17 1.37Z" />
+    </svg>
+  )
+}
+
+export function ArrowIcon({ className }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} {...base}>
+      <path d="M2 8h11M9 4l4 4-4 4" />
+    </svg>
+  )
+}
+
+export function ShieldIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} {...base}>
+      <path d="M16 4l10 4v8c0 7-4.5 10.5-10 12-5.5-1.5-10-5-10-12V8z" />
+      <path d="M11.5 16l3 3 6-6" />
+    </svg>
+  )
+}
+
+export function TruckIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} {...base}>
+      <rect x="3" y="9" width="16" height="12" />
+      <path d="M19 13h6l4 4v4h-4" />
+      <circle cx="9" cy="24" r="2.3" />
+      <circle cx="23" cy="24" r="2.3" />
+    </svg>
+  )
+}
+
+export function ChatIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} {...base}>
+      <path d="M4 6h24v16H12l-5 5v-5H4z" />
+    </svg>
+  )
+}
+
+export function WalletIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} {...base}>
+      <rect x="4" y="8" width="24" height="17" />
+      <path d="M4 13h24" />
+      <circle cx="23" cy="19" r="1.4" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export const categoryIcon = {
+  laptop: LaptopIcon,
+  phone: PhoneIcon,
+  headphones: HeadphonesIcon,
+  tv: TvIcon,
+  accessory: AccessoryIcon,
+}

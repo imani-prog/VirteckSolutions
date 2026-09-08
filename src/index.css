@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  /* Ink & panels — deep cocoa and terracotta */
+  --color-ink: #24130f;
+  --color-panel: #382019;
+  --color-panel-soft: #4a2a20;
+
+  /* Light surface — warm ivory */
+  --color-paper: #fff7ed;
+  --color-paper-raised: #ffffff;
+
+  /* Hairlines */
+  --color-line: #6b3d2d;
+  --color-line-soft: #ead8c8;
+
+  /* Text */
+  --color-text: #2d1811;
+  --color-text-soft: #765d51;
+  --color-text-inverse: #fff7ed;
+  --color-text-inverse-soft: #dcb9a5;
+
+  /* Orange — primary interactive accent */
+  --color-signal: #e85d04;
+  --color-signal-dim: #b94300;
+
+  /* WhatsApp green — reserved strictly for order/contact actions */
+  --color-order: #25d366;
+  --color-order-dim: #1da851;
+
+  /* Ember — deals / sale tags only */
+  --color-ember: #ff7a45;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background-color: var(--color-signal);
+    color: white;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  /* Spec tag — used only where content is a genuine spec/label */
+  .spec-tag {
+    font-family: var(--font-body);
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+    color: var(--color-text-soft);
+  }
+
+  .hairline {
+    border-color: var(--color-line-soft);
+  }
+
+  .hairline-dark {
+    border-color: var(--color-line);
+  }
+}
