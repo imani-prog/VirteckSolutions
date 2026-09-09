@@ -45,7 +45,7 @@ const whyPoints = [
 
 export default function AboutUs() {
   return (
-    <div className="min-h-full font-sans">
+    <div className="min-h-full">
       <section className="">
         <div className="mx-auto max-w-5xl px-6 py-16 text-center md:py-20">
           <span className="text-sm font-medium" >

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronDown, MapPin } from 'lucide-react'
 import { SITE, waLink } from '../config'
 import { WhatsAppIcon } from './Icons'
+import { Mail } from 'lucide-react'
 
 const faqs = [
   {
@@ -157,8 +158,8 @@ export default function CTASection() {
               type="submit"
               className="inline-flex w-fit items-center gap-2 bg-orange-600 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-700"
             >
-              <WhatsAppIcon className="h-4 w-4" />
-              Send message
+              <Mail className="h-4 w-4" />
+              Submit
             </button>
           </form>
         </div>
