@@ -21,10 +21,8 @@ export default function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b transition-colors ${
-        scrolled ? 'bg-orange-400 backdrop-blur border-line' : 'bg-orange border-transparent'
-      }`}
-      style={{ backgroundColor: 'var(--color-orange-700)', borderColor: scrolled ? 'var(--color-line)' : 'transparent' }}
+      className="sticky top-0 z-70 transition-colors shadow-md"
+     
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4">
         <a href="#top" className="flex items-center gap-2.5">
@@ -33,7 +31,7 @@ export default function Header() {
             <path d="M7 9 L16 23 L25 9" stroke="var(--color-signal)" strokeWidth="2.2" fill="none" />
             <circle cx="16" cy="23" r="1.6" fill="var(--color-order)" />
           </svg>
-          <span className="font-display text-[1.05rem] font-semibold tracking-tight" style={{ color: 'var(--color-text-inverse)' }}>
+          <span className="font-display text-[1.05rem] font-semibold tracking-tight" style={{ color: 'var(--color)' }}>
             Verteck Solutions
           </span>
         </a>
@@ -43,10 +41,7 @@ export default function Header() {
             <a
               key={item.href}
               href={item.href}
-              className="text-sm transition-colors"
-              style={{ color: 'var(--color-text-inverse-soft)' }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--color-text-inverse)')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--color-text-inverse-soft)')}
+              className="transition-colors font-semibold hover:text-orange-400"
             >
               {item.label}
             </a>
