@@ -1,11 +1,12 @@
 import Logo from '../assets/Logo.png'
+import { Link } from 'react-router-dom'
 
 const NAV = [
-  { label: 'Home', href: '#top' },
-  { label: 'Shop', href: '#shop' },
-  { label: 'Deals', href: '#deals' },
-  { label: 'Why Verteck', href: '#why' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', href: '/' },
+  { label: 'Shop', href: '/shop' },
+  { label: 'Deals', href: '/deals' },
+  { label: 'Why Verteck', href: '/why' },
+  { label: 'Contact', href: '/contact' },
 ]
 
 export default function Header() {
@@ -18,24 +19,21 @@ export default function Header() {
       }}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4">
-        <a href="#top" className="flex items-center gap-2.5">
+        <Link to="/" className="flex items-center gap-2.5">
           <img src={Logo} alt="Verteck Solutions" className="h-14 w-14 object-contain" />
-        </a>
+        </Link>
 
         <nav className="hidden items-right gap-8 md:flex">
           {NAV.map((item) => (
-            <a
+            <Link
               key={item.href}
-              href={item.href}
+              to={item.href}
               className="transition-colors font-semibold hover:text-orange-400"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
-        
-
-
       </div>
     </header>
   )

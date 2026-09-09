@@ -1,6 +1,7 @@
 import { SITE, waLink } from '../config'
 import HeroImage from '../assets/HeroImage.png'
 import { ChatIcon, LaptopIcon, ShieldIcon, WhatsAppIcon } from './Icons'
+import { Link } from 'react-router-dom'
 
 const services = [
   { Icon: LaptopIcon, title: 'Electronics', description: 'Quality devices and accessories' },
@@ -48,13 +49,13 @@ export default function Hero() {
               <WhatsAppIcon className="h-4 w-4" />
               Talk to a specialist
             </a>
-            <a
-              href="#contact"
+            <Link
+              to="/shop"
               className="inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm font-medium transition-colors"
               style={{ borderColor: 'var(--color-signal)', color: 'var(--color-signal)' }}
             >
               Explore our services
-            </a>
+            </Link>
           </div>
 
           <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t pt-6" style={{ borderColor: 'var(--color-line-soft)' }}>
