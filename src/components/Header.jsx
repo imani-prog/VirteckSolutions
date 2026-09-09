@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { SITE, waLink } from '../config'
+import Logo from '../assets/Logo.png'
 import { WhatsAppIcon } from './Icons'
 
 const NAV = [
@@ -21,19 +22,12 @@ export default function Header() {
 
   return (
     <header
-      className="sticky top-0 z-70 transition-colors shadow-md"
+      className="sticky top-0 z-70 transition-colors shadow-md "
      
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4">
         <a href="#top" className="flex items-center gap-2.5">
-          <svg viewBox="0 0 32 32" className="h-7 w-7">
-            <rect width="32" height="32" rx="6" fill="var(--color-ink)" stroke="var(--color-signal)" strokeWidth="1.5" />
-            <path d="M7 9 L16 23 L25 9" stroke="var(--color-signal)" strokeWidth="2.2" fill="none" />
-            <circle cx="16" cy="23" r="1.6" fill="var(--color-order)" />
-          </svg>
-          <span className="font-display text-[1.05rem] font-semibold tracking-tight" style={{ color: 'var(--color)' }}>
-            Verteck Solutions
-          </span>
+          <img src={Logo} alt="Verteck Solutions" className="h-14 w-14 object-contain" />
         </a>
 
         <nav className="hidden items-center gap-8 md:flex">
