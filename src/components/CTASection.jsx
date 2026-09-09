@@ -20,6 +20,14 @@ const faqs = [
     question: 'How quickly will I get a response?',
     answer: 'We usually respond on WhatsApp within a few minutes during business hours.',
   },
+  {
+    question: 'What payment methods do you accept?',
+    answer: 'We accept M-Pesa, bank transfer, and cash. Payment is confirmed over WhatsApp before any work begins or product is delivered.',
+  },
+  {
+    question: 'Do you offer a warranty on your products?',
+    answer: 'Yes, we offer a standard warranty on all our products. Please check the product details for specific warranty information.',
+  }
 ]
 
 export default function CTASection() {
@@ -51,10 +59,10 @@ export default function CTASection() {
           loading="lazy"
           referrerPolicy="strict-origin-when-cross-origin"
         />
-        <div className="absolute left-5 top-5 max-w-xs bg-white px-5 py-4 shadow-lg sm:left-[12%] sm:top-8">
-          <p className="text-xs font-medium text-orange-600">Our store</p>
+        <div className="absolute bottom-5 left-5 max-w-xs bg-white px-5 py-4 shadow-lg sm:bottom-8 sm:left-[12%]">
+          <p className="text-sm font-medium text-orange-600">Our store</p>
           <h1 className="mt-2 font-display text-lg font-semibold">Visit us in Nairobi</h1>
-          <p className="mt-1 text-sm text-gray-600">Iconic Business Plaza</p>
+          <p className="mt-1 text-sm text-gray-600">00100 Moi Avenue, Iconic Business Plaza</p>
           <a
             href="https://www.google.com/maps/search/?api=1&query=ICONIC+BUSINESS+PLAZA+Nairobi"
             target="_blank"
