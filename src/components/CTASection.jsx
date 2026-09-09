@@ -59,7 +59,7 @@ export default function CTASection() {
           loading="lazy"
           referrerPolicy="strict-origin-when-cross-origin"
         />
-        <div className="absolute bottom-5 left-5 max-w-xs bg-white px-5 py-4 shadow-lg sm:bottom-8 sm:left-[12%]">
+        {/* <div className="absolute bottom-5 right-5 max-w-xs bg-white px-5 py-4 shadow-lg md:bottom-auto md:left-[calc(12%+330px)] md:right-auto md:top-8">
           <p className="text-sm font-medium text-orange-600">Our store</p>
           <h1 className="mt-2 font-display text-lg font-semibold">Visit us in Nairobi</h1>
           <p className="mt-1 text-sm text-gray-600">00100 Moi Avenue, Iconic Business Plaza</p>
@@ -72,7 +72,7 @@ export default function CTASection() {
             <MapPin className="h-3.5 w-3.5 text-orange-600" />
             Get directions
           </a>
-        </div>
+        </div> */}
       </div>
 
       <div className="mx-auto grid max-w-5xl gap-12 px-6 py-16 lg:grid-cols-2 lg:gap-10">
