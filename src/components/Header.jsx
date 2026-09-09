@@ -22,15 +22,18 @@ export default function Header() {
 
   return (
     <header
-      className="sticky top-0 z-70 transition-colors shadow-md "
-     
+      className="sticky top-0 z-[70] border-b bg-white shadow-md transition-colors"
+      style={{
+        backgroundColor: 'var(--color-paper-raised)',
+        borderColor: 'var(--color-line-soft)',
+      }}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-4">
         <a href="#top" className="flex items-center gap-2.5">
           <img src={Logo} alt="Verteck Solutions" className="h-14 w-14 object-contain" />
         </a>
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-right gap-8 md:flex">
           {NAV.map((item) => (
             <a
               key={item.href}
@@ -41,17 +44,9 @@ export default function Header() {
             </a>
           ))}
         </nav>
+        
 
-        <a
-          href={waLink(`Hi ${SITE.name}, I'd like to ask about your products.`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hidden items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-white transition-transform hover:scale-[1.02] sm:flex"
-          style={{ backgroundColor: 'var(--color-order)' }}
-        >
-          <WhatsAppIcon className="h-4 w-4" />
-          Order on WhatsApp
-        </a>
+
       </div>
     </header>
   )
