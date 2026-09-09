@@ -2,10 +2,10 @@
 export const WHATSAPP_NUMBER = '254743669252'
 
 export const SITE = {
-  name: 'Verteck Solutions',
+  name: 'Virteck Solutions',
   tagline: 'Genuine electronics, ordered straight on WhatsApp',
   city: 'Nairobi, Kenya',
-  email: 'orders@verteck.co.ke',
+  email: 'orders@virteck.co.ke',
   phone: '254743669252',
   phoneDisplay: '+254743669252',
 }
