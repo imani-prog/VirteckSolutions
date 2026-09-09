@@ -9,6 +9,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { SITE, waLink } from '../config'
+import LaptopAboutImage from '../assets/LaptopBG.jpeg'
 
 const ink = '#181310'
 const paper = '#FFF9F5'
@@ -20,17 +21,17 @@ const services = [
   {
     Icon: ShoppingBag,
     title: 'Electronics Sales',
-    body: 'Laptops, smartphones, audio equipment, TVs and accessories — genuine stock, ordered directly through WhatsApp.',
+    body: 'Laptops, smartphones, audio equipment, TVs and accessories  genuine stock, ordered directly through WhatsApp.',
   },
   {
     Icon: Wrench,
     title: 'Hardware Repair',
-    body: 'Diagnostics and repair for laptops, desktops and peripherals — screen replacements, part swaps, and troubleshooting.',
+    body: 'Diagnostics and repair for laptops, desktops and peripherals  screen replacements, part swaps, and troubleshooting.',
   },
   {
     Icon: Headset,
     title: 'IT Support',
-    body: 'Ongoing technical support for individuals and businesses — setup, maintenance, and day-to-day IT problem solving.',
+    body: 'Ongoing technical support for individuals and businesses  setup, maintenance, and day-to-day IT problem solving.',
   },
 ]
 
@@ -47,18 +48,27 @@ export default function AboutUs() {
   return (
     <div className="min-h-full">
       <section className="">
-        <div className="mx-auto max-w-5xl px-6 py-16 text-center md:py-20">
-          <span className="text-sm font-medium" >
+        <div className="mx-auto grid max-w-7xl gap-8 px-6 py-16 md:grid-cols-2 md:items-center md:py-20">
+          <span className="text-center text-orange-600 text-4xl font-medium md:col-span-2">
             About Virteck Solutions
           </span>
-          <h1 className="mx-auto mt-5 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-            Electronics, repairs, and IT support — all in one place.
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed">
-            Verteck Solutions is a Nairobi-based technology company. We sell genuine electronics,
-            repair hardware when it breaks down, and provide ongoing IT support — so you have one
-            team to turn to for the devices you buy and the problems that come up after.
-          </p>
+          <div className="text-left">
+            <h1 className="font-semibold leading-tight tracking-tight sm:text-4xl">
+              Electronics, repairs, and IT support all in one place.
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-gray-700">
+              Virteck Solutions is a Nairobi-based technology company. We sell genuine electronics,
+              repair hardware when it breaks down, and provide ongoing IT support so you have one
+              team to turn to for the devices you buy and the problems that come up after.
+            </p>
+          </div>
+          <div className="overflow-hidden rounded-2xl border border-gray-200">
+            <img
+              src={LaptopAboutImage}
+              alt="Laptops and technology products in the Verteck Solutions showroom"
+              className="aspect-[4/3] h-full w-full object-cover"
+            />
+          </div>
         </div>
       </section>
 
@@ -70,8 +80,8 @@ export default function AboutUs() {
               <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg">
                 <Icon className="h-5 w-5 text-orange-600" strokeWidth={1.75} />
               </span>
-              <h3 className="mt-4 text-base font-semibold" style={{ color: ink }}>{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed" style={{ color: textSoft }}>{body}</p>
+              <h3 className="mt-4 text-base font-semibold">{title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed">{body}</p>
             </div>
           ))}
         </div>
@@ -81,7 +91,7 @@ export default function AboutUs() {
         <div className="mx-auto max-w-5xl px-6 py-14 text-center">
           <h2 className="text-2xl font-semibold sm:text-3xl" >Who we are</h2>
           <div className="mx-auto mt-6 max-w-3xl space-y-4 text-sm leading-relaxed" >
-            <p>We started Verteck Solutions to close a gap we kept running into: shops that sell electronics rarely fix them, and repair shops rarely sell genuine stock. We do both — plus the ongoing IT support that keeps devices running well after the sale or repair.</p>
+            <p>We started Verteck Solutions to close a gap we kept running into: shops that sell electronics rarely fix them, and repair shops rarely sell genuine stock. We do both plus the ongoing IT support that keeps devices running well after the sale or repair.</p>
             <p>Whether you&apos;re buying a laptop, bringing in a device that&apos;s stopped working, or need a hand keeping your office systems running, it&apos;s the same team and the same WhatsApp conversation from start to finish.</p>
           </div>
         </div>
