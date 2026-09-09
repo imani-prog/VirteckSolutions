@@ -47,16 +47,16 @@ const whyPoints = [
 
 export default function AboutUs() {
   return (
-    <div style={{ backgroundColor: paper, color: ink }} className="min-h-full font-sans">
-      <section style={{ backgroundColor: ink, borderColor: line }} className="border-b">
+    <div className="min-h-full font-sans">
+      <section className="">
         <div className="mx-auto max-w-5xl px-6 py-16 md:py-20">
-          <span className="inline-block rounded-full px-3 py-1 text-xs font-medium tracking-wide text-white" style={{ backgroundColor: orange }}>
-            About Verteck Solutions
+          <span className=" font-medium" >
+            About Virteck Solutions
           </span>
-          <h1 className="mt-5 max-w-2xl text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">
+          <h1 className="mt-5 max-w-2xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
             Electronics, repairs, and IT support — all in one place.
           </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed" style={{ color: textInverseSoft }}>
+          <p className="mt-4 max-w-xl text-base leading-relaxed">
             Verteck Solutions is a Nairobi-based technology company. We sell genuine electronics,
             repair hardware when it breaks down, and provide ongoing IT support — so you have one
             team to turn to for the devices you buy and the problems that come up after.
@@ -65,12 +65,12 @@ export default function AboutUs() {
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-14">
-        <h2 className="text-xl font-semibold" style={{ color: ink }}>What we do</h2>
+        <h2 className="text-xl font-semibold" >What we do</h2>
         <div className="mt-7 grid gap-5 sm:grid-cols-3">
           {services.map(({ Icon, title, body }) => (
-            <div key={title} className="rounded-xl border p-5" style={{ borderColor: lineSoft, backgroundColor: '#ffffff' }}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg" style={{ backgroundColor: '#FDEBDD', color: orange }}>
-                <Icon className="h-5 w-5" strokeWidth={1.75} />
+            <div key={title} className="rounded-xl border border-gray-200 p-5" >
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg">
+                <Icon className="h-5 w-5 text-orange-600" strokeWidth={1.75} />
               </span>
               <h3 className="mt-4 text-sm font-semibold" style={{ color: ink }}>{title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed" style={{ color: textSoft }}>{body}</p>
@@ -79,45 +79,45 @@ export default function AboutUs() {
         </div>
       </section>
 
-      <section className="border-y" style={{ borderColor: lineSoft, backgroundColor: '#ffffff' }}>
+      <section className="" >
         <div className="mx-auto grid max-w-5xl gap-8 px-6 py-14 md:grid-cols-[0.9fr_1.1fr]">
-          <h2 className="text-xl font-semibold" style={{ color: ink }}>Who we are</h2>
-          <div className="space-y-4 text-sm leading-relaxed" style={{ color: textSoft }}>
+          <h2 className="text-xl font-semibold" >Who we are</h2>
+          <div className="space-y-4 text-sm leading-relaxed" >
             <p>We started Verteck Solutions to close a gap we kept running into: shops that sell electronics rarely fix them, and repair shops rarely sell genuine stock. We do both — plus the ongoing IT support that keeps devices running well after the sale or repair.</p>
             <p>Whether you&apos;re buying a laptop, bringing in a device that&apos;s stopped working, or need a hand keeping your office systems running, it&apos;s the same team and the same WhatsApp conversation from start to finish.</p>
           </div>
         </div>
       </section>
 
-      <section className="border-y" style={{ borderColor: lineSoft, backgroundColor: '#ffffff' }}>
+      <section className="" >
         <div className="mx-auto max-w-5xl px-6 py-14">
-          <h2 className="text-xl font-semibold" style={{ color: ink }}>Brands we deal with</h2>
-          <p className="mt-2 text-sm" style={{ color: textSoft }}>We sell and service devices from brands including:</p>
+          <h2 className="text-xl font-semibold">Brands we deal with</h2>
+          <p className="mt-2 text-sm">We sell and service devices from brands including:</p>
           <div className="mt-6 flex flex-wrap gap-3">
             {brands.map((brand) => <span key={brand} className="rounded-full border px-4 py-2 text-sm font-medium" style={{ borderColor: lineSoft, color: ink, backgroundColor: paper }}>{brand}</span>)}
           </div>
-          <p className="mt-4 text-xs" style={{ color: textSoft }}>Don&apos;t see your brand? Ask us on WhatsApp — we can usually still help with sales or repair.</p>
+          <p className="mt-4 text-xs">Don&apos;t see your brand? Ask us on WhatsApp — we can usually still help with sales or repair.</p>
         </div>
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-14">
-        <h2 className="text-xl font-semibold" style={{ color: ink }}>Why choose Verteck</h2>
+        <h2 className="text-xl font-semibold">Why choose Verteck</h2>
         <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {whyPoints.map(({ Icon, title, body }) => (
-            <div key={title} className="border-t pt-4" style={{ borderColor: lineSoft }}>
+            <div key={title} className="rounded-xl border border-gray-200 p-5">
               <Icon className="h-6 w-6" style={{ color: orange }} strokeWidth={1.75} />
-              <h3 className="mt-3 text-sm font-medium" style={{ color: ink }}>{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed" style={{ color: textSoft }}>{body}</p>
+              <h3 className="mt-3 text-sm font-medium" >{title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed">{body}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section style={{ backgroundColor: ink }}>
+      <section >
         <div className="mx-auto flex max-w-5xl flex-col items-start gap-6 px-6 py-14 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-white">Buying, repairing, or need IT support?</h2>
-            <p className="mt-2 text-sm" style={{ color: textInverseSoft }}>Tell us what you need on WhatsApp and we&apos;ll take it from there.</p>
+            <h2 className="text-xl font-semibold ">Buying, repairing, or need IT support?</h2>
+            <p className="mt-2 text-sm" >Tell us what you need on WhatsApp and we&apos;ll take it from there.</p>
           </div>
           <a href={waLink(`Hi ${SITE.name}, I would like to ask about your electronics, repair or IT support services.`)} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white transition-transform hover:scale-[1.02]" style={{ backgroundColor: orange }}>
             Chat on WhatsApp
