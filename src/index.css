@@ -40,8 +40,8 @@
     scroll-behavior: smooth;
   }
   body {
-    background-color: var(--color-paper);
-    color: var(--color-text);
+    
+    
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
   }
