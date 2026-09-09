@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react'
-import { SITE, waLink } from '../config'
 import Logo from '../assets/Logo.png'
-import { WhatsAppIcon } from './Icons'
 
 const NAV = [
+  { label: 'Home', href: '#top' },
   { label: 'Shop', href: '#shop' },
   { label: 'Deals', href: '#deals' },
   { label: 'Why Verteck', href: '#why' },
@@ -11,15 +9,6 @@ const NAV = [
 ]
 
 export default function Header() {
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
   return (
     <header
       className="sticky top-0 z-[70] border-b bg-white shadow-md transition-colors"
