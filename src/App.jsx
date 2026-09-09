@@ -1,6 +1,5 @@
 import Header from './components/Header'
 import Hero from './components/Hero'
-import Categories from './components/Categories'
 import DealsStrip from './components/DealsStrip'
 import ProductGrid from './components/ProductGrid'
 import WhyUs from './components/WhyUs'
@@ -25,7 +24,7 @@ function HomePage() {
 }
 
 function ShopPage() {
-  return <Page includeFooter><Categories /><ProductGrid /></Page>
+  return <Page includeFooter><ProductGrid /></Page>
 }
 
 function DealsPage() {
