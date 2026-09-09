@@ -1,6 +1,12 @@
 import { SITE, waLink } from '../config'
 import HeroImage from '../assets/HeroImage.png'
-import { WhatsAppIcon } from './Icons'
+import { ChatIcon, LaptopIcon, ShieldIcon, WhatsAppIcon } from './Icons'
+
+const services = [
+  { Icon: LaptopIcon, title: 'Electronics', description: 'Quality devices and accessories' },
+  { Icon: ShieldIcon, title: 'Hardware repairs', description: 'Reliable fixes for your devices' },
+  { Icon: ChatIcon, title: 'IT support', description: 'Practical help when you need it' },
+]
 
 export default function Hero() {
   return (
@@ -8,45 +14,54 @@ export default function Hero() {
       <div className="mx-auto grid max-w-8xl gap-4 px-5 py-12 sm:py-16 md:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] md:gap-16 md:py-20">
 
         <div className="flex flex-col md:py-6">
-          <p className="spec-tag font-semibold uppercase" style={{ color: 'var(--color-signal)' }}>
-            Genuine tech, simply delivered
+          <p className="font-semibold uppercase" style={{ color: 'var(--color-signal)' }}>
+            Technology, repairs and support
           </p>
           <h1
             className="mt-4 font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
-            style={{ color: 'var(--color-text)' }}
           >
-            Tech that moves with you.
+            Your trusted partner for better tech.
           </h1>
-          <p className="mt-5 max-w-lg text-base leading-relaxed" style={{ color: 'var(--color-text-soft)' }}>
-            Browse genuine laptops, phones and everyday gadgets. Choose what you need, then order
-            directly from us on WhatsApp with no accounts or complicated checkout.
+          <p className="mt-5 max-w-lg text-base leading-relaxed" >
+            Shop genuine electronics, get your hardware repaired, and keep your technology running
+            with dependable IT support from a team that understands your needs.
           </p>
+
+          <div className="mt-7 grid gap-3 sm:grid-cols-3 md:max-w-2xl">
+            {services.map(({ Icon, title, description }) => (
+              <div key={title} className="rounded-xl border border-gray-300  p-3">
+                <Icon className="h-5 w-5 text-orange-600" />
+                <p className="mt-3 text-sm font-semibold">{title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-gray-600">{description}</p>
+              </div>
+            ))}
+          </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
-              href={waLink(`Hi ${SITE.name}, I'd like to place an order.`)}
+              href={waLink(`Hi ${SITE.name}, I'd like to ask about your electronics, repair or IT support services.`)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white transition-transform hover:scale-[1.02]"
               style={{ backgroundColor: 'var(--color-order)' }}
             >
               <WhatsAppIcon className="h-4 w-4" />
-              Order on WhatsApp
+              Talk to a specialist
             </a>
             <a
-              href="#shop"
+              href="#contact"
               className="inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm font-medium transition-colors"
               style={{ borderColor: 'var(--color-signal)', color: 'var(--color-signal)' }}
             >
-              Browse the catalog
+              Explore our services
             </a>
           </div>
 
           <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t pt-6" style={{ borderColor: 'var(--color-line-soft)' }}>
             {[
-              ['48hr', 'Nairobi delivery'],
-              ['100%', 'Genuine products'],
-              ['1–12mo', 'Warranty on stock'],
+              ['Quality', 'Genuine electronics'],
+              ['Skilled', 'Hardware repairs'],
+              ['Reliable', 'IT support'],
             ].map(([stat, label]) => (
               <div key={label}>
                 <p className="font-display text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{stat}</p>
