@@ -10,9 +10,9 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 function Page({ children, includeFooter = false }) {
   return (
-    <div className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <Header />
-      <main>{children}</main>
+      <main className="flex flex-1 flex-col">{children}</main>
       {includeFooter && <Footer />}
       <WhatsAppFloatingButton />
     </div>

@@ -3,13 +3,13 @@ import { WhatsAppIcon } from './Icons'
 
 export default function CTASection() {
   return (
-    <section style={{ backgroundColor: 'var(--color-ink)' }}>
+    <section >
       <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-5 py-16 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-semibold" style={{ color: 'var(--color-text-inverse)' }}>
+          <h2 className="font-display text-2xl font-semibold">
             Seen something you like?
           </h2>
-          <p className="mt-2 text-sm" style={{ color: 'var(--color-text-inverse-soft)' }}>
+          <p className="mt-2 text-sm" >
             Send us the product name on WhatsApp and we'll confirm stock and price in minutes.
           </p>
         </div>
