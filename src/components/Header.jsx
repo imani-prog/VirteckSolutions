@@ -5,7 +5,7 @@ const NAV = [
   { label: 'Home', href: '/' },
   { label: 'Shop', href: '/shop' },
   { label: 'Deals', href: '/deals' },
-  { label: 'Why Verteck', href: '/why' },
+  { label: 'About Us', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ]
 

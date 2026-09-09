@@ -2,7 +2,7 @@ import Header from './components/Header'
 import Hero from './components/Hero'
 import DealsStrip from './components/DealsStrip'
 import ProductGrid from './components/ProductGrid'
-import WhyUs from './components/WhyUs'
+import AboutUs from './components/AboutUs'
 import CTASection from './components/CTASection'
 import Footer from './components/Footer'
 import WhatsAppFloatingButton from './components/WhatsAppFloatingButton'
@@ -31,8 +31,8 @@ function DealsPage() {
   return <Page includeFooter><DealsStrip /></Page>
 }
 
-function WhyPage() {
-  return <Page includeFooter><WhyUs /></Page>
+function AboutPage() {
+  return <Page includeFooter><AboutUs /></Page>
 }
 
 function ContactPage() {
@@ -46,7 +46,8 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/shop" element={<ShopPage />} />
         <Route path="/deals" element={<DealsPage />} />
-        <Route path="/why" element={<WhyPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/why" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
