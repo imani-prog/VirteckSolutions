@@ -5,13 +5,14 @@ import {
   ShieldCheck,
   ShoppingBag,
   Truck,
-  Wallet,
   Wrench,
 } from 'lucide-react'
 import { SITE, waLink } from '../config'
+import { Link } from 'react-router-dom'
 import LaptopAboutImage from '../assets/LaptopBG.jpeg'
 import OurImage from '../assets/Iphones.jpeg'
 import SmartwatchImage from '../assets/SmartWatch.jpeg'
+import HardwareRepairImage from '../assets/HardwareRepair.jpeg'
 import AppleLogo from '../assets/Apple.jpeg'
 import DellLogo from '../assets/dell-logo-1.svg'
 import HisenseLogo from '../assets/Hisense.jpeg'
@@ -29,9 +30,6 @@ import LgLogo from '../assets/LG Logo.jpeg'
 
 
 
-const ink = '#181310'
-const paper = '#FFF9F5'
-const lineSoft = '#F0DFD2'
 const orange = '#E8590C'
 
 const services = [
@@ -188,16 +186,47 @@ export default function AboutUs() {
         </div>
       </section>
 
-      <section >
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 px-6 py-14 text-center">
-          <div>
-            <h2 className="text-2xl font-semibold sm:text-3xl">Buying, repairing, or need IT support?</h2>
-            <p className="mt-2 text-sm" >Tell us what you need on WhatsApp and we&apos;ll take it from there.</p>
+      <section>
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:grid-cols-2 md:gap-16">
+          <div className="text-left">
+            <p className="text-sm font-semibold uppercase tracking-wide text-orange-600">Technology with purpose</p>
+            <h2 className="mt-3 max-w-xl text-3xl font-semibold leading-tight sm:text-4xl">
+              Keeping our community connected and moving forward.
+            </h2>
+            <div className="mt-5 max-w-xl space-y-4 text-sm leading-relaxed text-gray-700">
+              <p>
+                When a device stops working, it can interrupt school, business, communication, and everyday life. Our repair team helps individuals, families, and local businesses get back to what matters with practical, dependable technical support.
+              </p>
+              <p>
+                By repairing devices whenever possible, we help our customers save money, reduce unnecessary waste, and keep useful technology in the community for longer. Every repair is an opportunity to build confidence, restore productivity, and make reliable technology more accessible.
+              </p>
+            </div>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <a
+                href={waLink(`Hi ${SITE.name}, I would like to ask about your electronics, repair or IT support services.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white transition-transform hover:scale-[1.02] sm:w-auto"
+                style={{ backgroundColor: orange }}
+              >
+                Chat on WhatsApp
+                <ArrowRight className="h-4 w-4" strokeWidth={2} />
+              </a>
+              <Link
+                to="/contact"
+                className="inline-flex w-full items-center justify-center rounded-full border border-orange-600 px-6 py-3 text-sm font-medium text-orange-700 transition-colors hover:bg-orange-100 sm:w-auto"
+              >
+                Contact us
+              </Link>
+            </div>
           </div>
-          <a href={waLink(`Hi ${SITE.name}, I would like to ask about your electronics, repair or IT support services.`)} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white transition-transform hover:scale-[1.02]" style={{ backgroundColor: orange }}>
-            Chat on WhatsApp
-            <ArrowRight className="h-4 w-4" strokeWidth={2} />
-          </a>
+          <div className="overflow-hidden rounded-2xl border border-gray-200">
+            <img
+              src={HardwareRepairImage}
+              alt="Technician repairing a laptop"
+              className="aspect-[4/3] h-full w-full object-contain"
+            />
+          </div>
         </div>
       </section>
     </div>
