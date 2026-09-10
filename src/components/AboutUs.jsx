@@ -10,6 +10,9 @@ import {
 } from 'lucide-react'
 import { SITE, waLink } from '../config'
 import LaptopAboutImage from '../assets/LaptopBG.jpeg'
+import OurImage from '../assets/Iphones.jpeg'
+import SmartwatchImage from '../assets/SmartWatch.jpeg'
+
 
 const ink = '#181310'
 const paper = '#FFF9F5'
@@ -78,21 +81,40 @@ export default function AboutUs() {
           {services.map(({ Icon, title, body }) => (
             <div key={title} className="rounded-xl border border-gray-200 p-5 text-center" >
               <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg">
-                <Icon className="h-5 w-5 text-orange-600" strokeWidth={1.75} />
+                <Icon className="h-6 w-6 text-orange-600 font-medium" strokeWidth={1.75} />
               </span>
               <h3 className="mt-4 text-base font-semibold">{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed">{body}</p>
+              <p className="mt-1.5 text-sm text-gray-700 leading-relaxed">{body}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="" >
-        <div className="mx-auto max-w-5xl px-6 py-14 text-center">
-          <h2 className="text-2xl font-semibold sm:text-3xl" >Who we are</h2>
-          <div className="mx-auto mt-6 max-w-3xl space-y-4 text-sm leading-relaxed" >
-            <p>We started Verteck Solutions to close a gap we kept running into: shops that sell electronics rarely fix them, and repair shops rarely sell genuine stock. We do both plus the ongoing IT support that keeps devices running well after the sale or repair.</p>
-            <p>Whether you&apos;re buying a laptop, bringing in a device that&apos;s stopped working, or need a hand keeping your office systems running, it&apos;s the same team and the same WhatsApp conversation from start to finish.</p>
+      <section>
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-6 py-14 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)_minmax(0,0.8fr)]">
+          <div className="overflow-hidden ">
+            <img
+              src={SmartwatchImage}
+              alt="Smartwatch and technology accessories"
+              className="aspect-[4/3] h-full w-full object-contain"
+            />
+          </div>
+
+          <div className="text-center">
+            <h2 className="text-2xl font-semibold sm:text-3xl">Who we are</h2>
+            <p className="mt-3">We are a team of experts in the field of technology and IT support.</p>
+            <div className="mx-auto mt-6 max-w-3xl space-y-4 text-sm leading-relaxed text-gray-700">
+              <p>We started Virteck Solutions to close a gap we kept running into: shops that sell electronics rarely fix them, and repair shops rarely sell genuine stock. We do both plus the ongoing IT support that keeps devices running well after the sale or repair.</p>
+              <p>Whether you&apos;re buying a laptop, bringing in a device that&apos;s stopped working, or need a hand keeping your office systems running, it&apos;s the same team and the same WhatsApp conversation from start to finish.</p>
+            </div>
+          </div>
+
+          <div className="overflow-hidden">
+            <img
+              src={OurImage}
+              alt="Smartphones and technology products"
+              className="aspect-[4/3] h-full w-full object-contain"
+            />
           </div>
         </div>
       </section>
