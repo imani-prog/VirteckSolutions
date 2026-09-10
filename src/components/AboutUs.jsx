@@ -12,13 +12,27 @@ import { SITE, waLink } from '../config'
 import LaptopAboutImage from '../assets/LaptopBG.jpeg'
 import OurImage from '../assets/Iphones.jpeg'
 import SmartwatchImage from '../assets/SmartWatch.jpeg'
+import AppleLogo from '../assets/Apple.jpeg'
+import DellLogo from '../assets/dell-logo-1.svg'
+import HisenseLogo from '../assets/Hisense.jpeg'
+import HpLogo from '../assets/HP-Logo-3.svg'
+import SamsungLogo from '../assets/Samsung.jpeg'
+import SonyLogo from '../assets/Sony.jpeg'
+import PlaystationLogo from '../assets/PlayStation.jpeg'
+import SkyworthLogo from '../assets/Skyworth.jpeg'
+import TclLogo from '../assets/TCL.jpeg'
+import TecnoLogo from '../assets/Tecno.jpeg'
+import XiaomiLogo from '../assets/Xiaomi.jpeg'
+import LenovoLogo from '../assets/lenovo.jpeg'
+import AsusLogo from '../assets/Asus.jpeg'
+import LgLogo from '../assets/LG Logo.jpeg'
+
 
 
 const ink = '#181310'
 const paper = '#FFF9F5'
 const lineSoft = '#F0DFD2'
 const orange = '#E8590C'
-const textSoft = '#6b5c50'
 
 const services = [
   {
@@ -38,7 +52,22 @@ const services = [
   },
 ]
 
-const brands = ['HP', 'Apple', 'Dell', 'Samsung', 'Tecno', 'Sony', 'Anker', 'TCL', 'Hisense', 'Skyworth']
+const brands = [
+  { name: 'HP', logo: HpLogo },
+  { name: 'Lenovo', logo: LenovoLogo },
+  { name: 'Apple', logo: AppleLogo },
+  { name: 'Dell', logo: DellLogo },
+  { name: 'Samsung', logo: SamsungLogo },
+  { name: 'Asus', logo: AsusLogo },
+  { name: 'Tecno', logo: TecnoLogo },
+  { name: 'Sony', logo: SonyLogo },
+  { name: 'Playstation', logo: PlaystationLogo },
+  { name: 'TCL', logo: TclLogo },
+  { name: 'Hisense', logo: HisenseLogo },
+  { name: 'Skyworth', logo: SkyworthLogo },
+  { name: 'Xiaomi', logo: XiaomiLogo },
+  { name: 'LG', logo: LgLogo },
+]
 
 const whyPoints = [
   { Icon: ShieldCheck, title: 'Genuine products, honest repairs', body: 'Electronics sold and hardware repaired the right way, with parts and stock we stand behind.' },
@@ -105,7 +134,7 @@ export default function AboutUs() {
             <p className="mt-3">We are a team of experts in the field of technology and IT support.</p>
             <div className="mx-auto mt-6 max-w-3xl space-y-4 text-sm leading-relaxed text-gray-700">
               <p>We started Virteck Solutions to close a gap we kept running into: shops that sell electronics rarely fix them, and repair shops rarely sell genuine stock. We do both plus the ongoing IT support that keeps devices running well after the sale or repair.</p>
-              <p>Whether you&apos;re buying a laptop, bringing in a device that&apos;s stopped working, or need a hand keeping your office systems running, it&apos;s the same team and the same WhatsApp conversation from start to finish.</p>
+              <p>Whether you&apos;re buying a laptop, bringing in a device that&apos;s stopped working, or need a hand keeping your office systems running, it&apos;s the same team and the same conversation from start to finish.</p>
             </div>
           </div>
 
@@ -124,9 +153,25 @@ export default function AboutUs() {
           <h2 className="text-2xl font-semibold sm:text-3xl">Brands we deal with</h2>
           <p className="mt-3 text-sm">We sell and service devices from brands including:</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {brands.map((brand) => <span key={brand} className="rounded-full border px-4 py-2 text-sm font-medium" style={{ borderColor: lineSoft, color: ink, backgroundColor: paper }}>{brand}</span>)}
+            {brands.map(({ name, logo }) => (
+              <span
+                key={name}
+                className="flex h-28 w-28 items-center justify-center  px-3 py-2"
+                
+              >
+                {logo ? (
+                  <img
+                    src={logo}
+                    alt={`${name} logo`}
+                    className="max-h-30 w-full object-contain"
+                  />
+                ) : (
+                  <span className="text-sm font-semibold" >{name}</span>
+                )}
+              </span>
+            ))}
           </div>
-          <p className="mt-4 text-xs">Don&apos;t see your brand? Ask us on WhatsApp — we can usually still help with sales or repair.</p>
+          <p className="mt-4 text-sm">Don&apos;t see your brand? Ask us on WhatsApp — we can usually still help with sales or repair.</p>
         </div>
       </section>
 
