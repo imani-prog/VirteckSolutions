@@ -71,9 +71,9 @@ const brands = [
 
 const whyPoints = [
   { Icon: ShieldCheck, title: 'Genuine products, honest repairs', body: 'Electronics sold and hardware repaired the right way, with parts and stock we stand behind.' },
-  { Icon: Truck, title: 'Nairobi-wide service', body: 'From sales delivery to on-site or drop-off repairs, we serve Nairobi and its surrounding areas.' },
-  { Icon: MessageCircle, title: 'A real person on WhatsApp', body: 'No call centres or ticket queues — you talk directly to the team handling your order or repair.' },
-  { Icon: Wallet, title: 'Pay your way', body: 'M-Pesa, bank transfer, or cash — confirmed simply, over WhatsApp.' },
+  { Icon: Truck, title: 'Countrywide Delivery', body: 'We deliver to all parts of the country, ensuring your electronics reach you safely.' },
+  { Icon: MessageCircle, title: 'Customer Support', body: 'We provide dedicated customer support to ensure your satisfaction with our services.' },
+  
 ]
 
 export default function AboutUs() {
@@ -171,18 +171,18 @@ export default function AboutUs() {
               </span>
             ))}
           </div>
-          <p className="mt-4 text-sm">Don&apos;t see your brand? Ask us on WhatsApp — we can usually still help with sales or repair.</p>
+          
         </div>
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-14 text-center">
-        <h2 className="text-2xl font-semibold sm:text-3xl">Why choose Verteck</h2>
-        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <h2 className="text-2xl font-semibold sm:text-3xl">Why choose Virteck</h2>
+        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {whyPoints.map(({ Icon, title, body }) => (
-            <div key={title} className="rounded-xl border border-gray-200 p-5 text-center">
-              <Icon className="mx-auto h-6 w-6" style={{ color: orange }} strokeWidth={1.75} />
-              <h3 className="mt-3 text-base font-medium" >{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed">{body}</p>
+            <div key={title} className=" p-5 text-center">
+              <Icon className="mx-auto h-8 w-8" style={{ color: orange }} strokeWidth={1.75} />
+              <h3 className="mt-3 font-medium" >{title}</h3>
+              <p className="mt-1.5 text-sm text-gray-700 leading-relaxed">{body}</p>
             </div>
           ))}
         </div>
