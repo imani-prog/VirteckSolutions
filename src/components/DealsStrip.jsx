@@ -39,8 +39,8 @@ export default function DealsStrip() {
               <button
                 type="button"
                 onClick={() => setCategory('all')}
-                className={`w-full rounded-md px-2.5 py-2 text-left text-sm ${category === 'all' ? 'font-medium text-white' : ''}`}
-                style={{ backgroundColor: category === 'all' ? 'var(--color-signal)' : 'transparent' }}
+                className={`w-full cursor-pointer rounded-md px-2.5 py-2 text-left text-sm hover:bg-orange-500 hover:text-white ${category === 'all' ? 'font-medium text-white' : ''}`}
+                style={{ backgroundColor: category === 'all' ? 'var(--color-signal)' : undefined }}
               >
                 All deals <span className="float-right text-xs opacity-70">{deals.length}</span>
               </button>
@@ -52,8 +52,8 @@ export default function DealsStrip() {
                     key={item.id}
                     type="button"
                     onClick={() => setCategory(item.id)}
-                    className={`w-full rounded-md px-2.5 py-2 text-left text-sm ${category === item.id ? 'font-medium text-white' : ''}`}
-                    style={{ backgroundColor: category === item.id ? 'var(--color-signal)' : 'transparent' }}
+                    className={`w-full cursor-pointer rounded-md px-2.5 py-2 text-left text-sm hover:bg-orange-500 hover:text-white ${category === item.id ? 'font-medium text-white' : ''}`}
+                    style={{ backgroundColor: category === item.id ? 'var(--color-signal)' : undefined }}
                   >
                     {item.name} <span className="float-right text-xs opacity-70">{count}</span>
                   </button>

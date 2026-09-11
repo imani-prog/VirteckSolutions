@@ -7,7 +7,7 @@ export default function Footer() {
 
   return (
     <footer id="contact">
-      <div className="mx-auto w-full px-5 py-7  border-t border-gray-300">
+      <div className="mx-auto w-full px-5 py-7  border-t border-gray-300 bg-gray-50 sm:py-10">
         <div className="mx-auto grid w-fit max-w-full items-start justify-center gap-x-16 gap-y-8 text-left sm:grid-cols-3">
           <div>
             <div className="flex items-center">
@@ -16,8 +16,8 @@ export default function Footer() {
                 {SITE.name}
               </span>
             </div>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-gray-700">
-              {SITE.tagline}. Based in {SITE.city}.
+            <p className="mt-3 max-w-xs text-sm leading-relaxed ">
+              {SITE.tagline}. 
             </p>
           </div>
 
