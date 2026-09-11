@@ -57,8 +57,8 @@ export default function ProductDetail() {
 
         {/* Details */}
         <div className="flex flex-col">
-          <p className="spec-tag">{product.brand}</p>
-          <h1 className="mt-1 font-display text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>
+          <p className="">{product.brand}</p>
+          <h1 className="mt-1 font-display text-2xl font-semibold" >
             {product.name}
           </h1>
 
@@ -72,21 +72,21 @@ export default function ProductDetail() {
           )}
 
           <div className="mt-4 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>
+            <span className="font-display text-2xl font-semibold">
               {formatKes(product.price)}
             </span>
             {product.oldPrice && (
-              <span className="text-sm line-through" style={{ color: 'var(--color-text-soft)' }}>
+              <span className="text-sm line-through text-gray-600">
                 {formatKes(product.oldPrice)}
               </span>
             )}
           </div>
 
           {/* Highlight specs (always visible) */}
-          <ul className="mt-5 space-y-1.5 border-t pt-4" style={{ borderColor: 'var(--color-line-soft)' }}>
+          <ul className="mt-5 space-y-1.5 border-t pt-4 border-gray-300">
             {product.specs.map((spec) => (
-              <li key={spec} className="flex items-center gap-2 text-sm" style={{ color: 'var(--color-text-soft)' }}>
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--color-signal)' }} />
+              <li key={spec} className="flex items-center gap-2 text-sm" >
+                <ShieldCheck className="h-3.5 w-3.5 text-orange-600 shrink-0" />
                 {spec}
               </li>
             ))}
@@ -104,12 +104,12 @@ export default function ProductDetail() {
           </a>
 
           {/* Expandable full specifications */}
-          <div className="mt-8 border-t" style={{ borderColor: 'var(--color-line-soft)' }}>
+          <div className="mt-8 border-t border-gray-300">
             <button
               onClick={() => setSpecsOpen((v) => !v)}
               aria-expanded={specsOpen}
               className="flex w-full items-center justify-between py-4 text-left text-sm font-medium"
-              style={{ color: 'var(--color-text)' }}
+              
             >
               Full specifications
               <ChevronDown
@@ -123,16 +123,16 @@ export default function ProductDetail() {
                 {fullSpecEntries.map(([label, value], i) => (
                   <div
                     key={label ?? i}
-                    className="flex justify-between gap-4 border-t py-2.5 text-sm"
-                    style={{ borderColor: 'var(--color-line-soft)' }}
+                    className="flex justify-between gap-4 border-t border-gray-300 py-2.5 text-sm"
+                    
                   >
                     {label ? (
                       <>
-                        <dt style={{ color: 'var(--color-text-soft)' }}>{label}</dt>
-                        <dd className="text-right" style={{ color: 'var(--color-text)' }}>{value}</dd>
+                        <dt className="text-gray-800">{label}</dt>
+                        <dd className="text-right font-medium" >{value}</dd>
                       </>
                     ) : (
-                      <dd style={{ color: 'var(--color-text)' }}>{value}</dd>
+                      <dd >{value}</dd>
                     )}
                   </div>
                 ))}
