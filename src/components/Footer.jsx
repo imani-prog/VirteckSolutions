@@ -7,10 +7,10 @@ export default function Footer() {
 
   return (
     <footer id="contact">
-      <div className="mx-auto max-w-6xl px-5 py-14">
-        <div className="grid gap-10 sm:grid-cols-3">
+      <div className="mx-auto w-full px-5 py-7  border-t border-gray-300">
+        <div className="items-center justify-between grid sm:grid-cols-3 ">
           <div>
-            <div className="flex items-center gap-2.5">
+            <div className=" items-center">
               <img src={Logo} alt="Virteck Solutions" className="h-14 w-14 object-contain" />
               <span className="font-display text-base font-semibold" >
                 {SITE.name}
@@ -53,7 +53,7 @@ export default function Footer() {
         </div>
 
         <div
-          className="mt-12 font-medium flex flex-col gap-2 border-t pt-6 text-sm sm:flex-row sm:items-center sm:justify-between"
+          className="mt-12 flex flex-col items-center justify-center gap-2 text-center text-sm font-medium sm:flex-row"
           
         >
           <p>&copy; {year} {SITE.name}. All rights reserved.</p>
@@ -64,7 +64,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span className="font-semibold text-orange-600 hover:underline">
+              <span className="font-semibold text-orange-600 hover:underline ">
               Timothy Imani
               </span>
             </a>
