@@ -61,7 +61,7 @@ export default function ProductDetail() {
       <div className="grid gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         {/* Image */}
         <div
-          className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-xl border border-gray-300"
+          className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-tr-4xl rounded-bl-4xl border border-gray-300"
           style={{
             
             backgroundImage: product.image ? 'none' : 'radial-gradient(var(--color-line-soft) 1px, transparent 1px)',
