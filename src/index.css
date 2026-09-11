@@ -35,6 +35,15 @@
   --color-ember: #ff7a45;
 }
 
+@keyframes caret-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.typing-caret {
+  animation: caret-blink 0.7s step-end infinite;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -60,6 +69,10 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+    .typing-caret {
+      animation-duration: 0.7s !important;
+      animation-iteration-count: infinite !important;
     }
   }
 }

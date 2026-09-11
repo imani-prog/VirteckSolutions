@@ -2,6 +2,7 @@ import { SITE, waLink } from '../config'
 import HeroImage from '../assets/HeroImage.png'
 import { ChatIcon, LaptopIcon, ShieldIcon, WhatsAppIcon } from './Icons'
 import { Link } from 'react-router-dom'
+import TypingText from './TypingText'
 
 const services = [
   { Icon: LaptopIcon, title: 'Electronics', description: 'Quality devices and accessories' },
@@ -15,9 +16,13 @@ export default function Hero() {
       <div className="mx-auto grid max-w-8xl gap-4 px-5 py-12 sm:py-16 md:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] md:gap-16 md:py-20">
 
         <div className="flex flex-col md:py-6">
-          <p className="font-semibold uppercase" style={{ color: 'var(--color-signal)' }}>
-            Technology, repairs and support
-          </p>
+          <TypingText
+            as="p"
+            text="Technology, repairs and it support for your business and home."
+            className="font-semibold uppercase"
+            style={{ color: 'var(--color-signal)' }}
+            speed={120}
+          />
           <h1
             className="mt-4 font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
           >
