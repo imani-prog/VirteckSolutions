@@ -8,7 +8,7 @@ export default function ProductCard({ product }) {
       <div
         className="relative flex h-40 items-center justify-center "
         style={{
-          borderColor: 'var(--color-line-soft)',
+          
           backgroundSize: '15px 15px',
         }}
       >
