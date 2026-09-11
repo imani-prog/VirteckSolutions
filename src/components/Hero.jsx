@@ -18,7 +18,7 @@ export default function Hero() {
         <div className="flex flex-col md:py-6">
           <TypingText
             as="p"
-            text="Technology, repairs and it support for your business and home."
+            text="Technology, repairs & it support for your business & home."
             className="font-semibold uppercase"
             style={{ color: 'var(--color-signal)' }}
             speed={120}
@@ -56,8 +56,8 @@ export default function Hero() {
             </a>
             <Link
               to="/shop"
-              className="inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm font-medium transition-colors"
-              style={{ borderColor: 'var(--color-signal)', color: 'var(--color-signal)' }}
+              className="inline-flex items-center gap-2 border-orange-300 text-orange-500 rounded-full border px-6 py-3 text-sm font-medium transition-colors hover:bg-orange-500 hover:text-white hover:font-semibold"
+              
             >
               Explore our services
             </Link>
