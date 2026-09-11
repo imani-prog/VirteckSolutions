@@ -15,7 +15,7 @@ export default function ProductDetail() {
     return (
       <div className="mx-auto max-w-2xl px-6 py-20 text-center">
         <p style={{ color: 'var(--color-text-soft)' }}>We couldn't find that product.</p>
-        <Link to="/shop" className="mt-4 inline-block text-sm font-medium" style={{ color: 'var(--color-signal)' }}>
+        <Link to="/shop" className="mt-4 inline-block text-sm font-semibold text-signal transition-colors hover:text-orange-500">
           Back to shop
         </Link>
       </div>
@@ -25,32 +25,31 @@ export default function ProductDetail() {
   const Icon = categoryIcon[categoryToIcon(product.category)]
   const fullSpecEntries = product.fullSpecs
     ? Object.entries(product.fullSpecs)
-    : product.specs.map((s) => [null, s]) // fallback: plain list, no labels
+    : product.specs.map((s) => [null, s])
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10">
+    <div className="mx-auto max-w-7xl px-5 py-10">
       <Link
         to="/shop"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm"
-        style={{ color: 'var(--color-text-soft)' }}
+        className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold transition-colors hover:text-orange-500"
+        
       >
         <ArrowLeft className="h-4 w-4" />
         Back to shop
       </Link>
 
-      <div className="grid gap-10 md:grid-cols-2">
+      <div className="grid gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         {/* Image */}
         <div
-          className="flex aspect-square items-center justify-center overflow-hidden rounded-xl border"
+          className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-xl border border-gray-300"
           style={{
-            borderColor: 'var(--color-line-soft)',
-            backgroundColor: 'var(--color-paper)',
+            
             backgroundImage: product.image ? 'none' : 'radial-gradient(var(--color-line-soft) 1px, transparent 1px)',
             backgroundSize: '14px 14px',
           }}
         >
           {product.image ? (
-            <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
+            <img src={product.image} alt={product.name} className="h-full w-full object-contain p-4" />
           ) : (
             <Icon className="h-24 w-24" style={{ color: 'var(--color-text)', opacity: 0.6 }} />
           )}
