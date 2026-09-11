@@ -1,6 +1,15 @@
 import { SITE, waLink } from '../config'
 import { WhatsAppIcon } from './Icons'
 import Logo from '../assets/Logo.png'
+import { Link } from 'react-router-dom'
+
+const shopLinks = [
+  { label: 'Laptops', category: 'laptops' },
+  { label: 'Smartphones', category: 'smartphones' },
+  { label: 'Audio & Speakers', category: 'audio' },
+  { label: 'TVs & Appliances', category: 'tv-appliances' },
+  { label: 'Accessories', category: 'accessories' },
+]
 
 export default function Footer() {
   const year = new Date().getFullYear()
@@ -16,7 +25,7 @@ export default function Footer() {
                 {SITE.name}
               </span>
             </div>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed ">
+            <p className="mt-3 max-w-xs text-sm text-gray-700 leading-relaxed ">
               {SITE.tagline}. 
             </p>
           </div>
@@ -24,9 +33,14 @@ export default function Footer() {
           <div>
             <p className="inline-block border-b-2 border-orange-500 pb-1 font-semibold">Shop</p>
             <ul className="mt-3 space-y-2 text-sm text-gray-700">
-              {['Laptops', 'Smartphones', 'Audio & Speakers', 'TVs & Appliances', 'Accessories'].map((label) => (
-                <li key={label}>
-                  <a href="#shop">{label}</a>
+              {shopLinks.map(({ label, category }) => (
+                <li key={category}>
+                  <Link
+                    to={`/shop?category=${category}`}
+                    className="inline-block transition-colors duration-200 hover:translate-x-1 hover:text-orange-600"
+                  >
+                    {label}
+                  </Link>
                 </li>
               ))}
             </ul>

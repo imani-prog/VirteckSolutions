@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { categories, getProductsByCategory } from '../data/products'
 import ProductCard from './ProductCard'
 import { products } from '../data/products'
@@ -8,11 +8,16 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 export default function ProductGrid({ horizontalFilters = false }) {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const [category, setCategory] = useState(() => searchParams.get('category') || 'all')
+  const queryCategory = searchParams.get('category') || 'all'
+  const [category, setCategory] = useState(queryCategory)
   const [sort, setSort] = useState('featured')
   const [minPrice, setMinPrice] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
   const [priceRange, setPriceRange] = useState({ min: '', max: '' })
+
+  useEffect(() => {
+    setCategory(queryCategory)
+  }, [queryCategory])
 
   const filteredProducts = useMemo(() => {
     const visible = products.filter((product) => {
