@@ -53,8 +53,8 @@ export default function ProductCard({ product }) {
         <div className="mt-1 flex items-center justify-between gap-2">
           <Link
             to={`/product/${product.id}`}
-            className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-orange-50"
-            style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-signal)' }}
+            className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium transition-colors hover:text-orange-500 hover:font-semibold"
+           
           >
             View details
             <ArrowIcon className="h-3 w-3" />
@@ -64,10 +64,10 @@ export default function ProductCard({ product }) {
           href={waLink(productOrderMessage(product))}
           target="_blank"
           rel="noopener noreferrer"
-          className="group inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-green-500 hover:text-white"
-          style={{ color: 'var(--color-order)' }}
+          className="group inline-flex items-center justify-center gap-1.5 border border-gray-300 rounded-md px-2.5 py-1.5 font-medium text-xs transition-colors hover:bg-green-500 hover:text-white"
+          
         >
-          Order
+          Shop Now
           <WhatsAppIcon className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
         </a>
         </div>

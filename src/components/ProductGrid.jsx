@@ -51,7 +51,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
         className={`rounded-md px-2.5 py-2 text-left text-sm ${category === 'all' ? 'font-medium text-white' : ''} ${horizontalFilters ? 'border' : 'w-full'}`}
         style={{
           backgroundColor: category === 'all' ? 'var(--color-signal)' : 'transparent',
-          borderColor: horizontalFilters ? 'var(--color-line-soft)' : undefined,
+          
         }}
       >
         All products <span className="ml-3 text-xs opacity-70">{products.length}</span>
