@@ -17,7 +17,7 @@ export default function DealsStrip() {
   }, [category, sort])
 
   return (
-    <section id="deals" className="mx-auto max-w-7xl px-5 py-10 sm:py-14">
+    <section id="deals" className="w-full px-5 py-10 sm:py-14">
       <div className="grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
         <aside className="rounded-xl border p-4 lg:sticky lg:top-24" style={{ borderColor: 'var(--color-line-soft)' }}>
           <label className="text-xs font-semibold" htmlFor="sort-deals">Sort by</label>
