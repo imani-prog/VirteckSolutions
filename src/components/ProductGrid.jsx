@@ -105,10 +105,10 @@ export default function ProductGrid() {
         </aside>
 
         <div>
-          <div className="mb-6 flex items-end justify-between border-b pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
+          <div className="mb-6 flex items-end justify-between pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
             <div>
-              <h1 className="font-display text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>All products</h1>
-              <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>{filteredProducts.length} products available</p>
+              <h1 className="font-display text-2xl font-semibold">All products</h1>
+              <p className="mt-1 text-sm" >{filteredProducts.length} products available</p>
             </div>
           </div>
           {filteredProducts.length > 0 ? (

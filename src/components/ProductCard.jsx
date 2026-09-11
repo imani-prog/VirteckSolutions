@@ -6,32 +6,38 @@ export default function ProductCard({ product }) {
   const Icon = categoryIcon[categoryToIcon(product.category)]
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border" style={{ borderColor: 'var(--color-line-soft)' }}>
+    <div className="flex flex-col overflow-hidden rounded-lg border border-gray-300" >
       <div
         className="relative flex h-36 items-center justify-center border-b"
         style={{
           borderColor: 'var(--color-line-soft)',
-          backgroundColor: 'var(--color-paper)',
-          backgroundImage:
-            'radial-gradient(var(--color-line-soft) 1px, transparent 1px)',
-          backgroundSize: '14px 14px',
+
+          backgroundSize: '15px 15px',
         }}
       >
         {product.badge && (
           <span
             className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[0.65rem] font-medium text-white"
-            style={{ backgroundColor: product.badge === 'Deal' ? 'var(--color-ember)' : 'var(--color-signal)' }}
+            style={{ backgroundColor: product.badge === 'Deal' ? ')' : 'var(--)' }}
           >
             {product.badge}
           </span>
         )}
-        <Icon className="h-14 w-14" style={{ color: 'var(--color-text)', opacity: 0.75 }} />
+        {product.image ? (
+          <img
+            src={product.image}
+            alt={product.name}
+            className="h-full w-full object-contain p-4"
+          />
+        ) : (
+          <Icon className="h-14 w-14" style={{ color: 'var(--color-text)', opacity: 0.75 }} />
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>
           <p className="spec-tag">{product.brand}</p>
-          <h3 className="mt-0.5 text-sm font-medium leading-snug" style={{ color: 'var(--color-text)' }}>
+          <h3 className="mt-0.5 text-sm font-medium leading-snug" >
             {product.name}
           </h3>
         </div>
@@ -43,7 +49,7 @@ export default function ProductCard({ product }) {
         </ul>
 
         <div className="mt-auto flex items-baseline gap-2 pt-1">
-          <span className="font-display text-base font-semibold" style={{ color: 'var(--color-text)' }}>
+          <span className="font-display text-base font-semibold" >
             {formatKes(product.price)}
           </span>
           {product.oldPrice && (
