@@ -1,7 +1,26 @@
 // src/components/ProductDetail.jsx
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, ChevronDown, ShieldCheck } from 'lucide-react'
+import {
+  ArrowLeft,
+  Battery,
+  Bluetooth,
+  Camera,
+  ChevronDown,
+  Cpu,
+  Gauge,
+  HardDrive,
+  Laptop,
+  Monitor,
+  Mouse,
+  Plug,
+  Ruler,
+  ShieldCheck,
+  Smartphone,
+  Usb,
+  Volume2,
+  Wifi,
+} from 'lucide-react'
 import { products } from '../data/products'
 import { categoryIcon, WhatsAppIcon } from './Icons'
 import { formatKes, productOrderMessage, waLink } from '../config'
@@ -86,7 +105,10 @@ export default function ProductDetail() {
           <ul className="mt-5 space-y-1.5 border-t pt-4 border-gray-300">
             {product.specs.map((spec) => (
               <li key={spec} className="flex items-center gap-2 text-sm" >
-                <ShieldCheck className="h-3.5 w-3.5 text-orange-600 shrink-0" />
+                {(() => {
+                  const SpecIcon = getSpecIcon(spec)
+                  return <SpecIcon className="h-3.5 w-3.5 text-orange-600 shrink-0" />
+                })()}
                 {spec}
               </li>
             ))}
@@ -128,11 +150,23 @@ export default function ProductDetail() {
                   >
                     {label ? (
                       <>
-                        <dt className="text-gray-800">{label}</dt>
+                        <dt className="flex items-center gap-2 text-gray-800">
+                          {(() => {
+                            const SpecIcon = getSpecIcon(label)
+                            return <SpecIcon className="h-3.5 w-3.5 shrink-0 text-orange-600" />
+                          })()}
+                          {label}
+                        </dt>
                         <dd className="text-right font-medium" >{value}</dd>
                       </>
                     ) : (
-                      <dd >{value}</dd>
+                      <dd className="flex items-center gap-2">
+                        {(() => {
+                          const SpecIcon = getSpecIcon(value)
+                          return <SpecIcon className="h-3.5 w-3.5 shrink-0 text-orange-600" />
+                        })()}
+                        {value}
+                      </dd>
                     )}
                   </div>
                 ))}
@@ -154,4 +188,26 @@ function categoryToIcon(category) {
     accessories: 'accessory',
   }
   return map[category] ?? 'accessory'
+}
+
+function getSpecIcon(text = '') {
+  const normalized = text.toLowerCase()
+
+  if (/bluetooth/.test(normalized)) return Bluetooth
+  if (/wi-fi|wifi|wireless|connectivity/.test(normalized)) return Wifi
+  if (/battery|charging|mah|hours?/.test(normalized)) return Battery
+  if (/camera|mp /.test(normalized)) return Camera
+  if (/display|screen|retina|amoled|qled|uhd|fhd|hz/.test(normalized)) return Monitor
+  if (/ram|memory/.test(normalized)) return Gauge
+  if (/storage|ssd|nvme|capacity|gb|tb/.test(normalized)) return HardDrive
+  if (/processor|chip|cpu|graphics|gpu/.test(normalized)) return Cpu
+  if (/usb|port|hdmi|optical|audio jack|3\.5mm/.test(normalized)) return Usb
+  if (/power|output|input|fast charge/.test(normalized)) return Plug
+  if (/audio|sound|speaker|dolby|driver|music/.test(normalized)) return Volume2
+  if (/dimensions|weight|size/.test(normalized)) return Ruler
+  if (/laptop|macbook|notebook/.test(normalized)) return Laptop
+  if (/phone|iphone|smartphone|android/.test(normalized)) return Smartphone
+  if (/mouse|ergonomic/.test(normalized)) return Mouse
+
+  return ShieldCheck
 }
