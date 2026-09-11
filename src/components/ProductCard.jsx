@@ -18,7 +18,7 @@ export default function ProductCard({ product }) {
         {product.badge && (
           <span
             className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[0.65rem] font-medium text-white"
-            style={{ backgroundColor: product.badge === 'Deal' ? ')' : 'var(--)' }}
+            style={{ backgroundColor: product.badge === 'Deal' ? 'var(--color-ember)' : 'var(--color-ember)' }}
           >
             {product.badge}
           </span>
@@ -30,13 +30,17 @@ export default function ProductCard({ product }) {
             className="h-full w-full object-contain p-4"
           />
         ) : (
-          <Icon className="h-14 w-14" style={{ color: 'var(--color-text)', opacity: 0.75 }} />
+          <div className="h-full w-full flex items-center justify-center p-4">
+            <p className="text-sm text-gray-500">No image available</p>
+          </div>
         )}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>
-          <p className="spec-tag">{product.brand}</p>
+          <p className="text-sm font-medium text-gray-500" >
+            {product.brand}
+          </p>
           <h3 className="mt-0.5 text-sm font-medium leading-snug" >
             {product.name}
           </h3>
