@@ -15,6 +15,7 @@ import {
   Mouse,
   Plug,
   Ruler,
+  Settings,
   ShieldCheck,
   Smartphone,
   Usb,
@@ -197,6 +198,7 @@ function getSpecIcon(text = '') {
   if (/wi-fi|wifi|wireless|connectivity/.test(normalized)) return Wifi
   if (/battery|charging|mah|hours?/.test(normalized)) return Battery
   if (/camera|mp /.test(normalized)) return Camera
+  if (/operating system|smart os|\bos\b/.test(normalized)) return Settings
   if (/display|screen|retina|amoled|qled|uhd|fhd|hz/.test(normalized)) return Monitor
   if (/ram|memory/.test(normalized)) return Gauge
   if (/storage|ssd|nvme|capacity|gb|tb/.test(normalized)) return HardDrive

@@ -19,7 +19,7 @@ export default function DealsStrip() {
   return (
     <section id="deals" className="w-full px-5 py-10 sm:py-14">
       <div className="grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
-        <aside className="rounded-xl border p-4 lg:sticky lg:top-24" style={{ borderColor: 'var(--color-line-soft)' }}>
+        <aside className="rounded-xl border border-gray-300 p-4 lg:sticky lg:top-24" >
           <label className="text-xs font-semibold" htmlFor="sort-deals">Sort by</label>
           <select
             id="sort-deals"
@@ -64,10 +64,10 @@ export default function DealsStrip() {
         </aside>
 
         <div>
-          <div className="mb-6 flex items-end justify-between border-b pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
+          <div className="mb-6 flex items-end justify-between pb-3" >
             <div>
-              <h1 className="font-display text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>Current deals</h1>
-              <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>{visibleDeals.length} price drops this week</p>
+              <h1 className=" text-2xl font-semibold" >Current deals</h1>
+              <p className="mt-1 text-sm">{visibleDeals.length} price drops this week</p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
