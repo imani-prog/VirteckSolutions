@@ -48,9 +48,9 @@ export default function ProductGrid({ horizontalFilters = false }) {
       <button
         type="button"
         onClick={() => selectCategory('all')}
-        className={`rounded-md px-2.5 py-2 text-left text-sm ${category === 'all' ? 'font-medium text-white' : ''} ${horizontalFilters ? 'border' : 'w-full'}`}
+        className={`cursor-pointer rounded-md px-2.5 py-2 text-left text-sm hover:bg-orange-500 hover:text-white ${category === 'all' ? 'font-medium text-white' : ''} ${horizontalFilters ? 'border border-gray-300' : 'w-full'}`}
         style={{
-          backgroundColor: category === 'all' ? 'var(--color-signal)' : 'transparent',
+          backgroundColor: category === 'all' ? 'var(--color-signal)' : undefined,
           
         }}
       >
@@ -61,9 +61,9 @@ export default function ProductGrid({ horizontalFilters = false }) {
           key={item.id}
           type="button"
           onClick={() => selectCategory(item.id)}
-          className={`rounded-md px-2.5 py-2 text-left text-sm ${category === item.id ? 'font-medium text-white' : ''} ${horizontalFilters ? 'border' : 'w-full'}`}
+          className={`cursor-pointer rounded-md px-2.5 py-2 text-left text-sm hover:bg-orange-500 hover:text-white ${category === item.id ? 'font-medium text-white' : ''} ${horizontalFilters ? 'border border-gray-300' : 'w-full'}`}
           style={{
-            backgroundColor: category === item.id ? 'var(--color-signal)' : 'transparent',
+            backgroundColor: category === item.id ? 'var(--color-signal)' : undefined,
             borderColor: horizontalFilters ? 'var(--color-line-soft)' : undefined,
           }}
         >
