@@ -8,15 +8,15 @@ export default function Footer() {
   return (
     <footer id="contact">
       <div className="mx-auto w-full px-5 py-7  border-t border-gray-300">
-        <div className="items-center justify-between grid sm:grid-cols-3 ">
+        <div className="mx-auto grid w-fit max-w-full justify-center gap-x-16 gap-y-8 text-center sm:grid-cols-3">
           <div>
-            <div className=" items-center">
+            <div className="flex items-center justify-center">
               <img src={Logo} alt="Virteck Solutions" className="h-14 w-14 object-contain" />
-              <span className="font-display text-base font-semibold" >
+              <span className="font-display text-base font-semibold">
                 {SITE.name}
               </span>
             </div>
-            <p className="mt-3 max-w-xs text-sm text-gray-700 leading-relaxed">
+            <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-gray-700">
               {SITE.tagline}. Based in {SITE.city}.
             </p>
           </div>
@@ -53,7 +53,7 @@ export default function Footer() {
         </div>
 
         <div
-          className="mt-12 flex flex-col items-center justify-center gap-2 text-center text-sm font-medium sm:flex-row"
+          className="mt-12 flex flex-col items-center justify-center gap-8 text-center text-sm font-medium sm:flex-row"
           
         >
           <p>&copy; {year} {SITE.name}. All rights reserved.</p>
@@ -64,8 +64,8 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span className="font-semibold text-orange-600 hover:underline ">
-              Timothy Imani
+              <span className="font-semibold text-orange-600 hover:underline">
+                Timothy Imani
               </span>
             </a>
           </p>
