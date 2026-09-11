@@ -1,68 +1,59 @@
-import { categoryIcon } from './Icons'
 import { WhatsAppIcon } from './Icons'
 import { formatKes, productOrderMessage, waLink } from '../config'
+import { Link } from 'react-router-dom'
 
 export default function ProductCard({ product }) {
-  const Icon = categoryIcon[categoryToIcon(product.category)]
-
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border border-gray-300" >
-      <div
-        className="relative flex h-36 items-center justify-center border-b"
-        style={{
-          borderColor: 'var(--color-line-soft)',
-
-          backgroundSize: '15px 15px',
-        }}
-      >
-        {product.badge && (
-          <span
-            className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[0.65rem] font-medium text-white"
-            style={{ backgroundColor: product.badge === 'Deal' ? 'var(--color-ember)' : 'var(--color-ember)' }}
-          >
-            {product.badge}
-          </span>
-        )}
-        {product.image ? (
-          <img
-            src={product.image}
-            alt={product.name}
-            className="h-full w-full object-contain p-4"
-          />
-        ) : (
-          <div className="h-full w-full flex items-center justify-center p-4">
-            <p className="text-sm text-gray-500">No image available</p>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <div>
-          <p className="text-sm font-medium text-gray-500" >
-            {product.brand}
-          </p>
-          <h3 className="mt-0.5 text-sm font-medium leading-snug" >
-            {product.name}
-          </h3>
-        </div>
-
-        <ul className="space-y-1">
-          {product.specs.map((spec) => (
-            <li key={spec} className="spec-tag">{spec}</li>
-          ))}
-        </ul>
-
-        <div className="mt-auto flex items-baseline gap-2 pt-1">
-          <span className="font-display text-base font-semibold" >
-            {formatKes(product.price)}
-          </span>
-          {product.oldPrice && (
-            <span className="text-xs line-through" style={{ color: 'var(--color-text-soft)' }}>
-              {formatKes(product.oldPrice)}
+    <div className="flex flex-col overflow-hidden rounded-lg border border-gray-300">
+      <Link to={`/product/${product.id}`} className="flex flex-1 flex-col" style={{ color: 'inherit', textDecoration: 'none' }}>
+        <div
+          className="relative flex h-36 items-center justify-center border-b"
+          style={{
+            borderColor: 'var(--color-line-soft)',
+            backgroundSize: '15px 15px',
+          }}
+        >
+          {product.badge && (
+            <span
+              className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[0.65rem] font-medium text-white"
+              style={{ backgroundColor: 'var(--color-ember)' }}
+            >
+              {product.badge}
             </span>
+          )}
+          {product.image ? (
+            <img src={product.image} alt={product.name} className="h-full w-full object-contain p-4" />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center p-4">
+              <p className="text-sm text-gray-500">No image available</p>
+            </div>
           )}
         </div>
 
+        <div className="flex flex-1 flex-col gap-3 p-4">
+          <div>
+            <p className="text-sm font-medium text-gray-500">{product.brand}</p>
+            <h3 className="mt-0.5 text-sm font-medium leading-snug">{product.name}</h3>
+          </div>
+
+          <ul className="space-y-1">
+            {product.specs.map((spec) => (
+              <li key={spec} className="spec-tag">{spec}</li>
+            ))}
+          </ul>
+
+          <div className="mt-auto flex items-baseline gap-2 pt-1">
+            <span className="font-display text-base font-semibold">{formatKes(product.price)}</span>
+            {product.oldPrice && (
+              <span className="text-xs line-through" style={{ color: 'var(--color-text-soft)' }}>
+                {formatKes(product.oldPrice)}
+              </span>
+            )}
+          </div>
+        </div>
+      </Link>
+
+      <div className="px-4 pb-4">
         <a
           href={waLink(productOrderMessage(product))}
           target="_blank"
@@ -76,15 +67,4 @@ export default function ProductCard({ product }) {
       </div>
     </div>
   )
-}
-
-function categoryToIcon(category) {
-  const map = {
-    laptops: 'laptop',
-    smartphones: 'phone',
-    audio: 'headphones',
-    'tv-appliances': 'tv',
-    accessories: 'accessory',
-  }
-  return map[category] ?? 'accessory'
 }

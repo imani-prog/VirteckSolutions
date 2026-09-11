@@ -6,6 +6,7 @@ import AboutUs from './components/AboutUs'
 import CTASection from './components/CTASection'
 import Footer from './components/Footer'
 import WhatsAppFloatingButton from './components/WhatsAppFloatingButton'
+import ProductDetail from './components/ProductDetail'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 function Page({ children, includeFooter = false }) {
@@ -45,6 +46,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/shop" element={<ShopPage />} />
+        <Route path="/product/:id" element={<Page includeFooter><ProductDetail /></Page>} />
         <Route path="/deals" element={<DealsPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/why" element={<AboutPage />} />
