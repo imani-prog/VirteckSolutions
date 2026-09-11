@@ -92,7 +92,7 @@ export default function AboutUs() {
               team to turn to for the devices you buy and the problems that come up after.
             </p>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-gray-200">
+          <div className="overflow-hidden rounded-tr-[5rem] rounded-bl-[5rem] border border-gray-200">
             <img
               src={LaptopAboutImage}
               alt="Laptops and technology products in the Verteck Solutions showroom"
@@ -220,7 +220,7 @@ export default function AboutUs() {
               </Link>
             </div>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-gray-200">
+          <div className="overflow-hidden rounded-tr-[5rem] rounded-bl-[5rem] border border-gray-200">
             <img
               src={HardwareRepairImage}
               alt="Technician repairing a laptop"

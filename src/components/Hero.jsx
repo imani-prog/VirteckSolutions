@@ -71,7 +71,7 @@ export default function Hero() {
             ))}
           </div>
         </div>
-        <div className="overflow-hidden rounded-2xl border" style={{ borderColor: 'var(--color-line-soft)' }}>
+        <div className="overflow-hidden rounded-tr-[5rem] rounded-bl-[5rem] border border-gray-300" >
           <img
             src={HeroImage}
             alt="Laptops and technology products in the Verteck Solutions showroom"
