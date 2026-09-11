@@ -23,7 +23,7 @@ export default function Hero() {
           >
             Your trusted partner for better tech.
           </h1>
-          <p className="mt-5 max-w-lg text-base leading-relaxed" >
+          <p className="mt-5 max-w-lg text-base text-gray-600 leading-relaxed" >
             Shop genuine electronics, get your hardware repaired, and keep your technology running
             with dependable IT support from a team that understands your needs.
           </p>
@@ -58,15 +58,15 @@ export default function Hero() {
             </Link>
           </div>
 
-          <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t pt-6" style={{ borderColor: 'var(--color-line-soft)' }}>
+          <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t pt-6 border-gray-300">
             {[
               ['Quality', 'Genuine electronics'],
               ['Skilled', 'Hardware repairs'],
               ['Reliable', 'IT support'],
             ].map(([stat, label]) => (
               <div key={label}>
-                <p className="font-display text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{stat}</p>
-                <p className="spec-tag">{label}</p>
+                <p className="font-display text-lg font-semibold" >{stat}</p>
+                <p className="text-sm text-gray-600">{label}</p>
               </div>
             ))}
           </div>
