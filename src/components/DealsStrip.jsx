@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { categories, products } from '../data/products'
 import ProductCard from './ProductCard'
+import SortMenu from './SortMenu'
 
 const deals = products.filter((product) => product.badge === 'Deal')
 
@@ -21,17 +22,16 @@ export default function DealsStrip() {
       <div className="grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
         <aside className="rounded-xl border border-gray-300 p-4 lg:sticky lg:top-24" >
           <label className="text-xs font-semibold" htmlFor="sort-deals">Sort by</label>
-          <select
+          <SortMenu
             id="sort-deals"
             value={sort}
-            onChange={(event) => setSort(event.target.value)}
-            className="mt-2 w-full rounded-md border bg-transparent px-2.5 py-2 text-sm"
-            style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
-          >
-            <option value="featured">Featured</option>
-            <option value="price-low">Price: low to high</option>
-            <option value="price-high">Price: high to low</option>
-          </select>
+            onChange={setSort}
+            options={[
+              { value: 'featured', label: 'Featured' },
+              { value: 'price-low', label: 'Price: low to high' },
+              { value: 'price-high', label: 'Price: high to low' },
+            ]}
+          />
 
           <div className="mt-7">
             <p className="text-xs font-semibold">Deal categories</p>

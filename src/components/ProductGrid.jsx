@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { categories, getProductsByCategory } from '../data/products'
 import ProductCard from './ProductCard'
 import { products } from '../data/products'
+import SortMenu from './SortMenu'
 
 export default function ProductGrid() {
   const [category, setCategory] = useState('all')
@@ -34,20 +35,19 @@ export default function ProductGrid() {
   return (
     <section id="shop" className="w-full px-5 py-10 sm:py-14">
       <div className="grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
-        <aside className="rounded-xl border p-4 lg:sticky lg:top-24" style={{ borderColor: 'var(--color-line-soft)' }}>
+        <aside className="rounded-xl border border-gray-300 p-4 lg:sticky lg:top-24" >
           <label className="text-xs font-semibold" htmlFor="sort-products">Sort by</label>
-          <select
+          <SortMenu
             id="sort-products"
             value={sort}
-            onChange={(event) => setSort(event.target.value)}
-            className="mt-2 w-full rounded-md border bg-transparent px-2.5 py-2 text-sm"
-            style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
-          >
-            <option value="featured">Featured</option>
-            <option value="name">Name</option>
-            <option value="price-low">Price: low to high</option>
-            <option value="price-high">Price: high to low</option>
-          </select>
+            onChange={setSort}
+            options={[
+              { value: 'featured', label: 'Featured' },
+              { value: 'name', label: 'Name' },
+              { value: 'price-low', label: 'Price: low to high' },
+              { value: 'price-high', label: 'Price: high to low' },
+            ]}
+          />
 
           <div className="mt-7">
             <p className="text-xs font-semibold">Categories</p>
