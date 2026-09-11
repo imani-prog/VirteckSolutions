@@ -48,7 +48,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
       <button
         type="button"
         onClick={() => selectCategory('all')}
-        className={`cursor-pointer rounded-md px-2.5 py-2 text-left text-sm hover:bg-orange-500 hover:text-white ${category === 'all' ? 'font-medium text-white' : ''} ${horizontalFilters ? 'border border-gray-300' : 'w-full'}`}
+        className={`cursor-pointer rounded-md px-2.5 border border-gray-300 py-2 text-left text-sm hover:bg-orange-500 hover:text-white ${category === 'all' ? 'font-medium text-white border border-gray-300' : ''} ${horizontalFilters ? 'border border-gray-300' : 'w-full'}`}
         style={{
           backgroundColor: category === 'all' ? 'var(--color-signal)' : undefined,
           
@@ -124,7 +124,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
         <div className="mb-8 overflow-x-auto py-3" style={{ borderColor: 'var(--color-line-soft)' }}>
           <div>
             <h2 className="mb-3 font-display text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>
-              Our Products
+              Available Products
             </h2>
             {categoryControls}
           </div>
@@ -145,12 +145,14 @@ export default function ProductGrid({ horizontalFilters = false }) {
         )}
 
         <div>
-          <div className="mb-6 flex items-end justify-between pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
-            <div>
-              <h1 className="font-display text-2xl font-semibold">All products</h1>
-              <p className="mt-1 text-sm" >{filteredProducts.length} products available</p>
+          {!horizontalFilters && (
+            <div className="mb-6 flex items-end justify-between pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
+              <div>
+                <h1 className="font-display text-2xl font-semibold">All products</h1>
+                <p className="mt-1 text-sm" >{filteredProducts.length} products available</p>
+              </div>
             </div>
-          </div>
+          )}
           {filteredProducts.length > 0 ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
               {filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
