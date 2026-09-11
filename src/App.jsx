@@ -21,7 +21,7 @@ function Page({ children, includeFooter = false }) {
 }
 
 function HomePage() {
-  return <Page><Hero /></Page>
+  return <Page includeFooter><Hero /><ProductGrid horizontalFilters /></Page>
 }
 
 function ShopPage() {
