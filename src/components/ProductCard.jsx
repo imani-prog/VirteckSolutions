@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom'
 
 export default function ProductCard({ product }) {
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border border-gray-300">
+    <div className="flex flex-col overflow-hidden hover:shadow-2xl rounded-lg border border-gray-300">
       <div
-        className="relative flex h-40 items-center justify-center border-b"
+        className="relative flex h-40 items-center justify-center "
         style={{
           borderColor: 'var(--color-line-soft)',
           backgroundSize: '15px 15px',
