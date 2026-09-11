@@ -92,7 +92,7 @@ export default function ProductDetail() {
           )}
 
           <div className="mt-4 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-semibold">
+            <span className="font-display text-2xl text-orange-600 font-bold">
               {formatKes(product.price)}
             </span>
             {product.oldPrice && (

@@ -42,9 +42,9 @@ export default function ProductCard({ product }) {
         </ul> */}
 
         <div className="mt-auto flex items-baseline gap-2 pt-1">
-          <span className="font-display text-sm font-semibold">{formatKes(product.price)}</span>
+          <span className="font-display text-sm font-bold text-orange-600">{formatKes(product.price)}</span>
           {product.oldPrice && (
-            <span className="text-xs line-through" style={{ color: 'var(--color-text-soft)' }}>
+            <span className="text-xs line-through text-gray-500">
               {formatKes(product.oldPrice)}
             </span>
           )}
@@ -64,7 +64,7 @@ export default function ProductCard({ product }) {
           href={waLink(productOrderMessage(product))}
           target="_blank"
           rel="noopener noreferrer"
-          className="group inline-flex items-center justify-center gap-1.5 border border-gray-300 rounded-md px-2.5 py-1.5 font-medium text-xs transition-colors hover:bg-green-500 hover:text-white"
+          className="group inline-flex items-center bg-orange-500 text-white justify-center gap-1.5 border border-gray-300 rounded-md px-2.5 py-1.5 font-medium text-xs transition-colors hover:bg-green-500 hover:text-white"
           
         >
           Shop Now
