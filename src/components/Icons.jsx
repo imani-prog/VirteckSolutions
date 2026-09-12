@@ -22,6 +22,24 @@ export function PhoneIcon({ className }) {
   )
 }
 
+export function MailIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} {...base}>
+      <rect x="4" y="7" width="24" height="18" />
+      <path d="m5 9 11 9L27 9" />
+    </svg>
+  )
+}
+
+export function LocationIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} {...base}>
+      <path d="M16 28s8-7.4 8-14a8 8 0 1 0-16 0c0 6.6 8 14 8 14Z" />
+      <circle cx="16" cy="14" r="2.5" />
+    </svg>
+  )
+}
+
 export function HeadphonesIcon({ className }) {
   return (
     <svg viewBox="0 0 32 32" className={className} {...base}>

@@ -1,5 +1,5 @@
 import { SITE, waLink } from '../config'
-import { WhatsAppIcon } from './Icons'
+import { LocationIcon, MailIcon, PhoneIcon, WhatsAppIcon } from './Icons'
 import Logo from '../assets/Logo.png'
 import { Link } from 'react-router-dom'
 
@@ -49,9 +49,30 @@ export default function Footer() {
           <div>
             <p className="inline-block border-b-2 border-orange-500 pb-1 font-semibold">Reach us</p>
             <ul className="mt-3 space-y-2 text-sm text-gray-700">
-              <li>{SITE.city}</li>
-              <li>{SITE.phoneDisplay}</li>
-              <li>{SITE.email}</li>
+              <li className="inline-flex items-center gap-2">
+              
+                  <LocationIcon className="h-4 w-4" />
+                  {SITE.city}
+                
+              </li>
+              <li>
+                <a
+                  href={`tel:+${SITE.phone}`}
+                  className="inline-flex items-center gap-2 transition-colors hover:text-orange-600"
+                >
+                  <PhoneIcon className="h-4 w-4" />
+                  {SITE.phoneDisplay}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${SITE.email}`}
+                  className="inline-flex items-center gap-2 transition-colors hover:text-orange-600"
+                >
+                  <MailIcon className="h-4 w-4" />
+                  {SITE.email}
+                </a>
+              </li>
             </ul>
             <a
               href={waLink(`Hi ${SITE.name}, I have a question.`)}
