@@ -1,34 +1,48 @@
 import { useState } from 'react'
-import { ChevronDown, MapPin } from 'lucide-react'
+import { ChevronDown, Mail, MapPin, Phone } from 'lucide-react'
 import { SITE, waLink } from '../config'
-import { WhatsAppIcon } from './Icons'
-import { Mail } from 'lucide-react'
+import { FacebookIcon, XIcon, InstagramIcon, LinkedinIcon } from './Icons'
+
 
 const faqs = [
   {
     question: 'Do you deliver outside Nairobi?',
-    answer: 'Yes. We arrange delivery across Nairobi and can discuss upcountry delivery options when you contact us.',
+    answer: 'Yes, we do. Get in touch with us and we can arrange delivery to your location.',
   },
+
   {
-    question: 'Can I visit your store without an appointment?',
-    answer: 'Yes, you can visit us at Iconic Business Plaza during business hours. WhatsApp us first to confirm a product or service is available.',
+    question: 'Can I visit your store?',
+    answer: 'Yes, you’re welcome to visit us at Iconic Business Plaza during business hours.',
   },
+
   {
-    question: 'Do you repair devices that were not bought from you?',
-    answer: 'Yes. Bring your laptop, desktop, or peripheral for a diagnosis and we will advise you on the repair before any work begins.',
+    question: 'Do you repair devices bought elsewhere?',
+    answer: 'Yes. We repair laptops, desktops, and other computer devices even if you didn’t buy them from us.',
   },
+
   {
-    question: 'How quickly will I get a response?',
-    answer: 'We usually respond on WhatsApp within a few minutes during business hours.',
+    question: 'How quickly do you respond?',
+    answer: 'We normally respond within a few minutes during business hours.',
   },
+
   {
-    question: 'What payment methods do you accept?',
-    answer: 'We accept M-Pesa, bank transfer, and cash. Payment is confirmed over WhatsApp before any work begins or product is delivered.',
+    question: 'How can I pay?',
+    answer: 'We accept M-Pesa, bank transfers, and cash.',
   },
+
   {
-    question: 'Do you offer a warranty on your products?',
-    answer: 'Yes, we offer a standard warranty on all our products. Please check the product details for specific warranty information.',
-  }
+    question: 'Do your products have a warranty?',
+    answer: 'Yes. Our products come with a warranty, with the details depending on the product.',
+  },
+];
+
+
+
+const socialLinks = [
+  { label: 'X', href: 'https://www.x.com/', Icon: XIcon },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/', Icon: LinkedinIcon },
+  { label: 'Facebook', href: 'https://www.facebook.com/', Icon: FacebookIcon },
+  { label: 'Instagram', href: 'https://www.instagram.com/', Icon: InstagramIcon },
 ]
 
 export default function CTASection() {
@@ -60,25 +74,57 @@ export default function CTASection() {
           loading="lazy"
           referrerPolicy="strict-origin-when-cross-origin"
         />
-        {/* <div className="absolute bottom-5 right-5 max-w-xs bg-white px-5 py-4 shadow-lg md:bottom-auto md:left-[calc(12%+330px)] md:right-auto md:top-8">
-          <p className="text-sm font-medium text-orange-600">Our store</p>
-          <h1 className="mt-2 font-display text-lg font-semibold">Visit us in Nairobi</h1>
-          <p className="mt-1 text-sm text-gray-600">00100 Moi Avenue, Iconic Business Plaza</p>
-          <a
-            href="https://www.google.com/maps/search/?api=1&query=ICONIC+BUSINESS+PLAZA+Nairobi"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-gray-700 underline underline-offset-2"
-          >
-            <MapPin className="h-3.5 w-3.5 text-orange-600" />
-            Get directions
-          </a>
-        </div> */}
+
       </div>
 
-      <div className="mx-auto grid max-w-5xl gap-12 px-6 py-16 lg:grid-cols-2 lg:gap-10">
+      <div className="mx-auto grid max-w-9xl gap-12 px-6 py-16 lg:grid-cols-3 lg:gap-10">
+
+      <div className="mx-auto max-w-5xl px-6 ">
+        <div className="max-w-xl">
+          <h1 className="font-display text-4xl font-semibold ">Get in Touch</h1>
+          <div className="mt-5 h-1 w-24 bg-orange-600" />
+          <div className="mt-8 grid gap-3 text-base text-gray-700">
+            <a
+              className="inline-flex w-fit items-center gap-3 transition-colors"
+            >
+              <MapPin className="h-5 w-5 text-orange-600" />
+              {SITE.city}
+            </a>
+            <a
+              href={`tel:+${SITE.phone}`}
+              className="inline-flex w-fit items-center gap-3 transition-colors hover:text-orange-600"
+            >
+              <Phone className="h-5 w-5 text-orange-600" />
+              {SITE.phoneDisplay}
+            </a>
+            <a
+              href={`mailto:${SITE.email}`}
+              className="inline-flex w-fit items-center gap-3 transition-colors hover:text-orange-600"
+            >
+              <Mail className="h-5 w-5 text-orange-600" />
+              {SITE.email}
+            </a>
+          </div>
+
+          <h2 className="mt-10 font-display text-xl font-semibold ">Follow us on social media</h2>
+          <div className="mt-5 flex items-center gap-4">
+            {socialLinks.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="flex h-9 w-9 items-center justify-center rounded-full transition-colors"
+              >
+                <Icon className="h-7 w-7" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
         <div>
-          <p className="text-sm text-gray-500">Information questions</p>
           <h2 className="mt-2 text-2xl font-semibold">Frequently Asked Questions</h2>
           <div className="mt-7 border-t border-gray-200">
             {faqs.map((faq, index) => {
@@ -102,7 +148,6 @@ export default function CTASection() {
         </div>
 
         <div className="border-l-0 border-gray-200 lg:border-l lg:pl-10">
-          <p className="text-sm text-gray-500">Information about us</p>
           <h2 className="mt-2 text-2xl font-semibold">Contact us for any questions</h2>
           <form onSubmit={handleSubmit} className="mt-7 grid gap-4 sm:grid-cols-2">
             <label className="text-sm text-gray-700">

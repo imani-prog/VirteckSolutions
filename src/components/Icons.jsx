@@ -77,6 +77,40 @@ export function WhatsAppIcon({ className }) {
   )
 }
 
+export function InstagramIcon({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function LinkedinIcon({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
+      <path d="M5 8H2V21h3V8ZM3.5 3A1.75 1.75 0 1 0 3.5 6.5 1.75 1.75 0 0 0 3.5 3ZM8 8h3v1.8h.04A3.3 3.3 0 0 1 14 7.5c3.2 0 3.8 2.1 3.8 4.8V21h-3v-7.7c0-1.8 0-4-2.4-4s-2.7 1.9-2.7 3.9V21H8V8Z" />
+    </svg>
+  )
+}
+
+export function FacebookIcon({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
+      <path d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H6v4h3v5h4v-5h3.2l.8-4H13V9c0-.6.4-1 1-1Z" />
+    </svg>
+  )
+}
+
+export function XIcon({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.24l-4.89-6.39L6.48 22H3.36l7.24-8.28L2.8 2h6.4l4.42 5.84L18.9 2Zm-1.1 17.8h1.73L8.28 4.1H6.42L17.8 19.8Z" />
+    </svg>
+  )
+}
+
 export function ArrowIcon({ className }) {
   return (
     <svg viewBox="0 0 16 16" className={className} {...base}>
