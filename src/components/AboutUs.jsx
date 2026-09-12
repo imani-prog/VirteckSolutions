@@ -214,7 +214,7 @@ export default function AboutUs() {
               </a>
               <Link
                 to="/contact"
-                className="inline-flex w-full items-center justify-center rounded-full border border-orange-600 px-6 py-3 text-sm font-medium text-orange-700 transition-colors hover:bg-orange-100 sm:w-auto"
+                className="inline-flex w-full items-center justify-center rounded-full border border-orange-600 px-6 py-3 text-sm font-medium text-orange-700 transition-colors hover:bg-orange-600 hover:text-white sm:w-auto"
               >
                 Contact us
               </Link>

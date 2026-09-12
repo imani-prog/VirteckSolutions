@@ -35,6 +35,8 @@ export default function ProductGrid({ horizontalFilters = false }) {
     })
   }, [category, priceRange, sort])
 
+  const selectedCategoryName = categories.find((item) => item.id === category)?.name || 'All products'
+
   const applyPrice = (event) => {
     event.preventDefault()
     setPriceRange({ min: minPrice, max: maxPrice })
@@ -153,8 +155,8 @@ export default function ProductGrid({ horizontalFilters = false }) {
           {!horizontalFilters && (
             <div className="mb-6 flex items-end justify-between pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
               <div>
-                <h1 className="font-display text-2xl font-semibold">All products</h1>
-                <p className="mt-1 text-sm" >{filteredProducts.length} products available</p>
+                <h1 className="font-display text-2xl font-semibold">{selectedCategoryName}</h1>
+                <p className="mt-1 text-sm text-gray-600" >{filteredProducts.length} products available</p>
               </div>
             </div>
           )}
