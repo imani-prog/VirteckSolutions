@@ -7,6 +7,9 @@ import CTASection from './components/CTASection'
 import Footer from './components/Footer'
 import WhatsAppFloatingButton from './components/WhatsAppFloatingButton'
 import ProductDetail from './components/ProductDetail'
+import PrivacyPolicy from './components/legal/DataNotice'
+import TermsConditions from './components/legal/ServiceTerms'
+import ReturnsPolicy from './components/legal/RefundsPolicy'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 function Page({ children, includeFooter = false }) {
@@ -52,6 +55,10 @@ export default function App() {
         <Route path="/why" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="*" element={<HomePage />} />
+
+        <Route path="/privacy-policy" element={<Page includeFooter><PrivacyPolicy /></Page>} />
+        <Route path="/terms-and-conditions" element={<Page includeFooter><TermsConditions /></Page>} />
+        <Route path="/returns-policy" element={<Page includeFooter><ReturnsPolicy /></Page>} />
       </Routes>
     </BrowserRouter>
   )
