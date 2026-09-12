@@ -43,11 +43,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
   }
 
   const selectCategory = (categoryId) => {
-    if (horizontalFilters && categoryId !== 'all') {
-      navigate(`/shop?category=${categoryId}`)
-      return
-    }
-    setCategory(categoryId)
+    navigate(categoryId === 'all' ? '/shop' : `/shop?category=${categoryId}`)
   }
 
   const categoryControls = (

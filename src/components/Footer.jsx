@@ -67,7 +67,7 @@ export default function Footer() {
         </div>
 
         <div
-          className="mt-12 flex flex-col items-center justify-center gap-8 text-center text-sm font-medium sm:flex-row"
+          className="mt-12 flex flex-col items-center justify-center gap-8 text-center text-sm sm:flex-row"
           
         >
           <p>&copy; {year} {SITE.name}. All rights reserved.</p>

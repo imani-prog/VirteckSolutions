@@ -1,13 +1,25 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { categories, products } from '../data/products'
 import ProductCard from './ProductCard'
 import SortMenu from './SortMenu'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 const deals = products.filter((product) => product.badge === 'Deal')
 
 export default function DealsStrip() {
-  const [category, setCategory] = useState('all')
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const queryCategory = searchParams.get('category') || 'all'
+  const [category, setCategory] = useState(queryCategory)
   const [sort, setSort] = useState('featured')
+
+  useEffect(() => {
+    setCategory(queryCategory)
+  }, [queryCategory])
+
+  const selectCategory = (categoryId) => {
+    navigate(categoryId === 'all' ? '/deals' : `/deals?category=${categoryId}`)
+  }
   const visibleDeals = useMemo(() => {
     const filtered = deals.filter((product) => category === 'all' || product.category === category)
     return [...filtered].sort((first, second) => {
@@ -40,7 +52,7 @@ export default function DealsStrip() {
             <div className="mt-2 space-y-1">
               <button
                 type="button"
-                onClick={() => setCategory('all')}
+                onClick={() => selectCategory('all')}
                 className={`w-full cursor-pointer rounded-md px-2.5 py-2 text-left text-sm hover:bg-orange-500 hover:text-white ${category === 'all' ? 'font-medium text-white' : ''}`}
                 style={{ backgroundColor: category === 'all' ? 'var(--color-signal)' : undefined }}
               >
@@ -53,7 +65,7 @@ export default function DealsStrip() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setCategory(item.id)}
+                    onClick={() => selectCategory(item.id)}
                     className={`w-full cursor-pointer rounded-md px-2.5 py-2 text-left text-sm hover:bg-orange-500 hover:text-white ${category === item.id ? 'font-medium text-white' : ''}`}
                     style={{ backgroundColor: category === item.id ? 'var(--color-signal)' : undefined }}
                   >
