@@ -1,3 +1,4 @@
+// src/App.jsx
 import Header from './components/Header'
 import Hero from './components/Hero'
 import DealsStrip from './components/DealsStrip'
@@ -10,6 +11,7 @@ import ProductDetail from './components/ProductDetail'
 import PrivacyPolicy from './components/legal/DataNotice'
 import TermsConditions from './components/legal/ServiceTerms'
 import ReturnsPolicy from './components/legal/RefundsPolicy'
+import ComingSoonNotice from './components/ComingSoonNotice'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 function Page({ children, includeFooter = false }) {
@@ -24,15 +26,30 @@ function Page({ children, includeFooter = false }) {
 }
 
 function HomePage() {
-  return <Page includeFooter><Hero /><ProductGrid horizontalFilters /></Page>
+  return (
+    <Page includeFooter>
+      <Hero />
+      <ProductGrid horizontalFilters />
+    </Page>
+  )
 }
 
 function ShopPage() {
-  return <Page includeFooter><ProductGrid /></Page>
+  return (
+    <Page includeFooter>
+      <ComingSoonNotice />
+      <ProductGrid />
+    </Page>
+  )
 }
 
 function DealsPage() {
-  return <Page includeFooter><DealsStrip /></Page>
+  return (
+    <Page includeFooter>
+      <ComingSoonNotice />
+      <DealsStrip />
+    </Page>
+  )
 }
 
 function AboutPage() {
@@ -54,11 +71,10 @@ export default function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/why" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="*" element={<HomePage />} />
-
         <Route path="/privacy-policy" element={<Page includeFooter><PrivacyPolicy /></Page>} />
         <Route path="/terms-and-conditions" element={<Page includeFooter><TermsConditions /></Page>} />
         <Route path="/returns-policy" element={<Page includeFooter><ReturnsPolicy /></Page>} />
+        <Route path="*" element={<HomePage />} />
       </Routes>
     </BrowserRouter>
   )
