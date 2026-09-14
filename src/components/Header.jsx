@@ -46,26 +46,26 @@ export default function Header() {
         borderColor: 'var(--color-line-soft)',
       }}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:gap-6 sm:py-4">
+      <div className="ml-0 flex items-center justify-between gap-3 px-5 py-3 sm:gap-6 sm:py-4 md:ml-57">
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <img src={Logo} alt="Verteck Solutions" className="h-11 w-11 object-contain sm:h-14 sm:w-14" />
         </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden items-center gap-8 md:flex">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              to={item.href}
-              className="font-semibold transition-colors hover:text-orange-400"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
         {/* Right cluster */}
-        <div className="flex items-center gap-1.5 sm:gap-3">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+          {/* Desktop nav */}
+          <nav className="hidden items-center gap-8 md:flex md:mr-5">
+            {NAV.map((item) => (
+              <Link
+                key={item.href}
+                to={item.href}
+                className="font-semibold transition-colors hover:text-orange-400"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
           {/* Desktop search — always-visible input */}
           <form onSubmit={handleSearchSubmit} className="hidden md:block">
             <div
