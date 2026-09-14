@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { SlidersHorizontal } from 'lucide-react'
 import { categories, getProductsByCategory } from '../data/products'
 import ProductCard from './ProductCard'
 import { products } from '../data/products'
@@ -14,6 +15,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
   const [minPrice, setMinPrice] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
   const [priceRange, setPriceRange] = useState({ min: '', max: '' })
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   useEffect(() => {
     setCategory(queryCategory)
@@ -40,9 +42,11 @@ export default function ProductGrid({ horizontalFilters = false }) {
   const applyPrice = (event) => {
     event.preventDefault()
     setPriceRange({ min: minPrice, max: maxPrice })
+    setFiltersOpen(false)
   }
 
   const selectCategory = (categoryId) => {
+    setFiltersOpen(false)
     navigate(categoryId === 'all' ? '/shop' : `/shop?category=${categoryId}`)
   }
 
@@ -123,11 +127,11 @@ export default function ProductGrid({ horizontalFilters = false }) {
   return (
     <section id="shop" className="w-full px-3 py-6 sm:px-5 sm:py-14">
       {horizontalFilters ? (
-        <div className="mb-4 overflow-x-auto py-2 sm:mb-8 sm:py-3" style={{ borderColor: 'var(--color-line-soft)' }}>
-          <div>
-            <h2 className="mb-2 font-display text-lg font-semibold sm:mb-3 sm:text-2xl" style={{ color: 'var(--color-text)' }}>
-              Available Products
-            </h2>
+        <div className="mb-4 py-2 sm:mb-8 sm:py-3" style={{ borderColor: 'var(--color-line-soft)' }}>
+          <h2 className="mb-2 font-display text-lg font-semibold sm:mb-3 sm:text-2xl" style={{ color: 'var(--color-text)' }}>
+            Available Products
+          </h2>
+          <div className="overflow-x-auto pb-1">
             {categoryControls}
           </div>
         </div>
@@ -135,7 +139,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
 
       <div className={horizontalFilters ? '' : 'grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-8'}>
         {!horizontalFilters && (
-          <aside className="rounded-xl border border-gray-300 p-3 sm:p-4 lg:sticky lg:top-24">
+          <aside className="hidden rounded-xl border border-gray-300 p-3 sm:p-4 lg:sticky lg:top-24 lg:block">
             <label className="text-[0.7rem] font-semibold sm:text-xs" htmlFor="sort-products">Sort by</label>
             {sortMenu}
             <div className="mt-4 sm:mt-7">
@@ -148,12 +152,45 @@ export default function ProductGrid({ horizontalFilters = false }) {
 
         <div>
           {!horizontalFilters && (
-            <div className="mb-3 flex items-end justify-between pb-2 sm:mb-6 sm:pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
+            <>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((current) => !current)}
+                aria-expanded={filtersOpen}
+                className="mb-3 inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium lg:hidden"
+                style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                Filters
+              </button>
+              {filtersOpen && (
+                <div className="mb-4 rounded-xl border border-gray-300 p-3 lg:hidden">
+                  <label className="text-[0.7rem] font-semibold sm:text-xs" htmlFor="sort-products-mobile">Sort by</label>
+                  <SortMenu
+                    id="sort-products-mobile"
+                    value={sort}
+                    onChange={setSort}
+                    options={[
+                      { value: 'featured', label: 'Featured' },
+                      { value: 'name', label: 'Name' },
+                      { value: 'price-low', label: 'Price: low to high' },
+                      { value: 'price-high', label: 'Price: high to low' },
+                    ]}
+                  />
+                  <div className="mt-4">
+                    <p className="text-[0.7rem] font-semibold sm:text-xs">Categories</p>
+                    {categoryControls}
+                  </div>
+                  {priceForm}
+                </div>
+              )}
+              <div className="mb-3 flex items-end justify-between pb-2 sm:mb-6 sm:pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
               <div>
                 <h1 className="font-display text-lg font-semibold sm:text-2xl">{selectedCategoryName}</h1>
                 <p className="mt-0.5 text-xs text-gray-600 sm:mt-1 sm:text-sm">{filteredProducts.length} products available</p>
               </div>
-            </div>
+              </div>
+            </>
           )}
           {filteredProducts.length > 0 ? (
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
