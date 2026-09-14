@@ -47,30 +47,29 @@ export default function ProductGrid({ horizontalFilters = false }) {
   }
 
   const categoryControls = (
-    <div className={horizontalFilters ? 'flex min-w-max gap-2' : 'mt-2 space-y-1'}>
+    <div className={horizontalFilters ? 'flex min-w-max gap-1.5 sm:gap-2' : 'mt-1.5 space-y-1 sm:mt-2'}>
       <button
         type="button"
         onClick={() => selectCategory('all')}
-        className={`cursor-pointer rounded-md px-2.5 border border-gray-300 py-2 text-left text-sm hover:bg-orange-500 hover:text-white ${category === 'all' ? 'font-medium text-white border border-gray-300' : ''} ${horizontalFilters ? 'border border-gray-300' : 'w-full'}`}
+        className={`cursor-pointer rounded-md px-2 border border-gray-300 py-1.5 text-left text-xs hover:bg-orange-500 hover:text-white sm:px-2.5 sm:py-2 sm:text-sm ${category === 'all' ? 'font-medium text-white border border-gray-300' : ''} ${horizontalFilters ? 'border border-gray-300' : 'w-full'}`}
         style={{
           backgroundColor: category === 'all' ? 'var(--color-signal)' : undefined,
-          
         }}
       >
-        All products <span className="ml-3 text-xs opacity-70">{products.length}</span>
+        All products <span className="ml-2 text-[0.65rem] opacity-70 sm:ml-3 sm:text-xs">{products.length}</span>
       </button>
       {categories.map((item) => (
         <button
           key={item.id}
           type="button"
           onClick={() => selectCategory(item.id)}
-          className={`cursor-pointer rounded-md px-2.5 py-2 text-left text-sm hover:bg-orange-500 hover:text-white ${category === item.id ? 'font-medium text-white' : ''} ${horizontalFilters ? 'border border-gray-300' : 'w-full'}`}
+          className={`cursor-pointer rounded-md px-2 py-1.5 text-left text-xs hover:bg-orange-500 hover:text-white sm:px-2.5 sm:py-2 sm:text-sm ${category === item.id ? 'font-medium text-white' : ''} ${horizontalFilters ? 'border border-gray-300' : 'w-full'}`}
           style={{
             backgroundColor: category === item.id ? 'var(--color-signal)' : undefined,
             borderColor: horizontalFilters ? 'var(--color-line-soft)' : undefined,
           }}
         >
-          {item.name} <span className="ml-3 text-xs opacity-70">{getProductsByCategory(item.id).length}</span>
+          {item.name} <span className="ml-2 text-[0.65rem] opacity-70 sm:ml-3 sm:text-xs">{getProductsByCategory(item.id).length}</span>
         </button>
       ))}
     </div>
@@ -91,9 +90,9 @@ export default function ProductGrid({ horizontalFilters = false }) {
   )
 
   const priceForm = (
-    <form onSubmit={applyPrice} className=" pt-5" style={{ borderColor: 'var(--color-line-soft)' }}>
-      <p className="text-xs font-semibold">Price (Ksh)</p>
-      <div className="mt-2 grid grid-cols-2 gap-2">
+    <form onSubmit={applyPrice} className="pt-3 sm:pt-5" style={{ borderColor: 'var(--color-line-soft)' }}>
+      <p className="text-[0.7rem] font-semibold sm:text-xs">Price (Ksh)</p>
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:gap-2">
         <input
           type="number"
           min="0"
@@ -101,7 +100,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
           onChange={(event) => setMinPrice(event.target.value)}
           placeholder="Min"
           aria-label="Minimum price"
-          className="w-full rounded-md border px-2.5 py-2 text-sm"
+          className="w-full rounded-md border px-2 py-1.5 text-xs sm:px-2.5 sm:py-2 sm:text-sm"
           style={{ borderColor: 'var(--color-line-soft)' }}
         />
         <input
@@ -111,22 +110,22 @@ export default function ProductGrid({ horizontalFilters = false }) {
           onChange={(event) => setMaxPrice(event.target.value)}
           placeholder="Max"
           aria-label="Maximum price"
-          className="w-full rounded-md border px-2.5 py-2 text-sm"
+          className="w-full rounded-md border px-2 py-1.5 text-xs sm:px-2.5 sm:py-2 sm:text-sm"
           style={{ borderColor: 'var(--color-line-soft)' }}
         />
       </div>
-      <button type="submit" className="mt-2 w-full rounded-md px-3 py-2 text-sm font-medium text-white" style={{ backgroundColor: 'var(--color-signal)' }}>
+      <button type="submit" className="mt-1.5 w-full rounded-md px-3 py-1.5 text-xs font-medium text-white sm:mt-2 sm:py-2 sm:text-sm" style={{ backgroundColor: 'var(--color-signal)' }}>
         Apply
       </button>
     </form>
   )
 
   return (
-    <section id="shop" className="w-full px-5 py-10 sm:py-14">
+    <section id="shop" className="w-full px-3 py-6 sm:px-5 sm:py-14">
       {horizontalFilters ? (
-        <div className="mb-8 overflow-x-auto py-3" style={{ borderColor: 'var(--color-line-soft)' }}>
+        <div className="mb-4 overflow-x-auto py-2 sm:mb-8 sm:py-3" style={{ borderColor: 'var(--color-line-soft)' }}>
           <div>
-            <h2 className="mb-3 font-display text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>
+            <h2 className="mb-2 font-display text-lg font-semibold sm:mb-3 sm:text-2xl" style={{ color: 'var(--color-text)' }}>
               Available Products
             </h2>
             {categoryControls}
@@ -134,34 +133,34 @@ export default function ProductGrid({ horizontalFilters = false }) {
         </div>
       ) : null}
 
-      <div className={horizontalFilters ? '' : 'grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start'}>
+      <div className={horizontalFilters ? '' : 'grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-8'}>
         {!horizontalFilters && (
-          <aside className="rounded-xl border border-gray-300 p-4 lg:sticky lg:top-24">
-            <label className="text-xs font-semibold" htmlFor="sort-products">Sort by</label>
+          <aside className="rounded-xl border border-gray-300 p-3 sm:p-4 lg:sticky lg:top-24">
+            <label className="text-[0.7rem] font-semibold sm:text-xs" htmlFor="sort-products">Sort by</label>
             {sortMenu}
-            <div className="mt-7">
-              <p className="text-xs font-semibold">Categories</p>
+            <div className="mt-4 sm:mt-7">
+              <p className="text-[0.7rem] font-semibold sm:text-xs">Categories</p>
               {categoryControls}
             </div>
-            <div className="mt-7">{priceForm}</div>
+            <div className="mt-4 sm:mt-7">{priceForm}</div>
           </aside>
         )}
 
         <div>
           {!horizontalFilters && (
-            <div className="mb-6 flex items-end justify-between pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
+            <div className="mb-3 flex items-end justify-between pb-2 sm:mb-6 sm:pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
               <div>
-                <h1 className="font-display text-2xl font-semibold">{selectedCategoryName}</h1>
-                <p className="mt-1 text-sm text-gray-600" >{filteredProducts.length} products available</p>
+                <h1 className="font-display text-lg font-semibold sm:text-2xl">{selectedCategoryName}</h1>
+                <p className="mt-0.5 text-xs text-gray-600 sm:mt-1 sm:text-sm">{filteredProducts.length} products available</p>
               </div>
             </div>
           )}
           {filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
               {filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
             </div>
           ) : (
-            <div className="border-t py-12 text-center text-sm" style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text-soft)' }}>
+            <div className="border-t py-8 text-center text-xs sm:py-12 sm:text-sm" style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text-soft)' }}>
               No products match those filters.
             </div>
           )}
