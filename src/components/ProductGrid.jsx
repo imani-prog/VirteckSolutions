@@ -10,6 +10,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const queryCategory = searchParams.get('category') || 'all'
+  const query = searchParams.get('q')?.trim() || ''
   const [category, setCategory] = useState(queryCategory)
   const [sort, setSort] = useState('featured')
   const [minPrice, setMinPrice] = useState('')
@@ -26,7 +27,15 @@ export default function ProductGrid({ horizontalFilters = false }) {
       const matchesCategory = category === 'all' || product.category === category
       const matchesMin = !priceRange.min || product.price >= Number(priceRange.min)
       const matchesMax = !priceRange.max || product.price <= Number(priceRange.max)
-      return matchesCategory && matchesMin && matchesMax
+      const searchableText = [
+        product.name,
+        product.brand,
+        product.category,
+        ...(product.specs || []),
+        ...Object.values(product.fullSpecs || {}),
+      ].join(' ').toLowerCase()
+      const matchesQuery = !query || searchableText.includes(query.toLowerCase())
+      return matchesCategory && matchesMin && matchesMax && matchesQuery
     })
 
     return [...visible].sort((first, second) => {
@@ -35,9 +44,10 @@ export default function ProductGrid({ horizontalFilters = false }) {
       if (sort === 'name') return first.name.localeCompare(second.name)
       return 0
     })
-  }, [category, priceRange, sort])
+  }, [category, priceRange, query, sort])
 
   const selectedCategoryName = categories.find((item) => item.id === category)?.name || 'All products'
+  const resultsTitle = query ? `Search results for “${query}”` : selectedCategoryName
 
   const applyPrice = (event) => {
     event.preventDefault()
@@ -186,7 +196,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
               )}
               <div className="mb-3 flex items-end justify-between pb-2 sm:mb-6 sm:pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
               <div>
-                <h1 className="font-display text-lg font-semibold sm:text-2xl">{selectedCategoryName}</h1>
+                <h1 className=" text-lg font-semibold sm:text-2xl">{resultsTitle}</h1>
                 <p className="mt-0.5 text-xs text-gray-600 sm:mt-1 sm:text-sm">{filteredProducts.length} products available</p>
               </div>
               </div>
@@ -197,8 +207,8 @@ export default function ProductGrid({ horizontalFilters = false }) {
               {filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
             </div>
           ) : (
-            <div className="border-t py-8 text-center text-xs sm:py-12 sm:text-sm" style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text-soft)' }}>
-              No products match those filters.
+            <div className="border-t py-8 text-center text-xs sm:py-12 sm:text-sm border-gray-300 text-gray-600">
+              {query ? `No products found for “${query}”. This item may currently be unavailable.` : 'No products match those filters.'}
             </div>
           )}
         </div>
