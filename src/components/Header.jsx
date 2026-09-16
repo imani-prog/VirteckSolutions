@@ -69,8 +69,8 @@ export default function Header() {
           {/* Desktop search — always-visible input */}
           <form onSubmit={handleSearchSubmit} className="hidden md:block">
             <div
-              className="flex items-center gap-2 rounded-full border px-3.5 py-2"
-              style={{ borderColor: 'var(--color-line-soft)' }}
+              className="flex items-center gap-2 rounded-full border px-3.5 py-2 border-gray-300 outline-none focus-within:border-orange-500"
+              
             >
               <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--color-text-soft)' }} />
               <input
@@ -132,7 +132,7 @@ export default function Header() {
       >
         <form onSubmit={handleSearchSubmit} className="px-5 py-3">
           <div
-            className="flex items-center gap-2 rounded-full border px-3.5 py-2.5"
+            className="flex items-center gap-2 rounded-full border px-3.5 py-2.5 focus-within:border-orange-500!"
             style={{ borderColor: 'var(--color-line-soft)' }}
           >
             <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--color-text-soft)' }} />
