@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Grid2X2, List, SlidersHorizontal, X } from 'lucide-react'
-import { categories, getProductsByCategory } from '../data/products'
+import { categories } from '../data/products'
 import ProductCard from './ProductCard'
 import { products } from '../data/products'
 import SortMenu from './SortMenu'
@@ -8,9 +8,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { formatKes } from '../config'
 import { PERSONALIZATION_KEYS, readLocalStorage, writeLocalStorage } from '../utils/personalization'
 
-export default function ProductGrid({ horizontalFilters = false }) {
+export default function ProductGrid({ horizontalFilters = false, catalogMode = 'shop' }) {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  const catalogProducts = catalogMode === 'deals'
+    ? products.filter((product) => product.badge === 'Deal')
+    : products
+  const routeBase = catalogMode === 'deals' ? '/deals' : '/shop'
   const queryCategory = searchParams.get('category') || 'all'
   const query = searchParams.get('q')?.trim() || ''
   const savedPreferences = readLocalStorage(PERSONALIZATION_KEYS.shopPreferences, {})
@@ -54,7 +58,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
   }, [compareIds])
 
   const filteredProducts = useMemo(() => {
-    const visible = products.filter((product) => {
+    const visible = catalogProducts.filter((product) => {
       const matchesCategory = category === 'all' || product.category === category
       const matchesBrand = brand === 'all' || product.brand === brand
       const matchesAvailability = availability === 'all' || getAvailability(product) === availability
@@ -77,11 +81,13 @@ export default function ProductGrid({ horizontalFilters = false }) {
       if (sort === 'name') return first.name.localeCompare(second.name)
       return 0
     })
-  }, [availability, brand, category, priceRange, query, sort])
+  }, [availability, brand, category, catalogProducts, priceRange, query, sort])
 
-  const selectedCategoryName = categories.find((item) => item.id === category)?.name || 'All products'
-  const resultsTitle = query ? `Search results for “${query}”` : selectedCategoryName
-  const brands = [...new Set(products.map((product) => product.brand))].sort()
+  const selectedCategoryName = categories.find((item) => item.id === category)?.name
+  const resultsTitle = query
+    ? `Search results for “${query}”`
+    : selectedCategoryName || (catalogMode === 'deals' ? 'Current deals' : 'All products')
+  const brands = [...new Set(catalogProducts.map((product) => product.brand))].sort()
   const compareProducts = compareIds
     .map((id) => products.find((product) => product.id === id))
     .filter(Boolean)
@@ -112,11 +118,11 @@ export default function ProductGrid({ horizontalFilters = false }) {
     setMinPrice('')
     setMaxPrice('')
     setPriceRange({ min: '', max: '' })
-    navigate('/shop')
+    navigate(routeBase)
   }
 
   const removeSearch = () => {
-    navigate(category === 'all' ? '/shop' : `/shop?category=${category}`)
+    navigate(category === 'all' ? routeBase : `${routeBase}?category=${category}`)
   }
 
   const toggleCompare = (productId) => {
@@ -223,7 +229,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
           backgroundColor: category === 'all' ? 'var(--color-signal)' : undefined,
         }}
       >
-        All products <span className="ml-2 text-[0.65rem] opacity-70 sm:ml-3 sm:text-xs">{products.length}</span>
+        {catalogMode === 'deals' ? 'All deals' : 'All products'} <span className="ml-2 text-[0.65rem] opacity-70 sm:ml-3 sm:text-xs">{catalogProducts.length}</span>
       </button>
       {categories.map((item) => (
         <button
@@ -236,7 +242,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
             borderColor: horizontalFilters ? 'var(--color-line-soft)' : undefined,
           }}
         >
-          {item.name} <span className="ml-2 text-[0.65rem] opacity-70 sm:ml-3 sm:text-xs">{getProductsByCategory(item.id).length}</span>
+          {item.name} <span className="ml-2 text-[0.65rem] opacity-70 sm:ml-3 sm:text-xs">{catalogProducts.filter((product) => product.category === item.id).length}</span>
         </button>
       ))}
     </div>
@@ -296,7 +302,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
       {horizontalFilters ? (
         <div className="mb-4 py-2 sm:mb-8 sm:py-3" style={{ borderColor: 'var(--color-line-soft)' }}>
           <h2 className="mb-2 text-lg font-semibold sm:mb-3 sm:text-2xl" style={{ color: 'var(--color-text)' }}>
-            Available Products
+            {catalogMode === 'deals' ? 'Current deals' : 'Available Products'}
           </h2>
           <div className="overflow-x-auto pb-1">
             {categoryControls}
@@ -324,7 +330,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
               <div className="mb-3 flex items-end justify-between pb-2 sm:mb-6 sm:pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
               <div>
                 <h1 className=" text-lg font-semibold sm:text-2xl">{resultsTitle}</h1>
-                <p className="mt-0.5 text-xs text-gray-600 sm:mt-1 sm:text-sm">{filteredProducts.length} products available</p>
+                <p className="mt-0.5 text-xs text-gray-600 sm:mt-1 sm:text-sm">{filteredProducts.length} {catalogMode === 'deals' ? 'deals available' : 'products available'}</p>
               </div>
               <div className="hidden items-center gap-1 rounded-md border p-1 sm:flex" style={{ borderColor: 'var(--color-line-soft)' }} aria-label="Product view">
                 <button

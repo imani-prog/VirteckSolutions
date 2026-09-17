@@ -1,7 +1,6 @@
 // src/App.jsx
 import Header from './components/Header'
 import Hero from './components/Hero'
-import DealsStrip from './components/DealsStrip'
 import ProductGrid from './components/ProductGrid'
 import AboutUs from './components/AboutUs'
 import CTASection from './components/CTASection'
@@ -47,7 +46,7 @@ function DealsPage() {
   return (
     <Page includeFooter>
       <ComingSoonNotice />
-      <DealsStrip />
+      <ProductGrid catalogMode="deals" />
     </Page>
   )
 }
