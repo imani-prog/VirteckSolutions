@@ -29,11 +29,11 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-2 sm:gap-2 sm:p-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 overflow-hidden p-2 sm:gap-2 sm:p-3">
         <div>
           <div className="flex items-start justify-between gap-2">
             <p className="text-[0.65rem] font-medium text-gray-500 sm:text-xs">{product.brand}</p>
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex min-w-0 shrink-0 items-center gap-1">
               {onToggleFavorite && (
                 <button
                   type="button"
@@ -54,7 +54,7 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
                   aria-pressed={isCompared}
                   aria-label={`${isCompared ? 'Remove' : 'Add'} ${product.name} ${isCompared ? 'from' : 'to'} comparison`}
                   title={compareDisabled && !isCompared ? 'Compare products from the same category' : undefined}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-1 text-[0.6rem] font-medium transition-colors hover:border-orange-500 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40 sm:px-2 sm:text-xs"
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-[0.6rem] font-medium transition-colors hover:border-orange-500 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40 sm:h-auto sm:w-auto sm:gap-1 sm:px-2 sm:py-1 sm:text-xs"
                   style={{
                     borderColor: isCompared ? 'var(--color-signal)' : 'var(--color-line-soft)',
                     color: isCompared ? 'var(--color-signal)' : 'var(--color-text-soft)',
@@ -62,7 +62,7 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
                   }}
                 >
                   <Scale className="h-3 w-3" />
-                  {isCompared ? 'Added' : 'Compare'}
+                  <span className="hidden sm:inline">{isCompared ? 'Added' : 'Compare'}</span>
                 </button>
               )}
             </div>
@@ -79,10 +79,10 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
           )}
         </div>
 
-        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-1.5 sm:mt-1 sm:gap-2">
+        <div className="mt-0.5 grid grid-cols-2 gap-1.5 sm:mt-1 sm:flex sm:items-center sm:justify-between sm:gap-2">
           <Link
             to={`/product/${product.id}`}
-            className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2 py-1 text-[0.65rem] font-medium transition-colors hover:text-orange-500 hover:font-semibold sm:px-2.5 sm:py-1.5 sm:text-xs"
+            className="inline-flex min-w-0 items-center justify-center gap-1 rounded-md border border-gray-300 px-1.5 py-1 text-[0.65rem] font-medium transition-colors hover:text-orange-500 hover:font-semibold sm:px-2.5 sm:py-1.5 sm:text-xs"
           >
             View details
             <ArrowIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
@@ -92,7 +92,7 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
               href={waLink(productOrderMessage(product))}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center bg-orange-500 text-white justify-center gap-1 border border-gray-300 rounded-md px-2 py-1 font-medium text-[0.65rem] transition-colors hover:bg-green-500 hover:text-white sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs"
+              className="group inline-flex min-w-0 items-center justify-center gap-1 rounded-md border border-gray-300 bg-orange-500 px-1.5 py-1 text-[0.65rem] font-medium text-white transition-colors hover:bg-green-500 hover:text-white sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs"
             >
               Shop Now
               <WhatsAppIcon className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100 sm:h-3.5 sm:w-3.5" />
