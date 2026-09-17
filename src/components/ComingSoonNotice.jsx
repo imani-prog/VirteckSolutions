@@ -1,6 +1,6 @@
 // src/components/ComingSoonNotice.jsx
 import { useEffect, useState } from 'react'
-import { Sparkles } from 'lucide-react'
+import { Code, Code2 } from 'lucide-react'
 
 const STORAGE_KEY = 'virteck-order-notice-dismissed'
 
@@ -39,29 +39,20 @@ export default function ComingSoonNotice() {
   return (
     <div className="mx-auto mb-8 mt-6 max-w-6xl px-5" role="status">
       <div
-        className="flex flex-col gap-3 rounded-xl border-l-4 p-4 sm:flex-row sm:items-center"
-        style={{
-          borderColor: 'var(--color-signal)',
-          backgroundColor: 'var(--color-paper)',
-          borderTopColor: 'var(--color-line-soft)',
-          borderRightColor: 'var(--color-line-soft)',
-          borderBottomColor: 'var(--color-line-soft)',
-          borderTopWidth: '1px',
-          borderRightWidth: '1px',
-          borderBottomWidth: '1px',
-        }}
+        className="flex flex-col gap-3 border border-gray-300 rounded-lg p-4 sm:flex-row sm:items-center"
+      
       >
         <span
           className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-          style={{ backgroundColor: 'var(--color-paper-raised)', color: 'var(--color-signal)' }}
+          style={{  color: 'var(--color-signal)' }}
         >
-          <Sparkles className="h-4 w-4" />
+          <Code2 className="h-6 w-6" />
         </span>
 
-        <p className="flex-1 text-sm leading-relaxed" style={{ color: 'var(--color-text)' }}>
+        <p className="flex-1 text-sm leading-relaxed text-gray-600">
           We're working hard to bring you a more personalised experience on this site — including
           online ordering, a shopping cart, and secure card/M-Pesa payments right here.{' '}
-          <span style={{ color: 'var(--color-text-soft)' }}>
+          <span className="font-medium text-gray-700">
             For now, you can place your order directly through WhatsApp on any item below.
           </span>{' '}
           Thank you!
