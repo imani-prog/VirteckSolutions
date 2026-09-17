@@ -91,6 +91,18 @@ export default function Header() {
                 key={item.href}
                 to={item.href}
                 className="font-semibold transition-colors hover:text-orange-400"
+                isActive={(match, location) => {
+                  const currentPath = location.pathname
+                  if (item.href === '/') {
+                    return currentPath === '/'
+                  }
+                  return currentPath.startsWith(item.href)
+                }}
+                style={{
+                  color: location.pathname === item.href || (item.href !== '/' && location.pathname.startsWith(item.href))
+                    ? 'var(--color-signal)'
+                    : 'var(--)',
+                }}
               >
                 {item.label}
               </Link>

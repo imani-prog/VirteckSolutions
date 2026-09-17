@@ -327,14 +327,14 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                 <h1 className=" text-lg font-semibold sm:text-2xl">{resultsTitle}</h1>
                 <p className="mt-0.5 text-xs text-gray-600 sm:mt-1 sm:text-sm">{filteredProducts.length} {catalogMode === 'deals' ? 'deals available' : 'products available'}</p>
               </div>
-              <div className="hidden items-center gap-1 rounded-md border p-1 sm:flex" style={{ borderColor: 'var(--color-line-soft)' }} aria-label="Product view">
+              <div className="hidden items-center gap-1 rounded-md border p-1 sm:flex border-gray-300" aria-label="Product view">
                 <button
                   type="button"
                   onClick={() => setViewMode('grid')}
                   aria-label="Grid view"
                   aria-pressed={viewMode === 'grid'}
-                  className="flex h-8 w-8 items-center justify-center rounded"
-                  style={{ backgroundColor: viewMode === 'grid' ? 'var(--color-paper)' : undefined, color: viewMode === 'grid' ? 'var(--color-signal)' : 'var(--color-text-soft)' }}
+                  className="flex h-8 w-8 items-center justify-center"
+                  style={{ backgroundColor: viewMode === 'grid' ? 'var(--)' : undefined, color: viewMode === 'grid' ? 'var(--color-signal)' : 'var(--color-text-soft)' }}
                 >
                   <Grid2X2 className="h-4 w-4" />
                 </button>
@@ -344,7 +344,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                   aria-label="List view"
                   aria-pressed={viewMode === 'list'}
                   className="flex h-8 w-8 items-center justify-center rounded"
-                  style={{ backgroundColor: viewMode === 'list' ? 'var(--color-paper)' : undefined, color: viewMode === 'list' ? 'var(--color-signal)' : 'var(--color-text-soft)' }}
+                  style={{ backgroundColor: viewMode === 'list' ? 'var(--)' : undefined, color: viewMode === 'list' ? 'var(--color-signal)' : 'var(--color-text-soft)' }}
                 >
                   <List className="h-4 w-4" />
                 </button>
@@ -366,27 +366,32 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {compareProducts.map((product) => (
-                        <button
+                        <div
                           key={product.id}
-                          type="button"
-                          onClick={() => toggleCompare(product.id)}
-                          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs"
-                          style={{ borderColor: 'var(--color-line-soft)' }}
+                          className="inline-flex items-center gap-1 rounded-full border border-gray-300 px-2.5 py-1 text-xs"
+                        
                         >
                           {product.name}
-                          <X className="h-3 w-3" />
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleCompare(product.id)}
+                            aria-label={`Remove ${product.name} from comparison`}
+                            className="flex h-4 w-4 items-center justify-center rounded-full hover:text-orange-600 hover:font-bold cursor-pointer"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
                       ))}
                       <button
                         type="button"
                         onClick={() => setCompareOpen(true)}
                         disabled={compareProducts.length < 2}
-                        className="rounded-md px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-md px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40 hover:transition hover:scale-105 cursor-pointer"
                         style={{ backgroundColor: 'var(--color-signal)' }}
                       >
                         Compare now
                       </button>
-                      <button type="button" onClick={clearComparison} className="px-2 py-1.5 text-xs font-semibold text-orange-600">
+                      <button type="button" onClick={clearComparison} className="px-2 py-1.5 text-xs font-semibold text-orange-600 cursor-pointer hover:text-underline">
                         Clear
                       </button>
                     </div>
