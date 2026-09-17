@@ -156,8 +156,8 @@ export default function Header() {
       {/* Mobile search panel */}
       <div
         id="mobile-search"
-        className={`overflow-visible border-t transition-[max-height] duration-300 ease-in-out md:hidden ${
-          searchOpen ? 'max-h-96' : 'max-h-0 border-transparent'
+        className={`border-t transition-[max-height] duration-300 ease-in-out md:hidden ${
+          searchOpen ? 'max-h-96 overflow-visible' : 'max-h-0 overflow-hidden border-transparent'
         }`}
         style={{ borderColor: searchOpen ? 'var(--color-line-soft)' : 'transparent' }}
       >
