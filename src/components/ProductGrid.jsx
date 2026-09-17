@@ -358,11 +358,11 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
           ) : filteredProducts.length > 0 ? (
             <>
               {compareProducts.length > 0 && (
-                <div className="mb-4 rounded-xl border p-3 sm:p-4" style={{ borderColor: 'var(--color-line-soft)', backgroundColor: 'var(--color-paper)' }}>
+                <div className="mb-4 rounded-xl border p-3 sm:p-4 border-gray-300">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="text-sm font-semibold">Compare products</p>
-                      <p className="mt-0.5 text-xs text-gray-600">{compareProducts.length} of 3 products selected. Same category only.</p>
+                      <p className="mt-0.5 text-xs text-gray-700">{compareProducts.length} of 3 products selected. Same category only.</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {compareProducts.map((product) => (
