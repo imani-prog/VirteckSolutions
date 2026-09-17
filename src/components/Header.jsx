@@ -1,8 +1,9 @@
 // src/components/Header.jsx
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Menu, Search, ShoppingCart, User, X } from 'lucide-react'
 import Logo from '../assets/Logo.png'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { products } from '../data/products'
 
 const NAV = [
   { label: 'Home', href: '/' },
@@ -12,10 +13,13 @@ const NAV = [
   { label: 'Contact', href: '/contact' },
 ]
 
+const RECENT_SEARCHES_KEY = 'virteck-recent-searches'
+
 export default function Header() {
   const [open, setOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [recentSearches, setRecentSearches] = useState([])
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -31,11 +35,38 @@ export default function Header() {
     }
   }, [open])
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault()
-    const q = query.trim()
+  useEffect(() => {
+    try {
+      const storedSearches = JSON.parse(localStorage.getItem(RECENT_SEARCHES_KEY) || '[]')
+      if (Array.isArray(storedSearches)) setRecentSearches(storedSearches.slice(0, 5))
+    } catch {
+      setRecentSearches([])
+    }
+  }, [])
+
+  const saveRecentSearch = (value) => {
+    const normalized = value.trim()
+    if (!normalized) return
+    const nextSearches = [normalized, ...recentSearches.filter((item) => item.toLowerCase() !== normalized.toLowerCase())].slice(0, 5)
+    setRecentSearches(nextSearches)
+    try {
+      localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(nextSearches))
+    } catch {
+      // Continue without persistence when browser storage is unavailable.
+    }
+  }
+
+  const searchFor = (value) => {
+    const q = value.trim()
+    saveRecentSearch(q)
+    setQuery(q)
     navigate(q ? `/shop?q=${encodeURIComponent(q)}` : '/shop')
     setSearchOpen(false)
+  }
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault()
+    searchFor(query)
   }
 
   return (
@@ -72,14 +103,14 @@ export default function Header() {
               className="flex items-center gap-2 rounded-full border px-3.5 py-2 border-gray-300 outline-none focus-within:border-orange-500"
               
             >
-              <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--color-text-soft)' }} />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search products…"
-                className="w-40 bg-transparent text-sm outline-none placeholder:text-current lg:w-56"
-                style={{ color: 'var(--color-text)' }}
+              <SearchBox
+                query={query}
+                setQuery={setQuery}
+                recentSearches={recentSearches}
+                setRecentSearches={setRecentSearches}
+                onSelectSearch={searchFor}
+                onSubmit={handleSearchSubmit}
+                className="w-40 lg:w-56"
               />
             </div>
           </form>
@@ -125,8 +156,8 @@ export default function Header() {
       {/* Mobile search panel */}
       <div
         id="mobile-search"
-        className={`overflow-hidden border-t transition-[max-height] duration-300 ease-in-out md:hidden ${
-          searchOpen ? 'max-h-20' : 'max-h-0 border-transparent'
+        className={`overflow-visible border-t transition-[max-height] duration-300 ease-in-out md:hidden ${
+          searchOpen ? 'max-h-96' : 'max-h-0 border-transparent'
         }`}
         style={{ borderColor: searchOpen ? 'var(--color-line-soft)' : 'transparent' }}
       >
@@ -135,15 +166,15 @@ export default function Header() {
             className="flex items-center gap-2 rounded-full border px-3.5 py-2.5 focus-within:border-orange-500!"
             style={{ borderColor: 'var(--color-line-soft)' }}
           >
-            <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--color-text-soft)' }} />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search products…"
+            <SearchBox
+              query={query}
+              setQuery={setQuery}
+              recentSearches={recentSearches}
+              setRecentSearches={setRecentSearches}
+              onSelectSearch={searchFor}
+              onSubmit={handleSearchSubmit}
               autoFocus={searchOpen}
-              className="w-full bg-transparent text-sm outline-none"
-              style={{ color: 'var(--color-text)' }}
+              className="w-full"
             />
           </div>
         </form>
@@ -170,6 +201,93 @@ export default function Header() {
         </nav>
       </div>
     </header>
+  )
+}
+
+function SearchBox({ query, setQuery, recentSearches, setRecentSearches, onSelectSearch, className = '', autoFocus = false }) {
+  const [focused, setFocused] = useState(false)
+  const boxRef = useRef(null)
+  const normalizedQuery = query.trim().toLowerCase()
+  const suggestions = useMemo(() => {
+    if (!normalizedQuery) return []
+    return products
+      .filter((product) => `${product.brand} ${product.name} ${product.category}`.toLowerCase().includes(normalizedQuery))
+      .slice(0, 5)
+  }, [normalizedQuery])
+  const showRecent = focused && !normalizedQuery && recentSearches.length > 0
+  const showSuggestions = focused && suggestions.length > 0
+
+  const clearRecentSearches = () => {
+    setRecentSearches([])
+    try {
+      localStorage.removeItem(RECENT_SEARCHES_KEY)
+    } catch {
+      // Continue without persistence when browser storage is unavailable.
+    }
+  }
+
+  return (
+    <div
+      ref={boxRef}
+      className={`relative min-w-0 flex-1 ${className}`}
+      onBlur={(event) => {
+        if (!boxRef.current?.contains(event.relatedTarget)) setFocused(false)
+      }}
+    >
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onFocus={() => setFocused(true)}
+        placeholder="Search products…"
+        autoFocus={autoFocus}
+        className="w-full bg-transparent text-sm outline-none placeholder:text-current"
+        style={{ color: 'var(--color-text)' }}
+      />
+
+      {(showRecent || showSuggestions) && (
+        <div className="absolute left-0 right-0 top-[calc(100%+0.75rem)] z-[90] overflow-hidden rounded-xl border bg-white p-1.5 shadow-xl md:min-w-72" style={{ borderColor: 'var(--color-line-soft)' }}>
+          {showSuggestions && suggestions.map((product) => (
+            <button
+              key={product.id}
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => onSelectSearch(product.name)}
+              className="flex w-full items-start gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-orange-50"
+            >
+              <Search className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-600" />
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium">{product.name}</span>
+                <span className="block text-xs text-gray-500">{product.brand} · {product.category}</span>
+              </span>
+            </button>
+          ))}
+
+          {showRecent && (
+            <>
+              <div className="flex items-center justify-between px-3 py-2 text-[0.65rem] font-semibold uppercase tracking-wide text-gray-500">
+                Recent searches
+                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={clearRecentSearches} className="normal-case tracking-normal text-orange-600 hover:text-orange-700">
+                  Clear
+                </button>
+              </div>
+              {recentSearches.map((search) => (
+                <button
+                  key={search}
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => onSelectSearch(search)}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-orange-50"
+                >
+                  <Search className="h-3.5 w-3.5 text-gray-400" />
+                  {search}
+                </button>
+              ))}
+            </>
+          )}
+        </div>
+      )}
+    </div>
   )
 }
 
