@@ -48,7 +48,7 @@ export default function Header() {
     >
       <div className="ml-0 flex items-center justify-between gap-3 px-5 py-3 sm:gap-6 sm:py-4 md:ml-57">
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
-          <img src={Logo} alt="Verteck Solutions" className="h-11 w-11 object-contain sm:h-14 sm:w-14" />
+          <img src={Logo} alt="Virteck Solutions" className="h-11 w-11 object-contain sm:h-14 sm:w-14" />
         </Link>
 
         {/* Right cluster */}

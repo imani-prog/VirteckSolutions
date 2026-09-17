@@ -19,5 +19,5 @@ export function waLink(message) {
 }
 
 export function productOrderMessage(product) {
-  return `Hi Verteck Solutions, I'd like to order the ${product.brand} ${product.name} (${formatKes(product.price)}). Is it available?`
+  return `Hi Virteck Solutions, I'd like to order the ${product.brand} ${product.name} (${formatKes(product.price)}). Is it available?`
 }

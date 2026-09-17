@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 
-const STORAGE_KEY = 'verteck-order-notice-dismissed'
+const STORAGE_KEY = 'virteck-order-notice-dismissed'
 
 /**
  * A heads-up shown once per browser session on pages that list products,

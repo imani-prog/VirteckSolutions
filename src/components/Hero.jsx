@@ -79,7 +79,7 @@ export default function Hero() {
         <div className="overflow-hidden rounded-tr-[5rem] rounded-bl-[5rem] border border-gray-300" >
           <img
             src={HeroImage}
-            alt="Laptops and technology products in the Verteck Solutions showroom"
+            alt="Laptops and technology products in the Virteck Solutions showroom"
             className="aspect-[4/3] h-full w-full object-cover"
           />
         </div>

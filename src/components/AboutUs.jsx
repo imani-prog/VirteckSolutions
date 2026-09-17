@@ -95,7 +95,7 @@ export default function AboutUs() {
           <div className="overflow-hidden rounded-tr-[5rem] rounded-bl-[5rem] border border-gray-200">
             <img
               src={LaptopAboutImage}
-              alt="Laptops and technology products in the Verteck Solutions showroom"
+              alt="Laptops and technology products in the Virteck Solutions showroom"
               className="aspect-[4/3] h-full w-full object-cover"
             />
           </div>
