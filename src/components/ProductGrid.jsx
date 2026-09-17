@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { SlidersHorizontal } from 'lucide-react'
+import { SlidersHorizontal, X } from 'lucide-react'
 import { categories, getProductsByCategory } from '../data/products'
 import ProductCard from './ProductCard'
 import { products } from '../data/products'
 import SortMenu from './SortMenu'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 export default function ProductGrid({ horizontalFilters = false }) {
   const navigate = useNavigate()
@@ -64,6 +64,53 @@ export default function ProductGrid({ horizontalFilters = false }) {
     setFiltersOpen(false)
     navigate(categoryId === 'all' ? '/shop' : `/shop?category=${categoryId}`)
   }
+
+  const clearAllFilters = () => {
+    setBrand('all')
+    setAvailability('all')
+    setMinPrice('')
+    setMaxPrice('')
+    setPriceRange({ min: '', max: '' })
+    setFiltersOpen(false)
+    navigate('/shop')
+  }
+
+  const removeSearch = () => {
+    navigate(category === 'all' ? '/shop' : `/shop?category=${category}`)
+  }
+
+  const activeFilters = [
+    query ? { label: `Search: ${query}`, onRemove: removeSearch } : null,
+    category !== 'all' ? { label: selectedCategoryName, onRemove: () => selectCategory('all') } : null,
+    brand !== 'all' ? { label: `Brand: ${brand}`, onRemove: () => setBrand('all') } : null,
+    availability !== 'all' ? { label: availabilityLabel(availability), onRemove: () => setAvailability('all') } : null,
+    priceRange.min ? { label: `Min: Ksh ${Number(priceRange.min).toLocaleString('en-KE')}`, onRemove: () => { setMinPrice(''); setPriceRange((current) => ({ ...current, min: '' })) } } : null,
+    priceRange.max ? { label: `Max: Ksh ${Number(priceRange.max).toLocaleString('en-KE')}`, onRemove: () => { setMaxPrice(''); setPriceRange((current) => ({ ...current, max: '' })) } } : null,
+  ].filter(Boolean)
+
+  const activeFilterChips = activeFilters.length > 0 && (
+    <div className="mb-4 flex flex-wrap items-center gap-2" aria-label="Active filters">
+      {activeFilters.map((filter) => (
+        <button
+          key={filter.label}
+          type="button"
+          onClick={filter.onRemove}
+          className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors hover:border-orange-500 hover:text-orange-600"
+          style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
+        >
+          {filter.label}
+          <X className="h-3 w-3" aria-hidden="true" />
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={clearAllFilters}
+        className="text-xs font-semibold text-orange-600 hover:text-orange-700"
+      >
+        Clear all
+      </button>
+    </div>
+  )
 
   const filterControls = (idPrefix) => (
     <div className="mt-4 space-y-4 sm:mt-7">
@@ -241,6 +288,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
                 <p className="mt-0.5 text-xs text-gray-600 sm:mt-1 sm:text-sm">{filteredProducts.length} products available</p>
               </div>
               </div>
+              {activeFilterChips}
             </>
           )}
           {filteredProducts.length > 0 ? (
@@ -248,8 +296,46 @@ export default function ProductGrid({ horizontalFilters = false }) {
               {filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
             </div>
           ) : (
-            <div className="border-t py-8 text-center text-xs sm:py-12 sm:text-sm border-gray-300 text-gray-600">
-              {query ? `No products found for “${query}”. This item may currently be unavailable.` : 'No products match those filters.'}
+            <div className="border-t border-gray-300 py-10 text-center sm:py-14">
+              <div className="mx-auto max-w-md">
+                <p className="font-display text-lg font-semibold sm:text-xl">
+                  {query ? `No products found for “${query}”` : 'No products match these filters'}
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-gray-600 sm:text-sm">
+                  {query
+                    ? 'Try a broader product name, brand, or category. The item may currently be unavailable.'
+                    : 'Try removing a filter or browsing the full catalog.'}
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {query && (
+                    <button
+                      type="button"
+                      onClick={removeSearch}
+                      className="rounded-md px-3 py-2 text-xs font-semibold text-white sm:text-sm"
+                      style={{ backgroundColor: 'var(--color-signal)' }}
+                    >
+                      Clear search
+                    </button>
+                  )}
+                  {activeFilters.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearAllFilters}
+                      className="rounded-md border px-3 py-2 text-xs font-semibold sm:text-sm"
+                      style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
+                    >
+                      Clear all filters
+                    </button>
+                  )}
+                  <Link
+                    to="/shop"
+                    className="rounded-md border px-3 py-2 text-xs font-semibold sm:text-sm"
+                    style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
+                  >
+                    Browse all products
+                  </Link>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -260,4 +346,12 @@ export default function ProductGrid({ horizontalFilters = false }) {
 
 function getAvailability(product) {
   return product.availability || 'in-stock'
+}
+
+function availabilityLabel(value) {
+  return {
+    'in-stock': 'In stock',
+    'low-stock': 'Low stock',
+    'out-of-stock': 'Unavailable',
+  }[value] || value
 }
