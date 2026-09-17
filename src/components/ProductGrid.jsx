@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { SlidersHorizontal, X } from 'lucide-react'
+import { Grid2X2, List, SlidersHorizontal, X } from 'lucide-react'
 import { categories, getProductsByCategory } from '../data/products'
 import ProductCard from './ProductCard'
 import { products } from '../data/products'
@@ -23,10 +23,19 @@ export default function ProductGrid({ horizontalFilters = false }) {
   const [compareIds, setCompareIds] = useState([])
   const [compareOpen, setCompareOpen] = useState(false)
   const [compareNotice, setCompareNotice] = useState('')
+  const [viewMode, setViewMode] = useState('grid')
+  const [isLoading, setIsLoading] = useState(!horizontalFilters)
 
   useEffect(() => {
     setCategory(queryCategory)
   }, [queryCategory])
+
+  useEffect(() => {
+    if (horizontalFilters) return undefined
+    setIsLoading(true)
+    const loadingTimer = window.setTimeout(() => setIsLoading(false), 180)
+    return () => window.clearTimeout(loadingTimer)
+  }, [availability, brand, category, horizontalFilters, priceRange, query, sort])
 
   const filteredProducts = useMemo(() => {
     const visible = products.filter((product) => {
@@ -248,6 +257,10 @@ export default function ProductGrid({ horizontalFilters = false }) {
     </form>
   )
 
+  const productCollectionClass = viewMode === 'list'
+    ? 'grid gap-3'
+    : 'grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4'
+
   return (
     <section id="shop" className="w-full px-3 py-6 sm:px-5 sm:py-14">
       {horizontalFilters ? (
@@ -283,11 +296,35 @@ export default function ProductGrid({ horizontalFilters = false }) {
                 <h1 className=" text-lg font-semibold sm:text-2xl">{resultsTitle}</h1>
                 <p className="mt-0.5 text-xs text-gray-600 sm:mt-1 sm:text-sm">{filteredProducts.length} products available</p>
               </div>
+              <div className="hidden items-center gap-1 rounded-md border p-1 sm:flex" style={{ borderColor: 'var(--color-line-soft)' }} aria-label="Product view">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  aria-label="Grid view"
+                  aria-pressed={viewMode === 'grid'}
+                  className="flex h-8 w-8 items-center justify-center rounded"
+                  style={{ backgroundColor: viewMode === 'grid' ? 'var(--color-paper)' : undefined, color: viewMode === 'grid' ? 'var(--color-signal)' : 'var(--color-text-soft)' }}
+                >
+                  <Grid2X2 className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  aria-label="List view"
+                  aria-pressed={viewMode === 'list'}
+                  className="flex h-8 w-8 items-center justify-center rounded"
+                  style={{ backgroundColor: viewMode === 'list' ? 'var(--color-paper)' : undefined, color: viewMode === 'list' ? 'var(--color-signal)' : 'var(--color-text-soft)' }}
+                >
+                  <List className="h-4 w-4" />
+                </button>
+              </div>
               </div>
               {activeFilterChips}
             </>
           )}
-          {filteredProducts.length > 0 ? (
+          {isLoading ? (
+            <ProductSkeletons viewMode={viewMode} />
+          ) : filteredProducts.length > 0 ? (
             <>
               {compareProducts.length > 0 && (
                 <div className="mb-4 rounded-xl border p-3 sm:p-4" style={{ borderColor: 'var(--color-line-soft)', backgroundColor: 'var(--color-paper)' }}>
@@ -326,7 +363,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
                   {compareNotice && <p className="mt-2 text-xs text-orange-700">{compareNotice}</p>}
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+              <div className={productCollectionClass}>
                 {filteredProducts.map((product) => (
                   <ProductCard
                     key={product.id}
@@ -334,6 +371,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
                     isCompared={compareIds.includes(product.id)}
                     compareDisabled={compareProducts.length > 0 && compareProducts[0].category !== product.category}
                     onToggleCompare={toggleCompare}
+                    viewMode={viewMode}
                   />
                 ))}
               </div>
@@ -507,6 +545,27 @@ export default function ProductGrid({ horizontalFilters = false }) {
         </>
       )}
     </section>
+  )
+}
+
+function ProductSkeletons({ viewMode }) {
+  const skeletonClass = viewMode === 'list'
+    ? 'flex h-36 rounded-lg border border-gray-200 bg-gray-50'
+    : 'h-64 rounded-lg border border-gray-200 bg-gray-50'
+
+  return (
+    <div className={viewMode === 'list' ? 'grid gap-3' : 'grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4'} aria-label="Loading products">
+      {Array.from({ length: 8 }, (_, index) => (
+        <div key={index} className={`${skeletonClass} animate-pulse`}>
+          <div className={viewMode === 'list' ? 'h-full w-32 bg-gray-200' : 'h-28 w-full bg-gray-200 sm:h-40'} />
+          <div className="flex flex-1 flex-col gap-3 p-3">
+            <div className="h-3 w-1/3 rounded bg-gray-200" />
+            <div className="h-4 w-4/5 rounded bg-gray-200" />
+            <div className="mt-auto h-4 w-1/2 rounded bg-gray-200" />
+          </div>
+        </div>
+      ))}
+    </div>
   )
 }
 

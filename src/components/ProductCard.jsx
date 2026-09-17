@@ -3,11 +3,11 @@ import { formatKes, productOrderMessage, waLink } from '../config'
 import { Link } from 'react-router-dom'
 import { Scale } from 'lucide-react'
 
-export default function ProductCard({ product, isCompared = false, compareDisabled = false, onToggleCompare }) {
+export default function ProductCard({ product, isCompared = false, compareDisabled = false, onToggleCompare, viewMode = 'grid' }) {
   return (
-    <div className="flex flex-col overflow-hidden hover:shadow-2xl rounded-lg border border-gray-300">
+    <div className={`flex overflow-hidden rounded-lg border border-gray-300 transition-shadow hover:shadow-xl ${viewMode === 'list' ? 'flex-row' : 'flex-col'}`}>
       <div
-        className="relative flex h-28 items-center justify-center sm:h-40"
+        className={`relative flex items-center justify-center ${viewMode === 'list' ? 'h-28 w-28 shrink-0 sm:h-36 sm:w-40' : 'h-28 sm:h-40'}`}
         style={{
           backgroundSize: '15px 15px',
         }}
@@ -29,7 +29,7 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-2 sm:gap-2 sm:p-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-2 sm:gap-2 sm:p-3">
         <div>
           <div className="flex items-start justify-between gap-2">
             <p className="text-[0.65rem] font-medium text-gray-500 sm:text-xs">{product.brand}</p>
@@ -65,7 +65,7 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
           )}
         </div>
 
-        <div className="mt-0.5 flex items-center justify-between gap-1.5 sm:mt-1 sm:gap-2">
+        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-1.5 sm:mt-1 sm:gap-2">
           <Link
             to={`/product/${product.id}`}
             className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2 py-1 text-[0.65rem] font-medium transition-colors hover:text-orange-500 hover:font-semibold sm:px-2.5 sm:py-1.5 sm:text-xs"
