@@ -65,7 +65,7 @@ export default function CTASection() {
 
   return (
     <section className="bg-white">
-      <div className="relative h-[340px] w-full overflow-hidden sm:h-[410px]">
+      <div className="relative h-[220px] w-full overflow-hidden sm:h-[410px]">
         <iframe
           title="Virteck Solutions location map"
           src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3988.8183322193363!2d36.82049727591094!3d-1.2828254356242996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f11007ddf8623%3A0xe9900b24b88eef27!2sICONIC%20BUSINESS%20PLAZA!5e0!3m2!1sen!2ske!4v1788992511845!5m2!1sen!2ske"
@@ -77,13 +77,13 @@ export default function CTASection() {
 
       </div>
 
-      <div className="mx-auto grid max-w-9xl gap-12 px-6 py-16 lg:grid-cols-3 lg:gap-10">
+      <div className="mx-auto grid max-w-9xl gap-8 px-5 py-9 sm:gap-12 sm:px-6 sm:py-16 lg:grid-cols-3 lg:gap-10">
 
-      <div className="mx-auto max-w-5xl px-6 ">
+      <div className="mx-auto max-w-5xl px-0 lg:px-6">
         <div className="max-w-xl">
-          <h1 className="text-4xl font-semibold ">Get in Touch</h1>
-          <div className="mt-5 h-1 w-24 bg-orange-600" />
-          <div className="mt-8 grid gap-3 text-base text-gray-700">
+          <h1 className="text-3xl font-semibold sm:text-4xl">Get in Touch</h1>
+          <div className="mt-3 h-1 w-20 bg-orange-600 sm:mt-5 sm:w-24" />
+          <div className="mt-5 grid gap-2 text-sm text-gray-700 sm:mt-8 sm:gap-3 sm:text-base">
             <a
               className="inline-flex w-fit items-center gap-3 transition-colors"
             >
@@ -106,8 +106,8 @@ export default function CTASection() {
             </a>
           </div>
 
-          <h2 className="mt-10 text-xl font-semibold ">Follow us on social media</h2>
-          <div className="mt-5 flex items-center gap-4">
+          <h2 className="mt-7 text-lg font-semibold sm:mt-10 sm:text-xl">Follow us on social media</h2>
+          <div className="mt-3 flex items-center gap-3 sm:mt-5 sm:gap-4">
             {socialLinks.map(({ label, href, Icon }) => (
               <a
                 key={label}
@@ -125,8 +125,8 @@ export default function CTASection() {
       </div>
 
         <div>
-          <h2 className="mt-2 text-2xl font-semibold">Frequently Asked Questions</h2>
-          <div className="mt-7 border-t border-gray-200">
+          <h2 className="text-xl font-semibold sm:mt-2 sm:text-2xl">Frequently Asked Questions</h2>
+          <div className="mt-4 border-t border-gray-200 sm:mt-7">
             {faqs.map((faq, index) => {
               const isOpen = openFaq === index
               return (
@@ -134,13 +134,13 @@ export default function CTASection() {
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? -1 : index)}
-                    className="flex w-full items-center justify-between gap-4 py-4 text-left text-sm font-semibold"
+                    className="flex w-full items-center justify-between gap-4 py-3 text-left text-sm font-semibold sm:py-4"
                     aria-expanded={isOpen}
                   >
                     {faq.question}
                     <ChevronDown className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
-                  {isOpen && <p className="pb-4 pr-6 text-sm leading-relaxed text-gray-600">{faq.answer}</p>}
+                  {isOpen && <p className="pb-3 pr-4 text-sm leading-relaxed text-gray-600 sm:pb-4 sm:pr-6">{faq.answer}</p>}
                 </div>
               )
             })}
@@ -148,8 +148,8 @@ export default function CTASection() {
         </div>
 
         <div className="border-l-0 border-gray-200 lg:border-l lg:pl-10">
-          <h2 className="mt-2 text-2xl font-semibold">Contact us for any questions</h2>
-          <form onSubmit={handleSubmit} className="mt-7 grid gap-4 sm:grid-cols-2">
+          <h2 className="text-xl font-semibold sm:mt-2 sm:text-2xl">Contact us for any questions</h2>
+          <form onSubmit={handleSubmit} className="mt-5 grid gap-3 sm:mt-7 sm:grid-cols-2 sm:gap-4">
             <label className="text-sm text-gray-700">
               Your Name
               <input
@@ -193,7 +193,7 @@ export default function CTASection() {
               Your Message
               <textarea
                 required
-                rows="6"
+                rows="4"
                 value={form.message}
                 onChange={(event) => setForm({ ...form, message: event.target.value })}
                 className="mt-2 w-full resize-y border border-gray-300 rounded-xl px-3 py-2.5 outline-none focus:border-orange-500"
