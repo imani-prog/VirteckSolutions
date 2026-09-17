@@ -133,7 +133,7 @@ export default function ProductDetail() {
             Order on WhatsApp
           </a>
 
-          <div className="mt-5 grid gap-2 border-y border-gray-300 py-4 sm:grid-cols-3 sm:gap-3">
+          <div className="mt-5 grid gap-2 border-gray-300 py-4 sm:grid-cols-3 sm:gap-3">
             <div className="flex items-start gap-2 text-xs">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" />
               <span><strong className="block text-sm">{condition}</strong>Product condition</span>
@@ -204,7 +204,7 @@ export default function ProductDetail() {
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-orange-600">Keep browsing</p>
-              <h2 className="mt-1 font-display text-2xl font-semibold">You may also like</h2>
+              <h2 className="mt-1 text-2xl font-semibold">You may also like</h2>
             </div>
             <Link to={`/shop?category=${product.category}`} className="text-sm font-semibold text-orange-600 hover:text-orange-700">
               View all
