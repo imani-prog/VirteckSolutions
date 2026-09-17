@@ -5,6 +5,7 @@ import ProductCard from './ProductCard'
 import { products } from '../data/products'
 import SortMenu from './SortMenu'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { formatKes } from '../config'
 
 export default function ProductGrid({ horizontalFilters = false }) {
   const navigate = useNavigate()
@@ -19,6 +20,9 @@ export default function ProductGrid({ horizontalFilters = false }) {
   const [maxPrice, setMaxPrice] = useState('')
   const [priceRange, setPriceRange] = useState({ min: '', max: '' })
   const [mobileDrawer, setMobileDrawer] = useState(null)
+  const [compareIds, setCompareIds] = useState([])
+  const [compareOpen, setCompareOpen] = useState(false)
+  const [compareNotice, setCompareNotice] = useState('')
 
   useEffect(() => {
     setCategory(queryCategory)
@@ -53,6 +57,10 @@ export default function ProductGrid({ horizontalFilters = false }) {
   const selectedCategoryName = categories.find((item) => item.id === category)?.name || 'All products'
   const resultsTitle = query ? `Search results for “${query}”` : selectedCategoryName
   const brands = [...new Set(products.map((product) => product.brand))].sort()
+  const compareProducts = compareIds
+    .map((id) => products.find((product) => product.id === id))
+    .filter(Boolean)
+  const comparisonSpecs = [...new Set(compareProducts.flatMap((product) => Object.keys(product.fullSpecs || {})))].slice(0, 8)
 
   const applyPrice = (event) => {
     event.preventDefault()
@@ -76,6 +84,27 @@ export default function ProductGrid({ horizontalFilters = false }) {
 
   const removeSearch = () => {
     navigate(category === 'all' ? '/shop' : `/shop?category=${category}`)
+  }
+
+  const toggleCompare = (productId) => {
+    const product = products.find((item) => item.id === productId)
+    if (compareIds.includes(productId)) {
+      setCompareIds((current) => current.filter((id) => id !== productId))
+      return
+    }
+    if (compareProducts.length > 0 && compareProducts[0].category !== product.category) {
+      setCompareNotice(`Choose another ${categoryName(compareProducts[0].category)} to compare.`)
+      return
+    }
+    if (compareIds.length >= 3) return
+    setCompareNotice('')
+    setCompareIds((current) => [...current, productId])
+  }
+
+  const clearComparison = () => {
+    setCompareIds([])
+    setCompareOpen(false)
+    setCompareNotice('')
   }
 
   const activeFilters = [
@@ -259,9 +288,56 @@ export default function ProductGrid({ horizontalFilters = false }) {
             </>
           )}
           {filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-              {filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}
-            </div>
+            <>
+              {compareProducts.length > 0 && (
+                <div className="mb-4 rounded-xl border p-3 sm:p-4" style={{ borderColor: 'var(--color-line-soft)', backgroundColor: 'var(--color-paper)' }}>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm font-semibold">Compare products</p>
+                      <p className="mt-0.5 text-xs text-gray-600">{compareProducts.length} of 3 products selected. Same category only.</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {compareProducts.map((product) => (
+                        <button
+                          key={product.id}
+                          type="button"
+                          onClick={() => toggleCompare(product.id)}
+                          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs"
+                          style={{ borderColor: 'var(--color-line-soft)' }}
+                        >
+                          {product.name}
+                          <X className="h-3 w-3" />
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => setCompareOpen(true)}
+                        disabled={compareProducts.length < 2}
+                        className="rounded-md px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                        style={{ backgroundColor: 'var(--color-signal)' }}
+                      >
+                        Compare now
+                      </button>
+                      <button type="button" onClick={clearComparison} className="px-2 py-1.5 text-xs font-semibold text-orange-600">
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+                  {compareNotice && <p className="mt-2 text-xs text-orange-700">{compareNotice}</p>}
+                </div>
+              )}
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+                {filteredProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    isCompared={compareIds.includes(product.id)}
+                    compareDisabled={compareProducts.length > 0 && compareProducts[0].category !== product.category}
+                    onToggleCompare={toggleCompare}
+                  />
+                ))}
+              </div>
+            </>
           ) : (
             <div className="border-t border-gray-300 py-10 text-center sm:py-14">
               <div className="mx-auto max-w-md">
@@ -310,6 +386,44 @@ export default function ProductGrid({ horizontalFilters = false }) {
 
       {!horizontalFilters && (
         <>
+          {compareOpen && (
+            <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/35 p-0 sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label="Compare products">
+              <div className="max-h-[90vh] w-full max-w-5xl overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+                <div className="flex items-center justify-between border-b p-4 sm:p-5" style={{ borderColor: 'var(--color-line-soft)' }}>
+                  <div>
+                    <h2 className="font-display text-lg font-semibold sm:text-xl">Compare products</h2>
+                    <p className="mt-0.5 text-xs text-gray-600">Review the selected products side by side.</p>
+                  </div>
+                  <button type="button" onClick={() => setCompareOpen(false)} aria-label="Close comparison" className="flex h-9 w-9 items-center justify-center rounded-full border" style={{ borderColor: 'var(--color-line-soft)' }}>
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="overflow-x-auto p-4 sm:p-5">
+                  <table className="w-full min-w-[620px] border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b" style={{ borderColor: 'var(--color-line-soft)' }}>
+                        <th className="w-32 p-2 text-xs font-semibold text-gray-500">Feature</th>
+                        {compareProducts.map((product) => (
+                          <th key={product.id} className="p-2 align-top">
+                            {product.image && <img src={product.image} alt="" className="mb-2 h-20 w-full object-contain" />}
+                            <span className="block text-xs font-semibold sm:text-sm">{product.name}</span>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <ComparisonRow label="Brand" products={compareProducts} renderValue={(product) => product.brand} />
+                      <ComparisonRow label="Price" products={compareProducts} renderValue={(product) => formatKes(product.price)} />
+                      <ComparisonRow label="Category" products={compareProducts} renderValue={(product) => categoryName(product.category)} />
+                      {comparisonSpecs.map((spec) => (
+                        <ComparisonRow key={spec} label={spec} products={compareProducts} renderValue={(product) => product.fullSpecs?.[spec] || '—'} />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
           {mobileDrawer && (
             <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true" aria-label={`${mobileDrawer === 'filters' ? 'Filter' : 'Sort'} products`}>
               <button
@@ -415,4 +529,19 @@ function sortLabel(value) {
     'price-low': 'Price',
     'price-high': 'Price',
   }[value] || 'Sort'
+}
+
+function categoryName(categoryId) {
+  return categories.find((category) => category.id === categoryId)?.name || categoryId
+}
+
+function ComparisonRow({ label, products: comparedProducts, renderValue }) {
+  return (
+    <tr className="border-b" style={{ borderColor: 'var(--color-line-soft)' }}>
+      <th className="p-2 align-top text-xs font-semibold text-gray-500">{label}</th>
+      {comparedProducts.map((product) => (
+        <td key={product.id} className="p-2 align-top text-xs sm:text-sm">{renderValue(product)}</td>
+      ))}
+    </tr>
+  )
 }

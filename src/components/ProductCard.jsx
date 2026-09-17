@@ -1,8 +1,9 @@
 import { ArrowIcon, WhatsAppIcon } from './Icons'
 import { formatKes, productOrderMessage, waLink } from '../config'
 import { Link } from 'react-router-dom'
+import { Scale } from 'lucide-react'
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, isCompared = false, compareDisabled = false, onToggleCompare }) {
   return (
     <div className="flex flex-col overflow-hidden hover:shadow-2xl rounded-lg border border-gray-300">
       <div
@@ -30,7 +31,28 @@ export default function ProductCard({ product }) {
 
       <div className="flex flex-1 flex-col gap-1.5 p-2 sm:gap-2 sm:p-3">
         <div>
-          <p className="text-[0.65rem] font-medium text-gray-500 sm:text-xs">{product.brand}</p>
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[0.65rem] font-medium text-gray-500 sm:text-xs">{product.brand}</p>
+            {onToggleCompare && (
+              <button
+                type="button"
+                onClick={() => onToggleCompare(product.id)}
+                disabled={compareDisabled && !isCompared}
+                aria-pressed={isCompared}
+                aria-label={`${isCompared ? 'Remove' : 'Add'} ${product.name} ${isCompared ? 'from' : 'to'} comparison`}
+                title={compareDisabled && !isCompared ? 'Compare products from the same category' : undefined}
+                className="inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-1 text-[0.6rem] font-medium transition-colors hover:border-orange-500 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40 sm:px-2 sm:text-xs"
+                style={{
+                  borderColor: isCompared ? 'var(--color-signal)' : 'var(--color-line-soft)',
+                  color: isCompared ? 'var(--color-signal)' : 'var(--color-text-soft)',
+                  backgroundColor: isCompared ? 'var(--color-paper)' : undefined,
+                }}
+              >
+                <Scale className="h-3 w-3" />
+                {isCompared ? 'Added' : 'Compare'}
+              </button>
+            )}
+          </div>
           <h3 className="mt-0.5 text-xs font-medium leading-snug sm:text-sm">{product.name}</h3>
         </div>
 
