@@ -12,6 +12,8 @@ export default function ProductGrid({ horizontalFilters = false }) {
   const queryCategory = searchParams.get('category') || 'all'
   const query = searchParams.get('q')?.trim() || ''
   const [category, setCategory] = useState(queryCategory)
+  const [brand, setBrand] = useState('all')
+  const [availability, setAvailability] = useState('all')
   const [sort, setSort] = useState('featured')
   const [minPrice, setMinPrice] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
@@ -25,6 +27,8 @@ export default function ProductGrid({ horizontalFilters = false }) {
   const filteredProducts = useMemo(() => {
     const visible = products.filter((product) => {
       const matchesCategory = category === 'all' || product.category === category
+      const matchesBrand = brand === 'all' || product.brand === brand
+      const matchesAvailability = availability === 'all' || getAvailability(product) === availability
       const matchesMin = !priceRange.min || product.price >= Number(priceRange.min)
       const matchesMax = !priceRange.max || product.price <= Number(priceRange.max)
       const searchableText = [
@@ -35,7 +39,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
         ...Object.values(product.fullSpecs || {}),
       ].join(' ').toLowerCase()
       const matchesQuery = !query || searchableText.includes(query.toLowerCase())
-      return matchesCategory && matchesMin && matchesMax && matchesQuery
+      return matchesCategory && matchesBrand && matchesAvailability && matchesMin && matchesMax && matchesQuery
     })
 
     return [...visible].sort((first, second) => {
@@ -44,10 +48,11 @@ export default function ProductGrid({ horizontalFilters = false }) {
       if (sort === 'name') return first.name.localeCompare(second.name)
       return 0
     })
-  }, [category, priceRange, query, sort])
+  }, [availability, brand, category, priceRange, query, sort])
 
   const selectedCategoryName = categories.find((item) => item.id === category)?.name || 'All products'
   const resultsTitle = query ? `Search results for “${query}”` : selectedCategoryName
+  const brands = [...new Set(products.map((product) => product.brand))].sort()
 
   const applyPrice = (event) => {
     event.preventDefault()
@@ -59,6 +64,40 @@ export default function ProductGrid({ horizontalFilters = false }) {
     setFiltersOpen(false)
     navigate(categoryId === 'all' ? '/shop' : `/shop?category=${categoryId}`)
   }
+
+  const filterControls = (idPrefix) => (
+    <div className="mt-4 space-y-4 sm:mt-7">
+      <label className="block text-[0.7rem] font-semibold sm:text-xs" htmlFor={`${idPrefix}-brand-filter`}>
+        Brand
+        <select
+          id={`${idPrefix}-brand-filter`}
+          value={brand}
+          onChange={(event) => setBrand(event.target.value)}
+          className="mt-1.5 w-full rounded-md border bg-white px-2.5 py-2 text-xs font-normal sm:text-sm"
+          style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
+        >
+          <option value="all">All brands</option>
+          {brands.map((item) => <option key={item} value={item}>{item}</option>)}
+        </select>
+      </label>
+
+      <label className="block text-[0.7rem] font-semibold sm:text-xs" htmlFor={`${idPrefix}-availability-filter`}>
+        Availability
+        <select
+          id={`${idPrefix}-availability-filter`}
+          value={availability}
+          onChange={(event) => setAvailability(event.target.value)}
+          className="mt-1.5 w-full rounded-md border bg-white px-2.5 py-2 text-xs font-normal sm:text-sm"
+          style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
+        >
+          <option value="all">All products</option>
+          <option value="in-stock">In stock</option>
+          <option value="low-stock">Low stock</option>
+          <option value="out-of-stock">Unavailable</option>
+        </select>
+      </label>
+    </div>
+  )
 
   const categoryControls = (
     <div className={horizontalFilters ? 'flex min-w-max gap-1.5 sm:gap-2' : 'mt-1.5 space-y-1 sm:mt-2'}>
@@ -156,6 +195,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
               <p className="text-[0.7rem] font-semibold sm:text-xs">Categories</p>
               {categoryControls}
             </div>
+            {filterControls('desktop')}
             <div className="mt-4 sm:mt-7">{priceForm}</div>
           </aside>
         )}
@@ -191,6 +231,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
                     <p className="text-[0.7rem] font-semibold sm:text-xs">Categories</p>
                     {categoryControls}
                   </div>
+                  {filterControls('mobile')}
                   {priceForm}
                 </div>
               )}
@@ -215,4 +256,8 @@ export default function ProductGrid({ horizontalFilters = false }) {
       </div>
     </section>
   )
+}
+
+function getAvailability(product) {
+  return product.availability || 'in-stock'
 }
