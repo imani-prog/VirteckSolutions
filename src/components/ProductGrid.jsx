@@ -470,22 +470,22 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
 
       <>
         {compareOpen && (
-            <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/35 p-0 sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label="Compare products">
+            <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/35 p-0 backdrop-blur-sm no-doc-scroll sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label="Compare products">
               <div className="max-h-[90vh] w-full max-w-5xl overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
-                <div className="flex items-center justify-between border-b p-4 sm:p-5" style={{ borderColor: 'var(--color-line-soft)' }}>
+                <div className="flex items-center justify-between border-b border-gray-200 p-4 sm:p-5">
                   <div>
                     <h2 className="text-lg font-semibold sm:text-xl">Compare products</h2>
                     <p className="mt-0.5 text-xs text-gray-600">Review the selected products side by side.</p>
                   </div>
-                  <button type="button" onClick={() => setCompareOpen(false)} aria-label="Close comparison" className="flex h-9 w-9 items-center justify-center rounded-full border" style={{ borderColor: 'var(--color-line-soft)' }}>
-                    <X className="h-4 w-4" />
+                  <button type="button" onClick={() => setCompareOpen(false)} aria-label="Close comparison" className="flex h-9 w-9 items-center justify-center rounded-full hover:text-orange-600 cursor-pointer" >
+                    <X className="h-7 w-7" />
                   </button>
                 </div>
                 <div className="overflow-x-auto p-4 sm:p-5">
                   <table className="w-full min-w-[620px] border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b" style={{ borderColor: 'var(--color-line-soft)' }}>
-                        <th className="w-32 p-2 text-xs font-semibold text-gray-500">Feature</th>
+                      <tr className="border-b border-gray-300">
+                        <th className="w-32 p-2 text-xs font-semibold text-gray-800">Feature</th>
                         {compareProducts.map((product) => (
                           <th key={product.id} className="p-2 align-top">
                             {product.image && <img src={product.image} alt="" className="mb-2 h-20 w-full object-contain" />}
@@ -515,7 +515,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                 onClick={() => setMobileDrawer(null)}
                 className="absolute inset-0 h-full w-full bg-black/30"
               />
-              <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t bg-white p-5 pb-8 shadow-2xl" style={{ borderColor: 'var(--color-line-soft)' }}>
+              <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t bg-white p-5 pb-8 shadow-2xl border-gray-200">
                 <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-gray-300" />
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold">
@@ -526,7 +526,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                     onClick={() => setMobileDrawer(null)}
                     aria-label="Close drawer"
                     className="flex h-9 w-9 items-center justify-center rounded-full border"
-                    style={{ borderColor: 'var(--color-line-soft)' }}
+                    
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -676,7 +676,7 @@ function categoryName(categoryId) {
 
 function ComparisonRow({ label, products: comparedProducts, renderValue }) {
   return (
-    <tr className="border-b" style={{ borderColor: 'var(--color-line-soft)' }}>
+    <tr className="border-b border-gray-200" >
       <th className="p-2 align-top text-xs font-semibold text-gray-500">{label}</th>
       {comparedProducts.map((product) => (
         <td key={product.id} className="p-2 align-top text-xs sm:text-sm">{renderValue(product)}</td>
