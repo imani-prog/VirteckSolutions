@@ -18,7 +18,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
   const [minPrice, setMinPrice] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
   const [priceRange, setPriceRange] = useState({ min: '', max: '' })
-  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [mobileDrawer, setMobileDrawer] = useState(null)
 
   useEffect(() => {
     setCategory(queryCategory)
@@ -57,11 +57,11 @@ export default function ProductGrid({ horizontalFilters = false }) {
   const applyPrice = (event) => {
     event.preventDefault()
     setPriceRange({ min: minPrice, max: maxPrice })
-    setFiltersOpen(false)
+    setMobileDrawer(null)
   }
 
   const selectCategory = (categoryId) => {
-    setFiltersOpen(false)
+    setMobileDrawer(null)
     navigate(categoryId === 'all' ? '/shop' : `/shop?category=${categoryId}`)
   }
 
@@ -71,7 +71,6 @@ export default function ProductGrid({ horizontalFilters = false }) {
     setMinPrice('')
     setMaxPrice('')
     setPriceRange({ min: '', max: '' })
-    setFiltersOpen(false)
     navigate('/shop')
   }
 
@@ -250,38 +249,6 @@ export default function ProductGrid({ horizontalFilters = false }) {
         <div>
           {!horizontalFilters && (
             <>
-              <button
-                type="button"
-                onClick={() => setFiltersOpen((current) => !current)}
-                aria-expanded={filtersOpen}
-                className="mb-3 inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium lg:hidden"
-                style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                Filters
-              </button>
-              {filtersOpen && (
-                <div className="mb-4 rounded-xl border border-gray-300 p-3 lg:hidden">
-                  <label className="text-[0.7rem] font-semibold sm:text-xs" htmlFor="sort-products-mobile">Sort by</label>
-                  <SortMenu
-                    id="sort-products-mobile"
-                    value={sort}
-                    onChange={setSort}
-                    options={[
-                      { value: 'featured', label: 'Featured' },
-                      { value: 'name', label: 'Name' },
-                      { value: 'price-low', label: 'Price: low to high' },
-                      { value: 'price-high', label: 'Price: high to low' },
-                    ]}
-                  />
-                  <div className="mt-4">
-                    <p className="text-[0.7rem] font-semibold sm:text-xs">Categories</p>
-                    {categoryControls}
-                  </div>
-                  {filterControls('mobile')}
-                  {priceForm}
-                </div>
-              )}
               <div className="mb-3 flex items-end justify-between pb-2 sm:mb-6 sm:pb-3" style={{ borderColor: 'var(--color-line-soft)' }}>
               <div>
                 <h1 className=" text-lg font-semibold sm:text-2xl">{resultsTitle}</h1>
@@ -340,6 +307,91 @@ export default function ProductGrid({ horizontalFilters = false }) {
           )}
         </div>
       </div>
+
+      {!horizontalFilters && (
+        <>
+          {mobileDrawer && (
+            <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true" aria-label={`${mobileDrawer === 'filters' ? 'Filter' : 'Sort'} products`}>
+              <button
+                type="button"
+                aria-label="Close filter and sort drawer"
+                onClick={() => setMobileDrawer(null)}
+                className="absolute inset-0 h-full w-full bg-black/30"
+              />
+              <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t bg-white p-5 pb-8 shadow-2xl" style={{ borderColor: 'var(--color-line-soft)' }}>
+                <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-gray-300" />
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-lg font-semibold">
+                    {mobileDrawer === 'filters' ? 'Filter products' : 'Sort products'}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setMobileDrawer(null)}
+                    aria-label="Close drawer"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border"
+                    style={{ borderColor: 'var(--color-line-soft)' }}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {mobileDrawer === 'sort' ? (
+                  <SortMenu
+                    id="sort-products-mobile"
+                    value={sort}
+                    onChange={(value) => { setSort(value); setMobileDrawer(null) }}
+                    options={[
+                      { value: 'featured', label: 'Featured' },
+                      { value: 'name', label: 'Name' },
+                      { value: 'price-low', label: 'Price: low to high' },
+                      { value: 'price-high', label: 'Price: high to low' },
+                    ]}
+                  />
+                ) : (
+                  <>
+                    <div className="mt-5">
+                      <p className="text-[0.7rem] font-semibold sm:text-xs">Categories</p>
+                      {categoryControls}
+                    </div>
+                    {filterControls('mobile')}
+                    {priceForm}
+                    <button
+                      type="button"
+                      onClick={() => setMobileDrawer(null)}
+                      className="mt-5 w-full rounded-md px-3 py-2.5 text-sm font-semibold text-white"
+                      style={{ backgroundColor: 'var(--color-signal)' }}
+                    >
+                      Show {filteredProducts.length} products
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="fixed inset-x-0 bottom-0 z-[70] border-t bg-white/95 p-2 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden" style={{ borderColor: 'var(--color-line-soft)' }}>
+            <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileDrawer('filters')}
+                className="flex items-center justify-center gap-2 rounded-md border px-3 py-2.5 text-sm font-semibold"
+                style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                Filter{activeFilters.length > 0 ? ` (${activeFilters.length})` : ''}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileDrawer('sort')}
+                className="flex items-center justify-center rounded-md px-3 py-2.5 text-sm font-semibold text-white"
+                style={{ backgroundColor: 'var(--color-signal)' }}
+              >
+                Sort: {sortLabel(sort)}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </section>
   )
 }
@@ -354,4 +406,13 @@ function availabilityLabel(value) {
     'low-stock': 'Low stock',
     'out-of-stock': 'Unavailable',
   }[value] || value
+}
+
+function sortLabel(value) {
+  return {
+    featured: 'Featured',
+    name: 'Name',
+    'price-low': 'Price',
+    'price-high': 'Price',
+  }[value] || 'Sort'
 }
