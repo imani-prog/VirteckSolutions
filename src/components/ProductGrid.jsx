@@ -187,35 +187,30 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
 
   const filterControls = (idPrefix) => (
     <div className="mt-4 space-y-4 sm:mt-7">
-      <label className="block text-[0.7rem] font-semibold sm:text-xs" htmlFor={`${idPrefix}-brand-filter`}>
-        Brand
-        <select
+      <div>
+        <p className="text-[0.7rem] font-semibold sm:text-xs">Brand</p>
+        <SortMenu
           id={`${idPrefix}-brand-filter`}
           value={brand}
-          onChange={(event) => setBrand(event.target.value)}
-          className="mt-1.5 w-full rounded-md border bg-white px-2.5 py-2 text-xs font-normal sm:text-sm"
-          style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
-        >
-          <option value="all">All brands</option>
-          {brands.map((item) => <option key={item} value={item}>{item}</option>)}
-        </select>
-      </label>
+          onChange={setBrand}
+          options={[{ value: 'all', label: 'All brands' }, ...brands.map((item) => ({ value: item, label: item }))]}
+        />
+      </div>
 
-      <label className="block text-[0.7rem] font-semibold sm:text-xs" htmlFor={`${idPrefix}-availability-filter`}>
-        Availability
-        <select
+      <div>
+        <p className="text-[0.7rem] font-semibold sm:text-xs">Availability</p>
+        <SortMenu
           id={`${idPrefix}-availability-filter`}
           value={availability}
-          onChange={(event) => setAvailability(event.target.value)}
-          className="mt-1.5 w-full rounded-md border bg-white px-2.5 py-2 text-xs font-normal sm:text-sm"
-          style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
-        >
-          <option value="all">All products</option>
-          <option value="in-stock">In stock</option>
-          <option value="low-stock">Low stock</option>
-          <option value="out-of-stock">Unavailable</option>
-        </select>
-      </label>
+          onChange={setAvailability}
+          options={[
+            { value: 'all', label: 'All products' },
+            { value: 'in-stock', label: 'In stock' },
+            { value: 'low-stock', label: 'Low stock' },
+            { value: 'out-of-stock', label: 'Unavailable' },
+          ]}
+        />
+      </div>
     </div>
   )
 
