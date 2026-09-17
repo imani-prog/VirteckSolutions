@@ -21,7 +21,7 @@ export default function Footer() {
           <div>
             <div className="flex items-center">
               <img src={Logo} alt="Virteck Solutions" className="h-14 w-14 object-contain" />
-              <span className="font-display text-base font-semibold">
+              <span className=" text-base font-semibold">
                 {SITE.name}
               </span>
             </div>

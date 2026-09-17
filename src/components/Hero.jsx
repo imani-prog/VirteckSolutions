@@ -70,7 +70,7 @@ export default function Hero() {
               ['Reliable', 'IT support'],
             ].map(([stat, label]) => (
               <div key={label}>
-                <p className="font-display text-lg font-semibold" >{stat}</p>
+                <p className="text-lg font-semibold" >{stat}</p>
                 <p className="text-sm text-gray-600">{label}</p>
               </div>
             ))}

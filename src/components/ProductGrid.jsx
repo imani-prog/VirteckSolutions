@@ -6,24 +6,28 @@ import { products } from '../data/products'
 import SortMenu from './SortMenu'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { formatKes } from '../config'
+import { PERSONALIZATION_KEYS, readLocalStorage, writeLocalStorage } from '../utils/personalization'
 
 export default function ProductGrid({ horizontalFilters = false }) {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const queryCategory = searchParams.get('category') || 'all'
   const query = searchParams.get('q')?.trim() || ''
+  const savedPreferences = readLocalStorage(PERSONALIZATION_KEYS.shopPreferences, {})
   const [category, setCategory] = useState(queryCategory)
-  const [brand, setBrand] = useState('all')
-  const [availability, setAvailability] = useState('all')
-  const [sort, setSort] = useState('featured')
-  const [minPrice, setMinPrice] = useState('')
-  const [maxPrice, setMaxPrice] = useState('')
-  const [priceRange, setPriceRange] = useState({ min: '', max: '' })
+  const [brand, setBrand] = useState(savedPreferences.brand || 'all')
+  const [availability, setAvailability] = useState(savedPreferences.availability || 'all')
+  const [sort, setSort] = useState(savedPreferences.sort || 'featured')
+  const [minPrice, setMinPrice] = useState(savedPreferences.minPrice || '')
+  const [maxPrice, setMaxPrice] = useState(savedPreferences.maxPrice || '')
+  const [priceRange, setPriceRange] = useState(savedPreferences.priceRange || { min: '', max: '' })
   const [mobileDrawer, setMobileDrawer] = useState(null)
-  const [compareIds, setCompareIds] = useState([])
+  const [compareIds, setCompareIds] = useState(() => readLocalStorage(PERSONALIZATION_KEYS.comparedProducts, []))
   const [compareOpen, setCompareOpen] = useState(false)
   const [compareNotice, setCompareNotice] = useState('')
-  const [viewMode, setViewMode] = useState('grid')
+  const [viewMode, setViewMode] = useState(savedPreferences.viewMode || 'grid')
+  const [favoriteIds, setFavoriteIds] = useState(() => readLocalStorage(PERSONALIZATION_KEYS.favoriteProducts, []))
+  const [viewedIds] = useState(() => readLocalStorage(PERSONALIZATION_KEYS.viewedProducts, []))
   const [isLoading, setIsLoading] = useState(!horizontalFilters)
 
   useEffect(() => {
@@ -36,6 +40,18 @@ export default function ProductGrid({ horizontalFilters = false }) {
     const loadingTimer = window.setTimeout(() => setIsLoading(false), 180)
     return () => window.clearTimeout(loadingTimer)
   }, [availability, brand, category, horizontalFilters, priceRange, query, sort])
+
+  useEffect(() => {
+    writeLocalStorage(PERSONALIZATION_KEYS.shopPreferences, { brand, availability, sort, minPrice, maxPrice, priceRange, viewMode })
+  }, [availability, brand, maxPrice, minPrice, priceRange, sort, viewMode])
+
+  useEffect(() => {
+    writeLocalStorage(PERSONALIZATION_KEYS.favoriteProducts, favoriteIds)
+  }, [favoriteIds])
+
+  useEffect(() => {
+    writeLocalStorage(PERSONALIZATION_KEYS.comparedProducts, compareIds)
+  }, [compareIds])
 
   const filteredProducts = useMemo(() => {
     const visible = products.filter((product) => {
@@ -70,6 +86,14 @@ export default function ProductGrid({ horizontalFilters = false }) {
     .map((id) => products.find((product) => product.id === id))
     .filter(Boolean)
   const comparisonSpecs = [...new Set(compareProducts.flatMap((product) => Object.keys(product.fullSpecs || {})))].slice(0, 8)
+  const recentlyViewedProducts = viewedIds
+    .map((id) => products.find((product) => product.id === id))
+    .filter(Boolean)
+    .slice(0, 4)
+  const viewedCategories = new Set(recentlyViewedProducts.map((product) => product.category))
+  const recommendedProducts = products
+    .filter((product) => viewedCategories.has(product.category) && !viewedIds.includes(product.id))
+    .slice(0, 4)
 
   const applyPrice = (event) => {
     event.preventDefault()
@@ -108,6 +132,12 @@ export default function ProductGrid({ horizontalFilters = false }) {
     if (compareIds.length >= 3) return
     setCompareNotice('')
     setCompareIds((current) => [...current, productId])
+  }
+
+  const toggleFavorite = (productId) => {
+    setFavoriteIds((current) => current.includes(productId)
+      ? current.filter((id) => id !== productId)
+      : [...current, productId])
   }
 
   const clearComparison = () => {
@@ -265,7 +295,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
     <section id="shop" className="w-full px-3 py-6 sm:px-5 sm:py-14">
       {horizontalFilters ? (
         <div className="mb-4 py-2 sm:mb-8 sm:py-3" style={{ borderColor: 'var(--color-line-soft)' }}>
-          <h2 className="mb-2 font-display text-lg font-semibold sm:mb-3 sm:text-2xl" style={{ color: 'var(--color-text)' }}>
+          <h2 className="mb-2 text-lg font-semibold sm:mb-3 sm:text-2xl" style={{ color: 'var(--color-text)' }}>
             Available Products
           </h2>
           <div className="overflow-x-auto pb-1">
@@ -369,7 +399,9 @@ export default function ProductGrid({ horizontalFilters = false }) {
                     key={product.id}
                     product={product}
                     isCompared={compareIds.includes(product.id)}
+                    isFavorite={favoriteIds.includes(product.id)}
                     compareDisabled={compareProducts.length > 0 && compareProducts[0].category !== product.category}
+                    onToggleFavorite={toggleFavorite}
                     onToggleCompare={toggleCompare}
                     viewMode={viewMode}
                   />
@@ -379,7 +411,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
           ) : (
             <div className="border-t border-gray-300 py-10 text-center sm:py-14">
               <div className="mx-auto max-w-md">
-                <p className="font-display text-lg font-semibold sm:text-xl">
+                <p className="text-lg font-semibold sm:text-xl">
                   {query ? `No products found for “${query}”` : 'No products match these filters'}
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-gray-600 sm:text-sm">
@@ -419,6 +451,14 @@ export default function ProductGrid({ horizontalFilters = false }) {
               </div>
             </div>
           )}
+          {horizontalFilters && (recentlyViewedProducts.length > 0 || recommendedProducts.length > 0) && (
+            <PersonalizedSections
+              recentlyViewedProducts={recentlyViewedProducts}
+              recommendedProducts={recommendedProducts}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={toggleFavorite}
+            />
+          )}
         </div>
       </div>
 
@@ -429,7 +469,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
               <div className="max-h-[90vh] w-full max-w-5xl overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
                 <div className="flex items-center justify-between border-b p-4 sm:p-5" style={{ borderColor: 'var(--color-line-soft)' }}>
                   <div>
-                    <h2 className="font-display text-lg font-semibold sm:text-xl">Compare products</h2>
+                    <h2 className="text-lg font-semibold sm:text-xl">Compare products</h2>
                     <p className="mt-0.5 text-xs text-gray-600">Review the selected products side by side.</p>
                   </div>
                   <button type="button" onClick={() => setCompareOpen(false)} aria-label="Close comparison" className="flex h-9 w-9 items-center justify-center rounded-full border" style={{ borderColor: 'var(--color-line-soft)' }}>
@@ -473,7 +513,7 @@ export default function ProductGrid({ horizontalFilters = false }) {
               <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t bg-white p-5 pb-8 shadow-2xl" style={{ borderColor: 'var(--color-line-soft)' }}>
                 <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-gray-300" />
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-semibold">
+                  <h2 className="text-lg font-semibold">
                     {mobileDrawer === 'filters' ? 'Filter products' : 'Sort products'}
                   </h2>
                   <button
@@ -565,6 +605,40 @@ function ProductSkeletons({ viewMode }) {
           </div>
         </div>
       ))}
+    </div>
+  )
+}
+
+function PersonalizedSections({ recentlyViewedProducts, recommendedProducts, favoriteIds, onToggleFavorite }) {
+  const renderProducts = (items) => (
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+      {items.map((product) => (
+        <ProductCard
+          key={product.id}
+          product={product}
+          isFavorite={favoriteIds.includes(product.id)}
+          onToggleFavorite={onToggleFavorite}
+        />
+      ))}
+    </div>
+  )
+
+  return (
+    <div className="mt-12 space-y-12 border-t border-gray-300 pt-10">
+      {recentlyViewedProducts.length > 0 && (
+        <section>
+          <p className="text-sm font-semibold uppercase tracking-wide text-orange-600">Pick up where you left off</p>
+          <h2 className="mt-1  text-2xl font-semibold">Recently viewed</h2>
+          <div className="mt-5">{renderProducts(recentlyViewedProducts)}</div>
+        </section>
+      )}
+      {recommendedProducts.length > 0 && (
+        <section>
+          <p className="text-sm font-semibold uppercase tracking-wide text-orange-600">Based on your browsing</p>
+          <h2 className="mt-1 text-2xl font-semibold">Recommended for you</h2>
+          <div className="mt-5">{renderProducts(recommendedProducts)}</div>
+        </section>
+      )}
     </div>
   )
 }

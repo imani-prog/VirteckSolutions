@@ -1,5 +1,5 @@
 // src/components/ProductDetail.jsx
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   Smartphone,
   Truck,
+  Heart,
   Usb,
   Volume2,
   Wifi,
@@ -27,11 +28,32 @@ import { products } from '../data/products'
 import { categoryIcon, WhatsAppIcon } from './Icons'
 import { formatKes, productOrderMessage, waLink } from '../config'
 import ProductCard from './ProductCard'
+import { PERSONALIZATION_KEYS, readLocalStorage, writeLocalStorage } from '../utils/personalization'
 
 export default function ProductDetail() {
   const { id } = useParams()
   const product = products.find((p) => p.id === id)
   const [specsOpen, setSpecsOpen] = useState(false)
+  const [favoriteIds, setFavoriteIds] = useState(() => readLocalStorage(PERSONALIZATION_KEYS.favoriteProducts, []))
+
+  useEffect(() => {
+    if (!product) return
+    const viewedIds = readLocalStorage(PERSONALIZATION_KEYS.viewedProducts, [])
+    writeLocalStorage(
+      PERSONALIZATION_KEYS.viewedProducts,
+      [product.id, ...viewedIds.filter((viewedId) => viewedId !== product.id)].slice(0, 8),
+    )
+  }, [product])
+
+  const toggleFavorite = () => {
+    setFavoriteIds((current) => {
+      const next = current.includes(product.id)
+        ? current.filter((favoriteId) => favoriteId !== product.id)
+        : [...current, product.id]
+      writeLocalStorage(PERSONALIZATION_KEYS.favoriteProducts, next)
+      return next
+    })
+  }
 
   if (!product) {
     return (
@@ -85,7 +107,7 @@ export default function ProductDetail() {
         {/* Details */}
         <div className="flex flex-col">
           <p className="">{product.brand}</p>
-          <h1 className="mt-1 font-display text-2xl font-semibold" >
+          <h1 className="mt-1 text-2xl font-semibold" >
             {product.name}
           </h1>
 
@@ -99,7 +121,7 @@ export default function ProductDetail() {
           )}
 
           <div className="mt-4 flex items-baseline gap-2">
-            <span className="font-display text-2xl text-orange-600 font-bold">
+            <span className="text-2xl text-orange-600 font-bold">
               {formatKes(product.price)}
             </span>
             {product.oldPrice && (
@@ -108,6 +130,17 @@ export default function ProductDetail() {
               </span>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={toggleFavorite}
+            aria-pressed={favoriteIds.includes(product.id)}
+            className="mt-3 inline-flex w-fit items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors hover:border-orange-500"
+            style={{ borderColor: favoriteIds.includes(product.id) ? 'var(--color-signal)' : 'var(--color-line-soft)', color: favoriteIds.includes(product.id) ? 'var(--color-signal)' : 'var(--color-text)' }}
+          >
+            <Heart className="h-4 w-4" fill={favoriteIds.includes(product.id) ? 'currentColor' : 'none'} />
+            {favoriteIds.includes(product.id) ? 'Saved to favorites' : 'Save to favorites'}
+          </button>
 
           {/* Highlight specs (always visible) */}
           <ul className="mt-5 space-y-1.5 border-t pt-4 border-gray-300">
@@ -212,7 +245,20 @@ export default function ProductDetail() {
           </div>
           <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {relatedProducts.map((relatedProduct) => (
-              <ProductCard key={relatedProduct.id} product={relatedProduct} />
+              <ProductCard
+                key={relatedProduct.id}
+                product={relatedProduct}
+                isFavorite={favoriteIds.includes(relatedProduct.id)}
+                onToggleFavorite={(relatedId) => {
+                  setFavoriteIds((current) => {
+                    const next = current.includes(relatedId)
+                      ? current.filter((favoriteId) => favoriteId !== relatedId)
+                      : [...current, relatedId]
+                    writeLocalStorage(PERSONALIZATION_KEYS.favoriteProducts, next)
+                    return next
+                  })
+                }}
+              />
             ))}
           </div>
         </section>

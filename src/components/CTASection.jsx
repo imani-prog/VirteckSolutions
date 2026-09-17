@@ -81,7 +81,7 @@ export default function CTASection() {
 
       <div className="mx-auto max-w-5xl px-6 ">
         <div className="max-w-xl">
-          <h1 className="font-display text-4xl font-semibold ">Get in Touch</h1>
+          <h1 className="text-4xl font-semibold ">Get in Touch</h1>
           <div className="mt-5 h-1 w-24 bg-orange-600" />
           <div className="mt-8 grid gap-3 text-base text-gray-700">
             <a
@@ -106,7 +106,7 @@ export default function CTASection() {
             </a>
           </div>
 
-          <h2 className="mt-10 font-display text-xl font-semibold ">Follow us on social media</h2>
+          <h2 className="mt-10 text-xl font-semibold ">Follow us on social media</h2>
           <div className="mt-5 flex items-center gap-4">
             {socialLinks.map(({ label, href, Icon }) => (
               <a
