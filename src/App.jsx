@@ -11,7 +11,18 @@ import PrivacyPolicy from './components/legal/DataNotice'
 import TermsConditions from './components/legal/ServiceTerms'
 import ReturnsPolicy from './components/legal/RefundsPolicy'
 import ComingSoonNotice from './components/ComingSoonNotice'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+
+function ScrollToTop() {
+  const { pathname, search } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [pathname, search])
+
+  return null
+}
 
 function Page({ children, includeFooter = false }) {
   return (
@@ -62,6 +73,7 @@ function ContactPage() {
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/shop" element={<ShopPage />} />
