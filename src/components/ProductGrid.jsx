@@ -8,6 +8,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { formatKes } from '../config'
 import { PERSONALIZATION_KEYS, readLocalStorage, writeLocalStorage } from '../utils/personalization'
 
+
 export default function ProductGrid({ horizontalFilters = false, catalogMode = 'shop' }) {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -33,6 +34,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
   const [favoriteIds, setFavoriteIds] = useState(() => readLocalStorage(PERSONALIZATION_KEYS.favoriteProducts, []))
   const [viewedIds] = useState(() => readLocalStorage(PERSONALIZATION_KEYS.viewedProducts, []))
   const [isLoading, setIsLoading] = useState(!horizontalFilters)
+  const [visibleCount, setVisibleCount] = useState(() => getInitialVisibleCount(savedPreferences.viewMode || 'grid'))
 
   useEffect(() => {
     setCategory(queryCategory)
@@ -48,6 +50,16 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
   useEffect(() => {
     writeLocalStorage(PERSONALIZATION_KEYS.shopPreferences, { brand, availability, sort, minPrice, maxPrice, priceRange, viewMode })
   }, [availability, brand, maxPrice, minPrice, priceRange, sort, viewMode])
+
+  useEffect(() => {
+    setVisibleCount(getInitialVisibleCount(viewMode))
+  }, [availability, brand, category, priceRange, query, sort, viewMode])
+
+  useEffect(() => {
+    const updateVisibleCount = () => setVisibleCount(getInitialVisibleCount(viewMode))
+    window.addEventListener('resize', updateVisibleCount)
+    return () => window.removeEventListener('resize', updateVisibleCount)
+  }, [viewMode])
 
   useEffect(() => {
     writeLocalStorage(PERSONALIZATION_KEYS.favoriteProducts, favoriteIds)
@@ -83,6 +95,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
     })
   }, [availability, brand, category, catalogProducts, priceRange, query, sort])
 
+  const visibleProducts = filteredProducts.slice(0, visibleCount)
   const selectedCategoryName = categories.find((item) => item.id === category)?.name
   const resultsTitle = query
     ? `Search results for “${query}”`
@@ -164,6 +177,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
   const activeFilterChips = activeFilters.length > 0 && (
     <div className="mb-4 flex flex-wrap items-center gap-2" aria-label="Active filters">
       {activeFilters.map((filter) => (
+
         <button
           key={filter.label}
           type="button"
@@ -369,7 +383,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                         <div
                           key={product.id}
                           className="inline-flex items-center gap-1 rounded-full border border-gray-300 px-2.5 py-1 text-xs"
-                        
+
                         >
                           {product.name}
                           <button
@@ -400,7 +414,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                 </div>
               )}
               <div className={productCollectionClass}>
-                {filteredProducts.map((product) => (
+                {visibleProducts.map((product) => (
                   <ProductCard
                     key={product.id}
                     product={product}
@@ -413,6 +427,17 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                   />
                 ))}
               </div>
+              {visibleCount < filteredProducts.length && (
+                <div className="mt-6 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((current) => current + getVisibleCountIncrement(viewMode))}
+                    className="rounded-md border-gray-300 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-orange-500 hover:text-orange-600"
+                  >
+                    View more products
+                  </button>
+                </div>
+              )}
             </>
           ) : (
             <div className="border-t border-gray-300 py-10 text-center sm:py-14">
@@ -647,6 +672,18 @@ function PersonalizedSections({ recentlyViewedProducts, recommendedProducts, fav
       )}
     </div>
   )
+}
+
+function getInitialVisibleCount(viewMode) {
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640
+  if (viewMode === 'list') return isMobile ? 3 : 6
+  return isMobile ? 4 : 8
+}
+
+function getVisibleCountIncrement(viewMode) {
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640
+  if (viewMode === 'list') return isMobile ? 3 : 6
+  return isMobile ? 4 : 8
 }
 
 function getAvailability(product) {
