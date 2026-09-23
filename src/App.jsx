@@ -17,6 +17,11 @@ import Dashboard from './admin/Dashboard'
 import ProductsPage from './admin/ProductsPage'
 import CategoriesPage from './admin/CategoriesPage'
 import OrdersPage from './admin/OrdersPage'
+import FinancePage from './admin/FinancePage'
+import CustomersPage from './admin/CustomersPage'
+import MarketingPage from './admin/MarketingPage'
+import InventoryPage from './admin/InventoryPage'
+import SettingsPage from './admin/SettingsPage'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 
@@ -95,12 +100,17 @@ export default function App() {
 
 
         <Route path="/admin/login" element={<AdminLogin />} />
-<Route path="/admin" element={<AdminLayout />}>
-  <Route index element={<Dashboard />} />
-  <Route path="products" element={<ProductsPage />} />
-  <Route path="categories" element={<CategoriesPage />} />
-  <Route path="orders" element={<OrdersPage />} />
-</Route>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="products" element={<ProductsPage />} />
+          <Route path="categories" element={<CategoriesPage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="finance" element={<FinancePage />} />
+          <Route path="customers" element={<CustomersPage />} />
+          <Route path="marketing" element={<MarketingPage />} />
+          <Route path="inventory" element={<InventoryPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+        </Route>
 
       </Routes>
     </BrowserRouter>

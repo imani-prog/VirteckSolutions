@@ -1,5 +1,5 @@
-const SESSION_KEY = 'verteck-admin-session'
-const ADMIN_PASSCODE = 'verteck2026' // change this
+const SESSION_KEY = 'Virteck-admin-session'
+const ADMIN_PASSCODE = 'Virteck2026' // change this
 
 export function isAdminAuthed() {
   try {

@@ -15,7 +15,7 @@ export default function AdminTopbar() {
       style={{ backgroundColor: 'var(--color-paper-raised)' }}
     >
       <p className="font-display text-base font-semibold sm:hidden" style={{ color: 'var(--color-text)' }}>
-        Verteck Admin
+        Virteck Admin
       </p>
       <nav className="mt-2 flex gap-1 overflow-x-auto sm:hidden">
         {LINKS.map(({ to, label, icon: Icon, end }) => (

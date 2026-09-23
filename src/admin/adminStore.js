@@ -1,10 +1,16 @@
 import { products as seedProducts, categories as seedCategories } from '../data/products'
 
 const KEYS = {
-  products: 'verteck-admin-products',
-  categories: 'verteck-admin-categories',
-  orders: 'verteck-admin-orders',
+  products: 'Virteck-admin-products',
+  categories: 'Virteck-admin-categories',
+  orders: 'Virteck-admin-orders',
+   promotions: 'verteck-admin-promotions',
 }
+
+const seedPromotions = [
+  { id: 'promo1', title: 'Back to School Sale', discount: 10, startDate: '2026-09-01', endDate: '2026-09-30', active: true },
+  { id: 'promo2', title: 'Festive Electronics Deals', discount: 15, startDate: '2026-11-15', endDate: '2026-12-31', active: false },
+]
 
 function load(key, fallback) {
   try {
@@ -29,3 +35,6 @@ export const saveCategories = (list) => save(KEYS.categories, list)
 
 export const getOrders = () => load(KEYS.orders, [])
 export const saveOrders = (list) => save(KEYS.orders, list)
+
+export const getPromotions = () => load(KEYS.promotions, seedPromotions)
+export const savePromotions = (list) => save(KEYS.promotions, list)
