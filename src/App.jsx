@@ -11,6 +11,12 @@ import PrivacyPolicy from './components/legal/DataNotice'
 import TermsConditions from './components/legal/ServiceTerms'
 import ReturnsPolicy from './components/legal/RefundsPolicy'
 import ComingSoonNotice from './components/ComingSoonNotice'
+import AdminLogin from './admin/AdminLogin'
+import AdminLayout from './admin/AdminLayout'
+import Dashboard from './admin/Dashboard'
+import ProductsPage from './admin/ProductsPage'
+import CategoriesPage from './admin/CategoriesPage'
+import OrdersPage from './admin/OrdersPage'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 
@@ -86,6 +92,16 @@ export default function App() {
         <Route path="/terms-and-conditions" element={<Page includeFooter><TermsConditions /></Page>} />
         <Route path="/returns-policy" element={<Page includeFooter><ReturnsPolicy /></Page>} />
         <Route path="*" element={<HomePage />} />
+
+
+        <Route path="/admin/login" element={<AdminLogin />} />
+<Route path="/admin" element={<AdminLayout />}>
+  <Route index element={<Dashboard />} />
+  <Route path="products" element={<ProductsPage />} />
+  <Route path="categories" element={<CategoriesPage />} />
+  <Route path="orders" element={<OrdersPage />} />
+</Route>
+
       </Routes>
     </BrowserRouter>
   )
