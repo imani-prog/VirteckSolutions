@@ -659,62 +659,8 @@ export default function Dashboard() {
 
       {/* Needs attention + recent activity */}
       <div className="grid gap-2 lg:grid-cols-2">
-        <div className="border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <div className="mb-2 flex items-center gap-1.5">
-            <ListChecks className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-            <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Needs Attention</h2>
-          </div>
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between rounded-md border border-gray-100 px-2 py-1.5 text-[11px]">
-              <span className="flex items-center gap-1.5" style={{ color: 'var(--color-text-soft)' }}>
-                <ImageOff className="h-3 w-3 text-red-500" />
-                Missing photos
-              </span>
-              <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{missingImages.length}</span>
-            </div>
-            <div className="flex items-center justify-between rounded-md border border-gray-100 px-2 py-1.5 text-[11px]">
-              <span className="flex items-center gap-1.5" style={{ color: 'var(--color-text-soft)' }}>
-                <ListChecks className="h-3 w-3 text-orange-500" />
-                Missing specs
-              </span>
-              <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{missingFullSpecs.length}</span>
-            </div>
-            {missingImages.length === 0 && missingFullSpecs.length === 0 && (
-              <div className="flex items-center gap-1.5 rounded-md border border-green-200 bg-green-50 px-2 py-1.5 text-[11px]">
-                <CheckCircle2 className="h-3 w-3 text-green-600" />
-                <span className="text-green-700">All products are complete!</span>
-              </div>
-            )}
-          </div>
-        </div>
 
-        <div className=" border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <div className="mb-2 flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-              <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Recent Activity</h2>
-            </div>
-            <Link to="/admin/orders" className="flex items-center gap-0.5 text-[10px] font-medium" style={{ color: 'var(--color-signal)' }}>
-              View all <ArrowRight className="h-2.5 w-2.5" />
-            </Link>
-          </div>
-          <div className="space-y-1.5">
-            {recentActivity.map((activity, i) => (
-              <div key={i} className="flex items-start gap-2 rounded-md border border-gray-100 px-2 py-1.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-gray-100">
-                  <activity.icon className="h-3 w-3" style={{ color: 'var(--color-signal)' }} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[11px] font-medium" style={{ color: 'var(--color-text)' }}>{activity.message}</p>
-                  <p className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>{activity.time}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Recent orders */}
+              {/* Recent orders */}
       {orders.length > 0 && (
         <div className=" border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center justify-between">
@@ -757,6 +703,62 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+
+        {/* <div className="border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+          <div className="mb-2 flex items-center gap-1.5">
+            <ListChecks className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+            <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Needs Attention</h2>
+          </div>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between rounded-md border border-gray-100 px-2 py-1.5 text-[11px]">
+              <span className="flex items-center gap-1.5" style={{ color: 'var(--color-text-soft)' }}>
+                <ImageOff className="h-3 w-3 text-red-500" />
+                Missing photos
+              </span>
+              <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{missingImages.length}</span>
+            </div>
+            <div className="flex items-center justify-between rounded-md border border-gray-100 px-2 py-1.5 text-[11px]">
+              <span className="flex items-center gap-1.5" style={{ color: 'var(--color-text-soft)' }}>
+                <ListChecks className="h-3 w-3 text-orange-500" />
+                Missing specs
+              </span>
+              <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{missingFullSpecs.length}</span>
+            </div>
+            {missingImages.length === 0 && missingFullSpecs.length === 0 && (
+              <div className="flex items-center gap-1.5 rounded-md border border-green-200 bg-green-50 px-2 py-1.5 text-[11px]">
+                <CheckCircle2 className="h-3 w-3 text-green-600" />
+                <span className="text-green-700">All products are complete!</span>
+              </div>
+            )}
+          </div>
+        </div> */}
+
+        <div className=" border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+          <div className="mb-2 flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+              <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Recent Activity</h2>
+            </div>
+            <Link to="/admin/orders" className="flex items-center gap-0.5 text-[10px] font-medium" style={{ color: 'var(--color-signal)' }}>
+              View all <ArrowRight className="h-2.5 w-2.5" />
+            </Link>
+          </div>
+          <div className="space-y-1.5">
+            {recentActivity.map((activity, i) => (
+              <div key={i} className="flex items-start gap-2 rounded-md border border-gray-100 px-2 py-1.5">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-gray-100">
+                  <activity.icon className="h-3 w-3" style={{ color: 'var(--color-signal)' }} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[11px] font-medium" style={{ color: 'var(--color-text)' }}>{activity.message}</p>
+                  <p className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>{activity.time}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
 
       <div className="rounded-md border border-gray-200 px-3 py-2 text-[11px]" style={{ backgroundColor: 'var(--color-paper-raised)', color: 'var(--color-text-soft)' }}>
         <span className="font-medium">Note:</span> Revenue trend, order status split, and units-sold figures are placeholder analytics until the backend tracks real orders. Product and category numbers are live from your catalog.
