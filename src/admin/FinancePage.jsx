@@ -456,7 +456,6 @@ export default function FinancePage() {
 
               <XAxis
                 dataKey="date"
-                axisLine={false}
                 tickLine={false}
                 tickMargin={12}
                 interval="preserveStartEnd"
@@ -470,7 +469,6 @@ export default function FinancePage() {
 
               <YAxis
                 yAxisId="revenue"
-                axisLine={false}
                 tickLine={false}
                 interval="preserveStartEnd"
                 tick={{
@@ -485,7 +483,6 @@ export default function FinancePage() {
               <YAxis
                 yAxisId="orders"
                 orientation="right"
-                axisLine={false}
                 tickLine={false}
                 interval="preserveStartEnd"
                 tick={{

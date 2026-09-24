@@ -375,31 +375,39 @@ export default function Dashboard() {
 
       {/* Revenue trend + order status */}
       <div className="grid gap-2 lg:grid-cols-2 py-1">
-        <div className=" border border-gray-200 p-3" >
-          <div className="mb-2 flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <TrendingUp className="h-3.5 w-3.5 text-green-700" />
-              <h2 className="text-sm font-semibold">Revenue This Week</h2>
-            </div>
-            <span className="text-[10px] text-gray-700" >Est. WhatsApp orders</span>
-          </div>
-          <div className="h-58">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={WEEKLY_REVENUE} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#E8590C" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#E8590C" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <XAxis dataKey="day" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 9 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v / 1000}k`} />
-                <Tooltip formatter={(v) => formatKes(v)} contentStyle={{ fontSize: '11px', padding: '6px' }} />
-                <Area type="monotone" dataKey="revenue" stroke="#E8590C" strokeWidth={2} fill="url(#revenueFill)" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+<div className=" border border-gray-200 p-3" >
+  <div className="mb-2 flex items-center justify-between">
+    <div className="flex items-center gap-1.5">
+      <TrendingUp className="h-4.5 w-4.5 text-green-700" />
+      <h2 className="text-sm font-semibold">Revenue This Week</h2>
+    </div>
+    <span className="text-[10px] text-gray-700" >Est. WhatsApp orders</span>
+  </div>
+  <div className="h-58">
+    <ResponsiveContainer width="100%" height="100%">
+      <AreaChart data={WEEKLY_REVENUE} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+        <defs>
+          <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#E8590C" stopOpacity={0.35} />
+            <stop offset="100%" stopColor="#E8590C" stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <XAxis
+          dataKey="day"
+          tick={{ fontSize: 12, fill: '#1F2937',fontWeight: 600 }}
+          tickLine={false}
+        />
+        <YAxis
+          tick={{ fontSize: 11, fill: '#1F2937',fontWeight: 600 }}
+          tickLine={false}
+          tickFormatter={(v) => `${v / 1000}k`}
+        />
+        <Tooltip formatter={(v) => formatKes(v)} contentStyle={{ fontSize: '11px', padding: '6px' }} />
+        <Area type="monotone" dataKey="revenue" stroke="#E8590C" strokeWidth={2} fill="url(#revenueFill)" />
+      </AreaChart>
+    </ResponsiveContainer>
+  </div>
+</div>
 
         <div className="grid gap-2 lg:grid-cols-2">
 
@@ -509,14 +517,12 @@ export default function Dashboard() {
                 <CartesianGrid vertical={false}  />
                 <XAxis
                   dataKey="name"
-                  axisLine={false}
                   tickLine={false}
                   tickMargin={8}
                   interval={0}
                   tick={{ fontSize: 9, fill: 'var(--color-text-soft)' }}
                 />
                 <YAxis
-                  axisLine={false}
                   tickLine={false}
                   allowDecimals={false}
                   width={24}
