@@ -23,16 +23,18 @@ import {
   Tooltip,
   ResponsiveContainer,
   PieChart,
+  CartesianGrid,
   Pie,
+  Bar,
+  BarChart,
+  
   Cell,
 } from 'recharts'
 import { getProducts, saveProducts, getCategories, getOrders } from './adminStore'
 import ProductForm from './ProductForm'
 import { formatKes } from '../config'
 
-// ---- Mock analytics data -----------------------------------------------
-// Stands in for real reporting until the backend exists. Swap each of these
-// for an API call once orders/sales are tracked server-side.
+
 
 const WEEKLY_REVENUE = [
   { day: 'Mon', revenue: 38500 },
@@ -89,12 +91,15 @@ export default function Dashboard() {
   }, [products])
 
   const categoryBreakdown = useMemo(() => {
-    const max = Math.max(1, ...categories.map((c) => products.filter((p) => p.category === c.id).length))
-    return categories.map((c) => {
-      const count = products.filter((p) => p.category === c.id).length
-      return { ...c, count, pct: Math.round((count / max) * 100) }
-    })
-  }, [categories, products])
+  return categories.map((c) => ({
+    ...c,
+    count: products.filter(
+      (p) => p.category === c.id
+    ).length,
+  }))
+}, [categories, products])
+
+
 
   const stats = [
     { label: 'Total products', value: products.length, icon: Package, delta: '+3 this week', up: true },
@@ -275,25 +280,129 @@ export default function Dashboard() {
             ))}
           </ul>
         </div>
+<div
+  className="rounded-xl border border-gray-300 p-4 sm:p-5"
+  style={{ backgroundColor: 'var(--color-paper-raised)' }}
+>
+  <div className="flex items-start justify-between gap-3">
+    <div>
+      <h2
+        className="text-base font-semibold sm:text-lg"
+        style={{ color: 'var(--color-text)' }}
+      >
+        Products by category
+      </h2>
 
-        <div className="rounded-xl border border-gray-300 p-4 sm:p-5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <h2 className=" text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
-            Products by category
-          </h2>
-          <ul className="mt-4 space-y-3">
-            {categoryBreakdown.map((c) => (
-              <li key={c.id}>
-                <div className="flex items-center justify-between text-xs">
-                  <span style={{ color: 'var(--color-text)' }}>{c.name}</span>
-                  <span style={{ color: 'var(--color-text-soft)' }}>{c.count}</span>
-                </div>
-                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
-                  <div className="h-full rounded-full" style={{ width: `${c.pct}%`, backgroundColor: 'var(--color-signal)' }} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <p
+        className="mt-0.5 text-xs"
+        style={{ color: 'var(--color-text-soft)' }}
+      >
+        Number of products listed in each category
+      </p>
+    </div>
+
+    <span
+      className="whitespace-nowrap text-xs"
+      style={{ color: 'var(--color-text-soft)' }}
+    >
+      {products.length} total
+    </span>
+  </div>
+
+  <div className="mt-6 h-52">
+    <ResponsiveContainer width="100%" height="100%">
+      <BarChart
+        data={categoryBreakdown}
+        margin={{
+          top: 18,
+          right: 4,
+          left: 0,
+          bottom: 0,
+        }}
+        barCategoryGap="25%"
+      >
+        <CartesianGrid
+          vertical={false}
+          stroke="var(--color-line-soft)"
+        />
+
+        <XAxis
+          dataKey="name"
+          axisLine={false}
+          tickLine={false}
+          tickMargin={10}
+          interval={0}
+          tick={{
+            fontSize: 10,
+            fill: 'var(--color-text-soft)',
+          }}
+        />
+
+        <YAxis
+          axisLine={false}
+          tickLine={false}
+          allowDecimals={false}
+          width={28}
+          tick={{
+            fontSize: 10,
+            fill: 'var(--color-text-soft)',
+          }}
+        />
+
+        <Tooltip
+          cursor={{
+            fill: 'var(--color-line-soft)',
+            opacity: 0.35,
+          }}
+          content={({ active, payload }) => {
+            if (!active || !payload?.length) return null
+
+            const item = payload[0].payload
+
+            return (
+              <div
+                className="rounded-lg border border-gray-300 px-3 py-2 text-xs shadow-md"
+                style={{
+                  backgroundColor: 'var(--color-paper-raised)',
+                }}
+              >
+                <p
+                  className="font-semibold"
+                  style={{ color: 'var(--color-text)' }}
+                >
+                  {item.name}
+                </p>
+
+                <p
+                  className="mt-1"
+                  style={{ color: 'var(--color-text-soft)' }}
+                >
+                  Products:{' '}
+                  <span
+                    className="font-medium"
+                    style={{ color: 'var(--color-text)' }}
+                  >
+                    {item.count}
+                  </span>
+                </p>
+              </div>
+            )
+          }}
+        />
+
+        <Bar
+          dataKey="count"
+          fill="var(--color-signal)"
+          radius={[0, 0, 0, 0]}
+          maxBarSize={24}
+          isAnimationActive={false}
+        
+        />
+      </BarChart>
+    </ResponsiveContainer>
+  </div>
+</div>
+
       </div>
 
       {/* Needs attention + recent orders */}
