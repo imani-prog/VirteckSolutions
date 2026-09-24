@@ -1,3 +1,4 @@
+
 import { Outlet, Navigate } from 'react-router-dom'
 import AdminSidebar from './AdminSidebar'
 import AdminTopbar from './AdminTopbar'
@@ -7,11 +8,17 @@ export default function AdminLayout() {
   if (!isAdminAuthed()) return <Navigate to="/admin/login" replace />
 
   return (
-    <div className="flex min-h-screen">
+    <div className="min-h-screen">
+      {/* Fixed sidebar */}
       <AdminSidebar />
-      <div className="flex flex-1 flex-col">
+
+      {/* Main content area */}
+      <div className="lg:ml-56">
+        {/* Sticky navbar */}
         <AdminTopbar />
-        <main className="flex-1 p-4 sm:p-6">
+
+        {/* Dashboard/content */}
+        <main className="p-4 sm:p-6">
           <Outlet />
         </main>
       </div>
