@@ -226,10 +226,10 @@ export default function Dashboard() {
       {/* Header + quick actions */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-lg font-bold sm:text-xl" style={{ color: 'var(--color-text)' }}>
+          <h1 className="text-lg font-bold sm:text-xl" >
             Dashboard
           </h1>
-          <p className="text-xs" style={{ color: 'var(--color-text-soft)' }}>
+          <p className="text-xs text-gray-500" >
             Overview of your catalog and order activity
           </p>
         </div>
@@ -295,7 +295,9 @@ export default function Dashboard() {
 
       {/* Quick actions + mini stats */}
       <div className="grid gap-2 md:grid-cols-3">
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+
+
+        {/* <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center gap-1.5">
             <Zap className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
             <h3 className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>Quick Actions</h3>
@@ -330,9 +332,9 @@ export default function Dashboard() {
               Manage
             </Link>
           </div>
-        </div>
+        </div> */}
 
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        {/* <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center gap-1.5">
             <AlertCircle className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
             <h3 className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>Inventory Alerts</h3>
@@ -360,9 +362,9 @@ export default function Dashboard() {
               <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{missingFullSpecs.length}</span>
             </div>
           </div>
-        </div>
+        </div> */}
 
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        {/* <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center gap-1.5">
             <Activity className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
             <h3 className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>Live Metrics</h3>
@@ -381,20 +383,26 @@ export default function Dashboard() {
               icon={Tags} 
             />
           </div>
-        </div>
+        </div> */}
+
+        {/* <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+          <div className="mb-2 flex items-center gap-1.5">
+          </div>
+
+        </div> */}
       </div>
 
       {/* Revenue trend + order status */}
-      <div className="grid gap-2 lg:grid-cols-[1.5fr_1fr]">
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+      <div className="grid gap-2 lg:grid-cols-2 py-1">
+        <div className="rounded-lg border border-gray-200 p-3" >
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <TrendingUp className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-              <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Revenue This Week</h2>
+              <TrendingUp className="h-3.5 w-3.5 text-green-700" />
+              <h2 className="text-sm font-semibold">Revenue This Week</h2>
             </div>
-            <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>Est. WhatsApp orders</span>
+            <span className="text-[10px] text-gray-700" >Est. WhatsApp orders</span>
           </div>
-          <div className="h-28">
+          <div className="h-58">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={WEEKLY_REVENUE} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                 <defs>
