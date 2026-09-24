@@ -40,6 +40,7 @@ import {
   Pie,
   Bar,
   BarChart,
+  Label,
   Cell,
   RadialBarChart,
   RadialBar,
@@ -375,69 +376,102 @@ export default function Dashboard() {
 
       {/* Revenue trend + order status */}
       <div className="grid gap-2 lg:grid-cols-2 py-1">
-<div className=" border border-gray-200 p-3" >
-  <div className="mb-2 flex items-center justify-between">
-    <div className="flex items-center gap-1.5">
-      <TrendingUp className="h-4.5 w-4.5 text-green-700" />
-      <h2 className="text-sm font-semibold">Revenue This Week</h2>
-    </div>
-    <span className="text-[10px] text-gray-700" >Est. WhatsApp orders</span>
-  </div>
-  <div className="h-58">
-    <ResponsiveContainer width="100%" height="100%">
-      <AreaChart data={WEEKLY_REVENUE} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-        <defs>
-          <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#E8590C" stopOpacity={0.35} />
-            <stop offset="100%" stopColor="#E8590C" stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <XAxis
-          dataKey="day"
-          tick={{ fontSize: 12, fill: '#1F2937',fontWeight: 600 }}
-          tickLine={false}
-        />
-        <YAxis
-          tick={{ fontSize: 11, fill: '#1F2937',fontWeight: 600 }}
-          tickLine={false}
-          tickFormatter={(v) => `${v / 1000}k`}
-        />
-        <Tooltip formatter={(v) => formatKes(v)} contentStyle={{ fontSize: '11px', padding: '6px' }} />
-        <Area type="monotone" dataKey="revenue" stroke="#E8590C" strokeWidth={2} fill="url(#revenueFill)" />
-      </AreaChart>
-    </ResponsiveContainer>
-  </div>
-</div>
+          <div className=" border border-gray-200 p-3" >
+            <div className="mb-2 flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <TrendingUp className="h-4.5 w-4.5 text-green-700" />
+                <h2 className="text-sm font-semibold">Revenue This Week</h2>
+              </div>
+              <span className="text-[10px] text-gray-700" >Est. WhatsApp orders</span>
+            </div>
+            <div className="h-58">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={WEEKLY_REVENUE} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#E8590C" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#E8590C" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis
+                    dataKey="day"
+                    tick={{ fontSize: 12, fill: '#1F2937',fontWeight: 600 }}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: '#1F2937',fontWeight: 600 }}
+                    tickLine={false}
+                    tickFormatter={(v) => `${v / 1000}k`}
+                  />
+                  <Tooltip formatter={(v) => formatKes(v)} contentStyle={{ fontSize: '11px', padding: '6px' }} />
+                  <Area type="monotone" dataKey="revenue" stroke="#E8590C" strokeWidth={2} fill="url(#revenueFill)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
 
         <div className="grid gap-2 lg:grid-cols-2">
+              <div className=" border border-gray-200 p-3">
+                <div className="flex items-center gap-1.5">
+                  <ClipboardList className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+                  <h2 className="text-sm font-semibold" >Order Status</h2>
+                </div>
+                <div className="h-58">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={statusData} dataKey="count" nameKey="status" innerRadius={55} outerRadius={100} paddingAngle={2}>
+                        {statusData.map((entry) => (
+                          <Cell key={entry.status} fill={STATUS_COLORS[entry.status] || '#CBD5E1'} />
+                        ))}
 
-            <div className=" border border-gray-200 p-3">
-              <div className="flex items-center gap-1.5">
-                <ClipboardList className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-                <h2 className="text-sm font-semibold" >Order Status</h2>
+                        <Label
+                          position="center"
+                          content={() => {
+                            const total = statusData.reduce((sum, item) => sum + item.count, 0)
+
+                            return (
+                              <text
+                                x="50%"
+                                y="50%"
+                                textAnchor="middle"
+                                dominantBaseline="middle"
+                                fill="#1F2937"
+                              >
+                                <tspan
+                                  x="50%"
+                                  dy="-3"
+                                  fontSize="27"
+                                  fontWeight="700"
+                                >
+                                  {total}
+                                </tspan>
+                                <tspan
+                                  x="50%"
+                                  dy="13"
+                                  fontSize="11"
+                                  fontWeight="700"
+                                >
+                                  Orders
+                                </tspan>
+                              </text>
+                            )
+                          }}
+                        />
+                      </Pie>
+                      <Tooltip contentStyle={{ fontSize: '11px', padding: '6px' }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="ml-10 pl-7.5 items-center justify-content text-center grid grid-cols-2 gap-1">
+                  {statusData.map((s) => (
+                    <div key={s.status} className="flex items-center gap-1 text-[10px]">
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[s.status] || '#CBD5E1' }} />
+                      <span className="font-medium text-gray-700">{s.status}</span>
+                      <span className="font-bold">{s.count}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="h-58">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie data={statusData} dataKey="count" nameKey="status" innerRadius={45} outerRadius={97} paddingAngle={2}>
-                      {statusData.map((entry) => (
-                        <Cell key={entry.status} fill={STATUS_COLORS[entry.status] || '#CBD5E1'} />
-                      ))}
-                    </Pie>
-                    <Tooltip contentStyle={{ fontSize: '11px', padding: '6px' }} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="ml-10 pl-7.5 items-center justify-content text-center grid grid-cols-2 gap-1">
-                {statusData.map((s) => (
-                  <div key={s.status} className="flex items-center gap-1 text-[10px]">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[s.status] || '#CBD5E1' }} />
-                    <span className="text-gray-600">{s.status}</span>
-                    <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{s.count}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
 
                 <div className=" border border-gray-200 p-3" >
                 <div className="mb-2 flex items-center gap-1.5">
@@ -464,7 +498,6 @@ export default function Dashboard() {
                     icon={Percent}
                   />
                 </div>
-                
               </div>
 
         </div>
