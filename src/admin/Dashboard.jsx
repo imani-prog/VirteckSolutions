@@ -411,7 +411,7 @@ export default function Dashboard() {
               <div className="h-58">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={statusData} dataKey="count" nameKey="status" innerRadius={45} outerRadius={95} paddingAngle={2}>
+                    <Pie data={statusData} dataKey="count" nameKey="status" innerRadius={45} outerRadius={97} paddingAngle={2}>
                       {statusData.map((entry) => (
                         <Cell key={entry.status} fill={STATUS_COLORS[entry.status] || '#CBD5E1'} />
                       ))}
@@ -420,12 +420,12 @@ export default function Dashboard() {
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <div className="mt-2 grid grid-cols-2 gap-1">
+              <div className="ml-10 pl-7.5 items-center justify-content text-center grid grid-cols-2 gap-1">
                 {statusData.map((s) => (
                   <div key={s.status} className="flex items-center gap-1 text-[10px]">
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[s.status] || '#CBD5E1' }} />
-                    <span style={{ color: 'var(--color-text-soft)' }}>{s.status}</span>
-                    <span className="ml-auto font-semibold" style={{ color: 'var(--color-text)' }}>{s.count}</span>
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[s.status] || '#CBD5E1' }} />
+                    <span className="text-gray-600">{s.status}</span>
+                    <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{s.count}</span>
                   </div>
                 ))}
               </div>
