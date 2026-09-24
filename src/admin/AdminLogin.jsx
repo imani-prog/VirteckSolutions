@@ -23,7 +23,7 @@ export default function AdminLogin() {
         className="w-full max-w-sm rounded-xl border border-gray-300 p-6"
         style={{ backgroundColor: 'var(--color-paper-raised)' }}
       >
-        <h1 className="font-display text-xl font-semibold" style={{ color: 'var(--color-text)' }}>
+        <h1 className="text-xl font-semibold" style={{ color: 'var(--color-text)' }}>
           Admin sign in
         </h1>
         <label className="mt-5 block text-xs font-semibold" style={{ color: 'var(--color-text-soft)' }}>

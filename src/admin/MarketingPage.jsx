@@ -37,23 +37,23 @@ export default function MarketingPage() {
 
   return (
     <div>
-      <h1 className="font-display text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Marketing</h1>
+      <h1 className=" text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Marketing</h1>
       <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>Manage promotions and see which products are currently marked as deals.</p>
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <div className="rounded-xl border border-gray-300 p-4" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <Megaphone className="h-5 w-5" style={{ color: 'var(--color-signal)' }} />
-          <p className="mt-3 font-display text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>{promotions.filter((p) => p.active).length}</p>
+          <p className="mt-3  text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>{promotions.filter((p) => p.active).length}</p>
           <p className="mt-0.5 text-xs" style={{ color: 'var(--color-text-soft)' }}>Active promotions</p>
         </div>
         <div className="rounded-xl border border-gray-300 p-4" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <Percent className="h-5 w-5" style={{ color: 'var(--color-signal)' }} />
-          <p className="mt-3 font-display text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>{deals.length}</p>
+          <p className="mt-3  text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>{deals.length}</p>
           <p className="mt-0.5 text-xs" style={{ color: 'var(--color-text-soft)' }}>Products marked as deals</p>
         </div>
       </div>
 
-      <h2 className="mt-8 font-display text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>Promotions</h2>
+      <h2 className="mt-8  text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>Promotions</h2>
 
       <form onSubmit={handleAdd} className="mt-3 grid gap-2 sm:grid-cols-5">
         <input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} placeholder="Promotion title" className="rounded-md border border-gray-300 px-3 py-2 text-sm sm:col-span-2" />
@@ -102,7 +102,7 @@ export default function MarketingPage() {
         </table>
       </div>
 
-      <h2 className="mt-8 font-display text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>Products currently marked as deals</h2>
+      <h2 className="mt-8  text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>Products currently marked as deals</h2>
       <ul className="mt-3 divide-y divide-gray-200 rounded-xl border border-gray-300">
         {deals.map((p) => (
           <li key={p.id} className="flex items-center justify-between px-4 py-3 text-sm">

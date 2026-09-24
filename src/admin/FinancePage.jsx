@@ -51,21 +51,21 @@ export default function FinancePage() {
 
   return (
     <div>
-      <h1 className="font-display text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Finance</h1>
+      <h1 className=" text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Finance</h1>
       <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>Revenue and payments confirmed through WhatsApp orders.</p>
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {stats.map(({ label, value, icon: Icon }) => (
           <div key={label} className="rounded-xl border border-gray-300 p-4" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
             <Icon className="h-5 w-5" style={{ color: 'var(--color-signal)' }} />
-            <p className="mt-3 font-display text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>{value}</p>
+            <p className="mt-3  text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>{value}</p>
             <p className="mt-0.5 text-xs" style={{ color: 'var(--color-text-soft)' }}>{label}</p>
           </div>
         ))}
       </div>
 
       <div className="mt-6 rounded-xl border border-gray-300 p-4 sm:p-5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-        <h2 className="font-display text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>Monthly revenue</h2>
+        <h2 className=" text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>Monthly revenue</h2>
         <div className="mt-3 h-56">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={MONTHLY_REVENUE} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>

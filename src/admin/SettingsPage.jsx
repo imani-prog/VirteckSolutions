@@ -25,7 +25,7 @@ export default function SettingsPage() {
 
   return (
     <div>
-      <h1 className="font-display text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Settings</h1>
+      <h1 className=" text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Settings</h1>
       <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>Business details shown across the storefront.</p>
 
       <form onSubmit={handleSubmit} className="mt-5 max-w-lg space-y-3 rounded-xl border border-gray-300 p-5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>

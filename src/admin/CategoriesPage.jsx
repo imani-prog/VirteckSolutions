@@ -31,7 +31,7 @@ export default function CategoriesPage() {
 
   return (
     <div>
-      <h1 className="font-display text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Categories</h1>
+      <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Categories</h1>
 
       <form onSubmit={handleAdd} className="mt-5 flex gap-2">
         <input

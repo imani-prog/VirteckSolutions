@@ -24,7 +24,7 @@ export default function Hero() {
             speed={120}
           />
           <h1
-            className="mt-3 font-display text-3xl font-semibold leading-[1.05] tracking-tight sm:mt-4 sm:text-5xl lg:text-6xl"
+            className="mt-3  text-3xl font-semibold leading-[1.05] tracking-tight sm:mt-4 sm:text-5xl lg:text-6xl"
           >
             Your trusted partner for better tech.
           </h1>

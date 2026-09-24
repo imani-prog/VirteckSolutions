@@ -7,7 +7,7 @@ export default function AdminLayout() {
   if (!isAdminAuthed()) return <Navigate to="/admin/login" replace />
 
   return (
-    <div className="flex min-h-screen" style={{ backgroundColor: 'var(--color-paper)' }}>
+    <div className="flex min-h-screen">
       <AdminSidebar />
       <div className="flex flex-1 flex-col">
         <AdminTopbar />

@@ -14,7 +14,7 @@ export default function AdminTopbar() {
       className="border-b border-gray-300 px-4 py-3 sm:px-6"
       style={{ backgroundColor: 'var(--color-paper-raised)' }}
     >
-      <p className="font-display text-base font-semibold sm:hidden" style={{ color: 'var(--color-text)' }}>
+      <p className="text-base font-semibold sm:hidden" style={{ color: 'var(--color-text)' }}>
         Virteck Admin
       </p>
       <nav className="mt-2 flex gap-1 overflow-x-auto sm:hidden">

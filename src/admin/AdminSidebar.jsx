@@ -38,7 +38,7 @@ export default function AdminSidebar() {
       className="hidden w-56 shrink-0 flex-col border-r border-gray-300 p-4 sm:flex"
       style={{ backgroundColor: 'var(--color-paper-raised)' }}
     >
-      <p className="font-display text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
+      <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
         Verteck Admin
       </p>
 

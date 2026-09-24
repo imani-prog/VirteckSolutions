@@ -25,23 +25,23 @@ export default function InventoryPage() {
 
   return (
     <div>
-      <h1 className="font-display text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Inventory</h1>
+      <h1 className=" text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Inventory</h1>
       <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>Stock levels below are estimated for display until real inventory tracking is connected.</p>
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <div className="rounded-xl border border-gray-300 p-4" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <Boxes className="h-5 w-5" style={{ color: 'var(--color-signal)' }} />
-          <p className="mt-3 font-display text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>{stock.length}</p>
+            <Boxes className="h-5 w-5" style={{ color: 'var(--color-signal)' }} />
+            <p className="mt-3  text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>{stock.length}</p>
           <p className="mt-0.5 text-xs" style={{ color: 'var(--color-text-soft)' }}>Tracked products</p>
         </div>
         <div className="rounded-xl border border-gray-300 p-4" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <p className="mt-3 font-display text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>{lowStock.length}</p>
+          <p className="mt-3  text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>{lowStock.length}</p>
           <p className="mt-0.5 text-xs" style={{ color: 'var(--color-text-soft)' }}>Low stock</p>
         </div>
         <div className="rounded-xl border border-gray-300 p-4" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <AlertTriangle className="h-5 w-5 text-red-600" />
-          <p className="mt-3 font-display text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>{outOfStock.length}</p>
+          <p className="mt-3  text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>{outOfStock.length}</p>
           <p className="mt-0.5 text-xs" style={{ color: 'var(--color-text-soft)' }}>Out of stock</p>
         </div>
       </div>

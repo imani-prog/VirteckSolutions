@@ -117,7 +117,7 @@ export default function Dashboard() {
       {/* Header + quick actions */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
+          <h1 className=" text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
             Dashboard
           </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>
@@ -169,7 +169,7 @@ export default function Dashboard() {
         {stats.map(({ label, value, icon: Icon, delta, up }) => (
           <div key={label} className="rounded-xl border border-gray-300 p-4" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
             <Icon className="h-5 w-5" style={{ color: 'var(--color-signal)' }} />
-            <p className="mt-3 font-display text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>{value}</p>
+            <p className="mt-3  text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>{value}</p>
             <p className="mt-0.5 text-xs" style={{ color: 'var(--color-text-soft)' }}>{label}</p>
             {delta && (
               <p
@@ -189,7 +189,7 @@ export default function Dashboard() {
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <div className="rounded-xl border border-gray-300 p-4 sm:p-5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
+            <h2 className=" text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
               Revenue this week
             </h2>
             <span className="text-xs" style={{ color: 'var(--color-text-soft)' }}>Estimated · WhatsApp orders</span>
@@ -213,7 +213,7 @@ export default function Dashboard() {
         </div>
 
         <div className="rounded-xl border border-gray-300 p-4 sm:p-5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <h2 className="font-display text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
+          <h2 className=" text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
             Order status
           </h2>
           <div className="mt-2 h-40">
@@ -246,7 +246,7 @@ export default function Dashboard() {
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-gray-300 p-4 sm:p-5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
+            <h2 className=" text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
               Top products
             </h2>
             <Link to="/admin/products" className="flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--color-signal)' }}>
@@ -277,7 +277,7 @@ export default function Dashboard() {
         </div>
 
         <div className="rounded-xl border border-gray-300 p-4 sm:p-5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <h2 className="font-display text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
+          <h2 className=" text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
             Products by category
           </h2>
           <ul className="mt-4 space-y-3">
@@ -299,7 +299,7 @@ export default function Dashboard() {
       {/* Needs attention + recent orders */}
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-gray-300 p-4 sm:p-5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <h2 className="flex items-center gap-2 font-display text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
+          <h2 className="flex items-center gap-2 text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
             <ListChecks className="h-4 w-4" style={{ color: 'var(--color-signal)' }} />
             Needs attention
           </h2>
@@ -326,7 +326,7 @@ export default function Dashboard() {
 
         <div className="rounded-xl border border-gray-300 p-4 sm:p-5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
+            <h2 className=" text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
               Recent orders
             </h2>
             <Link to="/admin/orders" className="flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--color-signal)' }}>

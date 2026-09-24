@@ -43,7 +43,7 @@ export default function OrdersPage() {
 
   return (
     <div>
-      <h1 className="font-display text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Orders</h1>
+      <h1 className=" text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Orders</h1>
       <p className="mt-1 text-xs" style={{ color: 'var(--color-text-soft)' }}>
         Orders come in through WhatsApp. Log them here to keep a record until the backend exists.
       </p>

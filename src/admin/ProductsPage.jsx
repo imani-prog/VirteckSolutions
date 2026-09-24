@@ -33,7 +33,7 @@ export default function ProductsPage() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Products</h1>
+        <h1 className=" text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Products</h1>
         <button
           type="button"
           onClick={() => setEditing('new')}

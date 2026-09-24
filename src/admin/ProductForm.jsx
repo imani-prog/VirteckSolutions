@@ -53,7 +53,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4">
       <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-gray-300 p-5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
+          <h2 className=" text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
             {isEdit ? 'Edit product' : 'Add product'}
           </h2>
           <button type="button" onClick={onClose} aria-label="Close">
