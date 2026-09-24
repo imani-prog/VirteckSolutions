@@ -495,18 +495,18 @@ export default function Dashboard() {
           </ul>
         </div>
 
-        <div className="border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <div className="border border-gray-200 p-3">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <BarChart3 className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-              <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Products by Category</h2>
+              <h2 className="text-sm font-semibold">Products by Category</h2>
             </div>
-            <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>{products.length} total</span>
+            <span className="text-[10px] text-gray-600">{products.length} total</span>
           </div>
-          <div className="h-32">
+          <div className="h-62">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryBreakdown} margin={{ top: 10, right: 4, left: 0, bottom: 0 }} barCategoryGap="25%">
-                <CartesianGrid vertical={false} stroke="var(--color-line-soft)" />
+                <CartesianGrid vertical={false}  />
                 <XAxis
                   dataKey="name"
                   axisLine={false}
