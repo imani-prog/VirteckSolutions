@@ -12,6 +12,7 @@ import {
   ImageOff,
   ListChecks,
   Plus,
+  Star,
   ArrowRight,
   Store,
   Boxes,
@@ -52,12 +53,12 @@ import { formatKes } from '../config'
 
 const WEEKLY_REVENUE = [
   { day: 'Mon', revenue: 38500 },
-  { day: 'Tue', revenue: 52000 },
+  { day: 'Tue', revenue: 92700 },
   { day: 'Wed', revenue: 47500 },
-  { day: 'Thu', revenue: 61000 },
-  { day: 'Fri', revenue: 73500 },
+  { day: 'Thu', revenue: 81000 },
+  { day: 'Fri', revenue: 53500 },
   { day: 'Sat', revenue: 89000 },
-  { day: 'Sun', revenue: 66500 },
+  { day: 'Sun', revenue: 20500 },
 ]
 
 const ORDER_STATUS_FALLBACK = [
@@ -508,8 +509,8 @@ export default function Dashboard() {
         <div className=" border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-              <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Top Products</h2>
+              <Star className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
+              <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Top Selling Products</h2>
             </div>
             <Link to="/admin/products" className="flex items-center gap-0.5 text-[10px] font-medium" style={{ color: 'var(--color-signal)' }}>
               View all <ArrowRight className="h-2.5 w-2.5" />
@@ -536,49 +537,53 @@ export default function Dashboard() {
           </ul>
         </div>
 
-        <div className="border border-gray-200 p-3">
+        <div className="">
+         
+          <div className="border border-gray-200 p-3 ">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <BarChart3 className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+              <BarChart3 className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
               <h2 className="text-sm font-semibold">Products by Category</h2>
             </div>
             <span className="text-[10px] text-gray-600">{products.length} total</span>
           </div>
-          <div className="h-62">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={categoryBreakdown} margin={{ top: 10, right: 4, left: 0, bottom: 0 }} barCategoryGap="25%">
-                <CartesianGrid vertical={false}  />
-                <XAxis
-                  dataKey="name"
-                  tickLine={false}
-                  tickMargin={8}
-                  interval={0}
-                  tick={{ fontSize: 9, fill: 'var(--color-text-soft)' }}
-                />
-                <YAxis
-                  tickLine={false}
-                  allowDecimals={false}
-                  width={24}
-                  tick={{ fontSize: 9, fill: 'var(--color-text-soft)' }}
-                />
-                <Tooltip
-                  cursor={{ fill: 'var(--color-line-soft)', opacity: 0.35 }}
-                  content={({ active, payload }) => {
-                    if (!active || !payload?.length) return null
-                    const item = payload[0].payload
-                    return (
-                      <div className="rounded-md border border-gray-200 px-2 py-1 text-[10px] shadow-sm" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-                        <p className="font-semibold" style={{ color: 'var(--color-text)' }}>{item.name}</p>
-                        <p style={{ color: 'var(--color-text-soft)' }}>Products: <span className="font-medium" style={{ color: 'var(--color-text)' }}>{item.count}</span></p>
-                      </div>
-                    )
-                  }}
-                />
-                <Bar dataKey="count" fill="var(--color-signal)" radius={[2, 2, 0, 0]} maxBarSize={20} isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
+            <div className="h-62">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={categoryBreakdown} margin={{ top: 10, right: 4, left: 0, bottom: 0 }} barCategoryGap="25%">
+                  <CartesianGrid vertical={false}  />
+                  <XAxis
+                    dataKey="name"
+                    tickLine={false}
+                    tickMargin={8}
+                    interval={0}
+                    tick={{ fontSize: 11, fill: '#1F2937',fontWeight: 600 }}
+                  />
+                  <YAxis
+                    tickLine={false}
+                    allowDecimals={false}
+                    width={24}
+                    tick={{ fontSize: 11, fill: '#1F2937',fontWeight: 600 }}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'var(--color-blue-200)', opacity: 0.35 }}
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null
+                      const item = payload[0].payload
+                      return (
+                        <div className="border border-gray-200 px-2 py-1 text-[10px] shadow-sm">
+                          <p className="font-semibold">{item.name}</p>
+                          <p >Products: <span className="font-medium" >{item.count}</span></p>
+                        </div>
+                      )
+                    }}
+                  />
+                  <Bar dataKey="count" fill="var(--color-blue-900)" radius={[0, 0, 0, 0]} maxBarSize={20} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
-        </div>
+
+         </div>
       </div>
 
       {/* Price distribution + performance metrics */}
