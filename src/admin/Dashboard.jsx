@@ -238,7 +238,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={() => setShowAddProduct(true)}
-            className="flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-white"
+            className="flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-white cursor-pointer"
             style={{ backgroundColor: 'var(--color-signal)' }}
           >
             <Plus className="h-3 w-3" />
@@ -246,16 +246,16 @@ export default function Dashboard() {
           </button>
           <Link
             to="/admin/orders"
-            className="flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium"
-            style={{ color: 'var(--color-text)' }}
+            className="flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium hover:bg-orange-600 hover:text-white hover:cursor-pointer hover:font-bold"
+            
           >
             <ClipboardList className="h-3 w-3" />
             Orders
           </Link>
           <Link
             to="/admin/categories"
-            className="flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium"
-            style={{ color: 'var(--color-text)' }}
+            className="flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium hover:cursor-pointer hover:bg-orange-600 hover:text-white hover:font-bold"
+           
           >
             <Tags className="h-3 w-3" />
             Categories
@@ -264,8 +264,8 @@ export default function Dashboard() {
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium"
-            style={{ color: 'var(--color-text)' }}
+            className="flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium hover:cursor-pointer hover:bg-orange-600 hover:text-white hover:font-bold"
+           
           >
             <Store className="h-3 w-3" />
             Store
@@ -276,7 +276,7 @@ export default function Dashboard() {
       {/* KPI cards - more compact */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8">
         {stats.map(({ label, value, icon: Icon, delta, trend }) => (
-          <div key={label} className=" border border-gray-200 px-2.5 py-2 transition-colors hover:border-gray-300" >
+          <div key={label} className=" border border-gray-200 px-2.5 py-2 transition-colors hover:border-gray-300 hover:cursor-pointer" >
             <div className="flex items-center justify-between gap-1.5">
               <Icon className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
               {trend === 'up' && <TrendingUp className="h-3 w-3 text-green-600" />}
