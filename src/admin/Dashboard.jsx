@@ -276,16 +276,16 @@ export default function Dashboard() {
       {/* KPI cards - more compact */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8">
         {stats.map(({ label, value, icon: Icon, delta, trend }) => (
-          <div key={label} className="rounded-lg border border-gray-200 px-2.5 py-2 transition-colors hover:border-gray-300" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+          <div key={label} className=" border border-gray-200 px-2.5 py-2 transition-colors hover:border-gray-300" >
             <div className="flex items-center justify-between gap-1.5">
-              <Icon className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+              <Icon className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
               {trend === 'up' && <TrendingUp className="h-3 w-3 text-green-600" />}
               {trend === 'down' && <TrendingDown className="h-3 w-3 text-red-600" />}
             </div>
-            <p className="mt-1 truncate text-sm font-bold sm:text-base" style={{ color: 'var(--color-text)' }}>{value}</p>
-            <p className="truncate text-[10px] font-medium" style={{ color: 'var(--color-text-soft)' }}>{label}</p>
+            <p className="mt-1 truncate text-sm font-bold sm:text-base">{value}</p>
+            <p className="truncate text-xs font-medium text-gray-700">{label}</p>
             {delta && (
-              <p className={`mt-0.5 truncate text-[9px] font-medium ${trend === 'up' ? 'text-green-600' : trend === 'down' ? 'text-red-600' : ''}`} style={trend === 'neutral' ? { color: 'var(--color-text-soft)' } : undefined}>
+              <p className={`mt-0.5 truncate text-[10px] font-medium ${trend === 'up' ? 'text-green-600' : trend === 'down' ? 'text-red-600' : ''}`} style={trend === 'neutral' ? { color: 'var(--color-orange-500)' } : undefined}>
                 {delta}
               </p>
             )}
@@ -375,7 +375,7 @@ export default function Dashboard() {
 
       {/* Revenue trend + order status */}
       <div className="grid gap-2 lg:grid-cols-2 py-1">
-        <div className="rounded-lg border border-gray-200 p-3" >
+        <div className=" border border-gray-200 p-3" >
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <TrendingUp className="h-3.5 w-3.5 text-green-700" />
@@ -403,7 +403,7 @@ export default function Dashboard() {
 
         <div className="grid gap-2 lg:grid-cols-2">
 
-            <div className="rounded-lg border border-gray-200 p-3">
+            <div className=" border border-gray-200 p-3">
               <div className="flex items-center gap-1.5">
                 <ClipboardList className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
                 <h2 className="text-sm font-semibold" >Order Status</h2>
@@ -431,7 +431,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-                <div className="rounded-lg border border-gray-200 p-3" >
+                <div className=" border border-gray-200 p-3" >
                 <div className="mb-2 flex items-center gap-1.5">
                   <Activity className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
                   <h3 className="text-xs font-semibold" >Live Metrics</h3>
@@ -464,7 +464,7 @@ export default function Dashboard() {
 
       {/* Top products + category breakdown */}
       <div className="grid gap-2 lg:grid-cols-2">
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <div className=" border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
@@ -495,7 +495,7 @@ export default function Dashboard() {
           </ul>
         </div>
 
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <div className="border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <BarChart3 className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
@@ -544,7 +544,7 @@ export default function Dashboard() {
 
       {/* Price distribution + performance metrics */}
       <div className="grid gap-2 lg:grid-cols-2">
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <div className="border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center gap-1.5">
             <Layers className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
             <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Price Distribution</h2>
@@ -584,7 +584,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <div className="border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center gap-1.5">
             <Target className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
             <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Performance Metrics</h2>
@@ -615,7 +615,7 @@ export default function Dashboard() {
 
       {/* Needs attention + recent activity */}
       <div className="grid gap-2 lg:grid-cols-2">
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <div className="border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center gap-1.5">
             <ListChecks className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
             <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Needs Attention</h2>
@@ -644,7 +644,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <div className=" border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
@@ -672,7 +672,7 @@ export default function Dashboard() {
 
       {/* Recent orders */}
       {orders.length > 0 && (
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <div className=" border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <ClipboardList className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />

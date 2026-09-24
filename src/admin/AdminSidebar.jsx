@@ -48,7 +48,7 @@ export default function AdminSidebar() {
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        className="fixed left-4 top-4 z-[80] flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 shadow-sm lg:hidden"
+        className="fixed left-4 top-4 z-80 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 shadow-sm lg:hidden"
         style={{
           backgroundColor: 'var(--color-paper-raised)',
           color: 'var(--color-text)',
@@ -65,14 +65,14 @@ export default function AdminSidebar() {
           type="button"
           aria-label="Close admin navigation"
           onClick={closeMobileSidebar}
-          className="fixed inset-0 z-[70] bg-black/40 lg:hidden"
+          className="fixed inset-0 z-70 bg-black/40 lg:hidden"
         />
       )}
 
       {/* Sidebar */}
       <aside
         className={`
-          fixed inset-y-0 left-0 z-[75]
+          fixed inset-y-0 left-0 z-75
           flex w-56 shrink-0 flex-col
           border-r border-gray-300 p-4
           transition-transform duration-200 ease-out
