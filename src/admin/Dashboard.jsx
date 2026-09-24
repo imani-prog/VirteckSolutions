@@ -77,14 +77,14 @@ const estimateUnitsSold = (price) => Math.max(3, Math.round(180000 / price))
 
 function DashboardMiniCard({ label, value, detail, icon: Icon, trend, trendValue }) {
   return (
-    <div className="flex items-center gap-2 rounded-md border border-gray-200 px-2.5 py-2 transition-colors hover:border-gray-300" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: 'var(--color-paper)', color: 'var(--color-signal)' }}>
-        <Icon className="h-3.5 w-3.5" />
+    <div className="flex items-center gap-2 rounded-md border border-gray-200 px-2.5 py-2 transition-colors hover:border-gray-300">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md" >
+        <Icon className="h-3.5 w-3.5 text-orange-600" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[10px] font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-soft)' }}>{label}</p>
+        <p className="truncate text-[10px] font-medium uppercase tracking-wide text-gray-700">{label}</p>
         <div className="flex items-baseline gap-1.5">
-          <p className="truncate text-sm font-bold" style={{ color: 'var(--color-text)' }}>{value}</p>
+          <p className="truncate text-sm font-bold">{value}</p>
           {trend && (
             <span className={`flex items-center gap-0.5 text-[10px] font-medium ${trend === 'up' ? 'text-green-600' : trend === 'down' ? 'text-red-600' : 'text-gray-500'}`}>
               {trend === 'up' ? <TrendingUp className="h-2.5 w-2.5" /> : trend === 'down' ? <TrendingDown className="h-2.5 w-2.5" /> : null}
@@ -364,26 +364,7 @@ export default function Dashboard() {
           </div>
         </div> */}
 
-        {/* <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <div className="mb-2 flex items-center gap-1.5">
-            <Activity className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-            <h3 className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>Live Metrics</h3>
-          </div>
-          <div className="space-y-1.5">
-            <DashboardMiniCard 
-              label="Conversion" 
-              value="4.2%" 
-              detail="orders per product" 
-              icon={Target} 
-            />
-            <DashboardMiniCard 
-              label="Top Category" 
-              value={topCategory?.name || 'N/A'} 
-              detail={`${topCategory?.count || 0} products`} 
-              icon={Tags} 
-            />
-          </div>
-        </div> */}
+
 
         {/* <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center gap-1.5">
@@ -420,32 +401,64 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <div className="mb-2 flex items-center gap-1.5">
-            <ClipboardList className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-            <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Order Status</h2>
-          </div>
-          <div className="h-24">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={statusData} dataKey="count" nameKey="status" innerRadius={35} outerRadius={55} paddingAngle={2}>
-                  {statusData.map((entry) => (
-                    <Cell key={entry.status} fill={STATUS_COLORS[entry.status] || '#CBD5E1'} />
-                  ))}
-                </Pie>
-                <Tooltip contentStyle={{ fontSize: '11px', padding: '6px' }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="mt-2 grid grid-cols-2 gap-1">
-            {statusData.map((s) => (
-              <div key={s.status} className="flex items-center gap-1 text-[10px]">
-                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[s.status] || '#CBD5E1' }} />
-                <span style={{ color: 'var(--color-text-soft)' }}>{s.status}</span>
-                <span className="ml-auto font-semibold" style={{ color: 'var(--color-text)' }}>{s.count}</span>
+        <div className="grid gap-2 lg:grid-cols-2">
+
+            <div className="rounded-lg border border-gray-200 p-3">
+              <div className="flex items-center gap-1.5">
+                <ClipboardList className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+                <h2 className="text-sm font-semibold" >Order Status</h2>
               </div>
-            ))}
-          </div>
+              <div className="h-58">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={statusData} dataKey="count" nameKey="status" innerRadius={45} outerRadius={95} paddingAngle={2}>
+                      {statusData.map((entry) => (
+                        <Cell key={entry.status} fill={STATUS_COLORS[entry.status] || '#CBD5E1'} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={{ fontSize: '11px', padding: '6px' }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-1">
+                {statusData.map((s) => (
+                  <div key={s.status} className="flex items-center gap-1 text-[10px]">
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[s.status] || '#CBD5E1' }} />
+                    <span style={{ color: 'var(--color-text-soft)' }}>{s.status}</span>
+                    <span className="ml-auto font-semibold" style={{ color: 'var(--color-text)' }}>{s.count}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+                <div className="rounded-lg border border-gray-200 p-3" >
+                <div className="mb-2 flex items-center gap-1.5">
+                  <Activity className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+                  <h3 className="text-xs font-semibold" >Live Metrics</h3>
+                </div>
+                <div className="space-y-1.5">
+                  <DashboardMiniCard 
+                    label="Conversion" 
+                    value="4.2%" 
+                    detail="orders per product" 
+                    icon={Target} 
+                  />
+                  <DashboardMiniCard 
+                    label="Top Category" 
+                    value={topCategory?.name || 'N/A'} 
+                    detail={`${topCategory?.count || 0} products`} 
+                    icon={Tags} 
+                  />
+                  <DashboardMiniCard
+                    label="Avg Price"
+                    value={formatKes(averagePrice)}
+                    detail="across catalog"
+                    icon={Percent}
+                  />
+                </div>
+                
+              </div>
+
         </div>
       </div>
 
