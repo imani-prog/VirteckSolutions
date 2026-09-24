@@ -587,7 +587,7 @@ export default function Dashboard() {
       </div>
 
       {/* Price distribution + performance metrics */}
-      <div className="grid gap-2 lg:grid-cols-2">
+      <div className="grid gap-2 lg:grid-cols-3">
         <div className="border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center gap-1.5">
             <Layers className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
@@ -628,36 +628,355 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <div className="mb-2 flex items-center gap-1.5">
-            <Target className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-            <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Performance Metrics</h2>
-          </div>
-          <div className="space-y-2">
-            {performanceMetrics.map((metric) => (
-              <div key={metric.label}>
-                <div className="mb-1 flex items-center justify-between text-[11px]">
-                  <span className="font-medium" style={{ color: 'var(--color-text)' }}>{metric.label}</span>
-                  <span className="font-semibold" style={{ color: metric.fill }}>
-                    {metric.label === 'Avg Order' ? formatKes(metric.value) : `${metric.value}%`}
-                  </span>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
-                  <div
-                    className="h-full rounded-full transition-all"
-                    style={{
-                      width: `${Math.min(metric.value, 100)}%`,
-                      backgroundColor: metric.fill,
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+<div
+  className="border border-gray-200 p-3"
+  style={{ backgroundColor: 'var(--color-paper-raised)' }}
+>
+  <div className="mb-4 flex items-center justify-between">
+    <div className="flex items-center gap-1.5">
+      <Target
+        className="h-3.5 w-3.5"
+        style={{ color: 'var(--color-signal)' }}
+      />
+
+      <h2
+        className="text-sm font-semibold"
+        style={{ color: 'var(--color-text)' }}
+      >
+        Revenue
+      </h2>
+    </div>
+
+    <span
+      className="text-[10px]"
+      style={{ color: 'var(--color-text-soft)' }}
+    >
+      September 2026
+    </span>
+  </div>
+
+  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div>
+      <p
+        className="text-[10px] font-medium"
+        style={{ color: 'var(--color-text-soft)' }}
+      >
+        Total revenue
+      </p>
+
+      <p
+        className="mt-1 text-2xl font-semibold tracking-tight"
+        style={{ color: 'var(--color-text)' }}
+      >
+        KSh 48,650
+      </p>
+
+      <div className="mt-1 flex items-center gap-1.5">
+        <span
+          className="text-[10px] font-semibold"
+          style={{ color: 'var(--color-signal)' }}
+        >
+          +12.8%
+        </span>
+
+        <span
+          className="text-[10px]"
+          style={{ color: 'var(--color-text-soft)' }}
+        >
+          vs last month
+        </span>
+      </div>
+    </div>
+
+    <div className="border-t border-gray-200 pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+      <p
+        className="text-[10px] font-medium"
+        style={{ color: 'var(--color-text-soft)' }}
+      >
+        Estimated profit
+      </p>
+
+      <p
+        className="mt-1 text-2xl font-semibold tracking-tight"
+        style={{ color: 'var(--color-text)' }}
+      >
+        KSh 13,450
+      </p>
+
+      <div className="mt-1 flex items-center gap-1.5">
+        <span
+          className="text-[10px] font-semibold"
+          style={{ color: 'var(--color-signal)' }}
+        >
+          27.6%
+        </span>
+
+        <span
+          className="text-[10px]"
+          style={{ color: 'var(--color-text-soft)' }}
+        >
+          profit margin
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div className="mt-5">
+    <div className="mb-1.5 flex items-center justify-between gap-3">
+      <span
+        className="text-[10px]"
+        style={{ color: 'var(--color-text-soft)' }}
+      >
+        Monthly revenue target
+      </span>
+
+      <span
+        className="text-[10px] font-semibold"
+        style={{ color: 'var(--color-text)' }}
+      >
+        KSh 48,650 / KSh 75,000
+      </span>
+    </div>
+
+    <div
+      className="h-1.5 overflow-hidden rounded-full"
+      style={{ backgroundColor: 'var(--color-paper)' }}
+    >
+      <div
+        className="h-full rounded-full"
+        style={{
+          width: '64.9%',
+          backgroundColor: 'var(--color-signal)',
+        }}
+      />
+    </div>
+
+    <p
+      className="mt-1 text-[10px]"
+      style={{ color: 'var(--color-text-soft)' }}
+    >
+      KSh 26,350 remaining to reach the monthly target
+    </p>
+  </div>
+
+  <div className="mt-4 grid grid-cols-3 gap-3 border-t border-gray-200 pt-4">
+    <div>
+      <p
+        className="text-xs font-semibold"
+        style={{ color: 'var(--color-text)' }}
+      >
+        KSh 8,420
+      </p>
+
+      <p
+        className="mt-0.5 text-[10px]"
+        style={{ color: 'var(--color-text-soft)' }}
+      >
+        Today
+      </p>
+    </div>
+
+    <div>
+      <p
+        className="text-xs font-semibold"
+        style={{ color: 'var(--color-text)' }}
+      >
+        KSh 19,780
+      </p>
+
+      <p
+        className="mt-0.5 text-[10px]"
+        style={{ color: 'var(--color-text-soft)' }}
+      >
+        This week
+      </p>
+    </div>
+
+    <div>
+      <p
+        className="text-xs font-semibold"
+        style={{ color: 'var(--color-text)' }}
+      >
+        KSh 26,300
+      </p>
+
+      <p
+        className="mt-0.5 text-[10px]"
+        style={{ color: 'var(--color-text-soft)' }}
+      >
+        Last 7 days
+      </p>
+    </div>
+  </div>
+</div>
+
+<div
+  className="border border-gray-200 p-3"
+  style={{ backgroundColor: 'var(--color-paper-raised)' }}
+>
+  <div className="mb-3 flex items-center justify-between">
+    <div className="flex items-center gap-1.5">
+      <Zap
+        className="h-3.5 w-3.5"
+        style={{ color: 'var(--color-signal)' }}
+      />
+
+      <h2
+        className="text-sm font-semibold"
+        style={{ color: 'var(--color-text)' }}
+      >
+        Transactions
+      </h2>
+    </div>
+
+    <span
+      className="text-[10px]"
+      style={{ color: 'var(--color-text-soft)' }}
+    >
+      Order activity
+    </span>
+  </div>
+
+  <div className="flex items-start justify-between gap-4">
+    <div>
+      <p
+        className="text-2xl font-semibold tracking-tight"
+        style={{ color: 'var(--color-text)' }}
+      >
+        30
+      </p>
+
+      <div className="mt-1 flex items-center gap-1.5">
+        <span
+          className="text-[10px] font-semibold"
+          style={{ color: 'var(--color-signal)' }}
+        >
+          +6
+        </span>
+
+        <span
+          className="text-[10px]"
+          style={{ color: 'var(--color-text-soft)' }}
+        >
+          orders this week
+        </span>
+      </div>
+    </div>
+
+    <div
+      className="rounded-md px-2 py-1.5 text-right"
+      style={{ backgroundColor: 'var(--color-paper)' }}
+    >
+      <p
+        className="text-[10px]"
+        style={{ color: 'var(--color-text-soft)' }}
+      >
+        Conversion
+      </p>
+
+      <p
+        className="mt-0.5 text-xs font-semibold"
+        style={{ color: 'var(--color-text)' }}
+      >
+        78.4%
+      </p>
+    </div>
+  </div>
+
+  <div className="mt-4 grid grid-cols-3 gap-2">
+    <div
+      className="rounded-md p-2"
+      style={{ backgroundColor: 'var(--color-paper)' }}
+    >
+      <p
+        className="text-sm font-semibold"
+        style={{ color: 'var(--color-text)' }}
+      >
+        12
+      </p>
+
+      <p
+        className="mt-0.5 text-[10px]"
+        style={{ color: 'var(--color-text-soft)' }}
+      >
+        Pending
+      </p>
+    </div>
+
+    <div
+      className="rounded-md p-2"
+      style={{ backgroundColor: 'var(--color-paper)' }}
+    >
+      <p
+        className="text-sm font-semibold"
+        style={{ color: 'var(--color-text)' }}
+      >
+        8
+      </p>
+
+      <p
+        className="mt-0.5 text-[10px]"
+        style={{ color: 'var(--color-text-soft)' }}
+      >
+        Confirmed
+      </p>
+    </div>
+
+    <div
+      className="rounded-md p-2"
+      style={{ backgroundColor: 'var(--color-paper)' }}
+    >
+      <p
+        className="text-sm font-semibold"
+        style={{ color: 'var(--color-text)' }}
+      >
+        10
+      </p>
+
+      <p
+        className="mt-0.5 text-[10px]"
+        style={{ color: 'var(--color-text-soft)' }}
+      >
+        Delivered
+      </p>
+    </div>
+  </div>
+
+  <div className="mt-3 flex items-center justify-between">
+    <div className="flex items-center gap-1.5">
+      <span
+        className="h-1.5 w-1.5 rounded-full"
+        style={{ backgroundColor: 'var(--color-signal)' }}
+      />
+
+      <span
+        className="text-[10px]"
+        style={{ color: 'var(--color-text-soft)' }}
+      >
+        WhatsApp orders
+      </span>
+
+      <span
+        className="text-[10px] font-semibold"
+        style={{ color: 'var(--color-text)' }}
+      >
+        18
+      </span>
+    </div>
+
+    <span
+      className="text-[10px]"
+      style={{ color: 'var(--color-text-soft)' }}
+    >
+      30 total orders
+    </span>
+  </div>
+</div>
+
+
       </div>
 
-      {/* Needs attention + recent activity */}
+      {/* Recent Orders+ recent activity */}
       <div className="grid gap-2 lg:grid-cols-2">
 
               {/* Recent orders */}
@@ -704,34 +1023,6 @@ export default function Dashboard() {
         </div>
       )}
 
-        {/* <div className="border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <div className="mb-2 flex items-center gap-1.5">
-            <ListChecks className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-            <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Needs Attention</h2>
-          </div>
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between rounded-md border border-gray-100 px-2 py-1.5 text-[11px]">
-              <span className="flex items-center gap-1.5" style={{ color: 'var(--color-text-soft)' }}>
-                <ImageOff className="h-3 w-3 text-red-500" />
-                Missing photos
-              </span>
-              <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{missingImages.length}</span>
-            </div>
-            <div className="flex items-center justify-between rounded-md border border-gray-100 px-2 py-1.5 text-[11px]">
-              <span className="flex items-center gap-1.5" style={{ color: 'var(--color-text-soft)' }}>
-                <ListChecks className="h-3 w-3 text-orange-500" />
-                Missing specs
-              </span>
-              <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{missingFullSpecs.length}</span>
-            </div>
-            {missingImages.length === 0 && missingFullSpecs.length === 0 && (
-              <div className="flex items-center gap-1.5 rounded-md border border-green-200 bg-green-50 px-2 py-1.5 text-[11px]">
-                <CheckCircle2 className="h-3 w-3 text-green-600" />
-                <span className="text-green-700">All products are complete!</span>
-              </div>
-            )}
-          </div>
-        </div> */}
 
         <div className=" border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center justify-between">
