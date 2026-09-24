@@ -80,7 +80,7 @@ export default function Hero() {
           <img
             src={HeroImage}
             alt="Laptops and technology products in the Virteck Solutions showroom"
-            className="aspect-[4/3] h-full w-full object-cover"
+            className="aspect-4/3 h-full w-full object-cover"
           />
         </div>
       </div>

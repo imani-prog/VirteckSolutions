@@ -495,7 +495,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
 
       <>
         {compareOpen && (
-            <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/35 p-0 backdrop-blur-sm no-doc-scroll sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label="Compare products">
+            <div className="fixed inset-0 z-90 flex items-end justify-center bg-black/35 p-0 backdrop-blur-sm no-doc-scroll sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label="Compare products">
               <div className="max-h-[90vh] w-full max-w-5xl overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
                 <div className="flex items-center justify-between border-b border-gray-200 p-4 sm:p-5">
                   <div>
@@ -507,7 +507,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                   </button>
                 </div>
                 <div className="overflow-x-auto p-4 sm:p-5">
-                  <table className="w-full min-w-[620px] border-collapse text-left text-sm">
+                  <table className="w-full min-w-155 border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-gray-300">
                         <th className="w-32 p-2 text-xs font-semibold text-gray-800">Feature</th>
@@ -533,7 +533,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
             </div>
           )}
         {!horizontalFilters && mobileDrawer && (
-            <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true" aria-label={`${mobileDrawer === 'filters' ? 'Filter' : 'Sort'} products`}>
+            <div className="fixed inset-0 z-80 lg:hidden" role="dialog" aria-modal="true" aria-label={`${mobileDrawer === 'filters' ? 'Filter' : 'Sort'} products`}>
               <button
                 type="button"
                 aria-label="Close filter and sort drawer"
@@ -592,7 +592,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
           )}
 
         {!horizontalFilters && (
-          <div className="fixed inset-x-0 bottom-0 z-[70] border-t bg-white/95 p-2 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden" style={{ borderColor: 'var(--color-line-soft)' }}>
+          <div className="fixed inset-x-0 bottom-0 z-70 border-t bg-white/95 p-2 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden" style={{ borderColor: 'var(--color-line-soft)' }}>
             <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
               <button
                 type="button"

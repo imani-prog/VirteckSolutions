@@ -531,7 +531,7 @@ export default function FinancePage() {
       </div>
 
       <div className="mt-6 overflow-x-auto rounded-xl border border-gray-300">
-        <table className="w-full min-w-[640px] text-left text-sm">
+        <table className="w-full min-w-160 text-left text-sm">
           <thead>
             <tr
               className="border-b border-gray-300"
