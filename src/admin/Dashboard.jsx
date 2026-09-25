@@ -451,10 +451,10 @@ export default function Dashboard() {
         {topProducts.slice(0, 5).map((p, i) => (
           <div
             key={p.id}
-            className="group w-[112px] shrink-0 overflow-hidden border border-gray-200 bg-gray-50 transition-colors hover:border-gray-300 xs:w-[120px] sm:w-[145px] md:w-[160px]"
+            className="group w-28 shrink-0 overflow-hidden border border-gray-200 bg-gray-50 transition-colors hover:border-gray-300 xs:w-[120px] sm:w-36.25 md:w-40"
           >
             {/* Product image */}
-            <div className="relative flex h-[78px] items-center justify-center bg-gray-100 p-1.5 sm:h-[90px] sm:p-2 md:h-[100px]">
+            <div className="relative flex h-19.5 items-center justify-center bg-gray-100 p-1.5 sm:h-22.5 sm:p-2 md:h-25">
               {p.image ? (
                 <img
                   src={p.image}
@@ -637,7 +637,7 @@ export default function Dashboard() {
           <div className="text-xs ml-10 pl-7.5 items-center justify-content text-center grid grid-cols-2 gap-1">
             {priceDistribution.map((p) => (
               <div key={p.range} className="flex items-center justify-between">
-                <span style={{ color: 'var(--color-text-soft)' }}>{p.range} ---  <span className="font-semibold ml-0.5" style={{ color: 'var(--color-text)' }}>{p.count} products</span></span>
+                <span className="text-gray-600">{p.range} ---  <span className="font-semibold ml-0.5" style={{ color: 'var(--color-text)' }}>{p.count} products</span></span>
                 
               </div>
             ))}
