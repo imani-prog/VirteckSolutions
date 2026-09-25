@@ -55,10 +55,7 @@
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
   }
-  ::selection {
-    background-color: var(--color-signal);
-    color: white;
-  }
+
   :focus-visible {
     outline: 2px solid var(--color-signal);
     outline-offset: 2px;
@@ -87,7 +84,7 @@
     font-family: var(--font-body);
     font-size: 0.6875rem;
     letter-spacing: 0.02em;
-    color: var(--color-text-soft);
+
   }
 
   .hairline {
