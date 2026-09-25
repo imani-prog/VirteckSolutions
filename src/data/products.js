@@ -94,6 +94,94 @@ export const products = [
 
   {
     id: 'p4',
+    category: 'laptops',
+    brand: 'Apple',
+    name: 'MacBook Air M1',
+    image: macBookAirImage,
+    specs: ['Apple M1 chip', '8GB RAM / 256GB SSD', '13.3" Retina'],
+    fullSpecs: {
+      'Processor': 'Apple M1 chip with 8-core CPU',
+      'RAM': '8GB unified memory',
+      'Storage': '256GB SSD',
+      'Display': '13.3" Retina display with True Tone',
+      'Graphics': 'Integrated 7-core GPU',
+      'Battery': 'Up to 15 hours wireless web',
+      'Ports': '2x Thunderbolt / USB 4, 3.5mm audio',
+      'Operating System': 'macOS Big Sur',
+      'Condition': 'UK-used, Grade A',
+      'Warranty': '3 months',
+    },
+    price: 95000,
+  },
+
+  {
+    id: 'p5',
+    category: 'laptops',
+    brand: 'Lenovo',
+    name: 'Thinkpad T480',
+    image: dellLatitudeImage,
+    specs: ['Core i5, 8th Gen', '8GB RAM / 256GB SSD', '14" FHD'],
+    fullSpecs: {
+      'Processor': 'Intel Core i5-8250U, 8th Gen',
+      'RAM': '8GB DDR4',
+      'Storage': '256GB NVMe SSD',
+      'Display': '14" FHD (1920x1080) anti-glare',
+      'Graphics': 'Intel UHD Graphics 620',
+      'Battery': 'Up to 10 hours (typical use)',
+      'Ports': '2x USB-A, 1x USB-C, HDMI, 3.5mm audio',
+      'Operating System': 'Windows 10 Pro',
+      'Condition': 'UK-used, Grade A',
+      'Warranty': '3 months',
+    },
+    price: 55000,
+  },
+
+  {
+    id: 'p6',
+    category: 'laptops',
+    brand: 'HP',
+    name: 'HP Spectre x360 13',
+    image: hpEliteBookImage,
+    specs: ['Core i7, 11th Gen', '16GB RAM / 512GB SSD', '13.3" FHD'],
+    fullSpecs: {
+      'Processor': 'Intel Core i7-1165G7, 11th Gen',
+      'RAM': '16GB DDR4',
+      'Storage': '512GB NVMe SSD',
+      'Display': '13.3" FHD (1920x1080) touch display',
+      'Graphics': 'Intel Iris Xe Graphics',
+      'Battery': 'Up to 12 hours (typical use)',
+      'Ports': '2x USB-C, 1x USB-A, HDMI, 3.5mm audio',
+      'Operating System': 'Windows 10 Home',
+      'Condition': 'UK-used, Grade A',
+      'Warranty': '3 months',
+    },
+    price: 85000,
+  },
+
+  {
+    id: 'p7',
+    category: 'laptops',
+    brand: 'Dell',
+    name: 'Dell XPS 13 9310',
+    image: dellLatitudeImage,
+    specs: ['Core i7, 11th Gen', '16GB RAM / 512GB SSD', '13.4" FHD'],
+    fullSpecs: {
+      'Processor': 'Intel Core i7-1165G7, 11th Gen',
+      'RAM': '16GB LPDDR4x',
+      'Storage': '512GB NVMe SSD',
+      'Display': '13.4" FHD+ (1920x1200) InfinityEdge touch display',
+      'Graphics': 'Intel Iris Xe Graphics',
+      'Battery': 'Up to 14 hours (typical use)',
+      'Ports': '2x Thunderbolt 4, 1x USB-C, 3.5mm audio',
+      'Operating System': 'Windows 10 Home',
+      'Condition': 'UK-used, Grade A',
+      'Warranty': '3 months',
+    },
+    price: 95000,
+  },
+
+  {
+    id: 'p4',
     category: 'smartphones',
     brand: 'Apple',
     name: 'iPhone 17',
@@ -111,7 +199,6 @@ export const products = [
     },
     price: 68000,
   },
-
 
   
 
@@ -350,6 +437,25 @@ export const products = [
   },
   {
     id: 'p14',
+    category: 'accessories',
+    brand: 'Anker',
+    name: 'PowerCore 10000 Portable Charger',
+    image: powerCore10000Image,
+    specs: ['10,000mAh capacity', 'Compact design', 'Fast charging'],
+    fullSpecs: {
+      'Capacity': '10,000mAh',
+      'Output': '5V/2.4A (max)',
+      'Input': '5V/2A',
+      'Dimensions': '92mm x 60mm x 22mm',
+      'Weight': '180g',
+      'Condition': 'UK-used, Grade A',
+      'Warranty': '3 months',
+    },
+    price: 4000,
+  },
+
+  {
+    id: 'p15',
     category: 'accessories',
     brand: 'Anker',
     name: 'PowerCore 10000 Portable Charger',

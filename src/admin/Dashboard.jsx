@@ -547,8 +547,8 @@ export default function Dashboard() {
     <BarChart
       data={categoryBreakdown}
       layout="vertical"
-      margin={{ top: 6, right: 2, left: 4, bottom: 0 }}
-      barCategoryGap="40%"
+      margin={{ top: 6, right: 12, left: 4, bottom: 0 }}
+      barCategoryGap="30%"
     >
       <CartesianGrid horizontal={false} strokeDasharray="3 3" />
 
@@ -557,10 +557,17 @@ export default function Dashboard() {
         allowDecimals={false}
         tickLine={false}
         
-        tick={{ fontSize: 9, fill: '#1F2937', fontWeight: 600 }}
+        tick={{ fontSize: 12, fill: '#1F2937', fontWeight: 600 }}
       />
 
-      <YAxis type="category" dataKey="name" hide />
+      <YAxis
+        type="category"
+        dataKey="name"
+        tickLine={false}
+       
+        width={90}
+        tick={{ fontSize: 12, fill: '#1F2937', fontWeight: 600 }}
+      />
 
       <Tooltip
         cursor={{ fill: 'var(--color-blue-200)', opacity: 0.35 }}
@@ -581,27 +588,11 @@ export default function Dashboard() {
 
       <Bar
         dataKey="count"
-        fill="var(--color-blue-700)"
+        fill="var(--color-blue-900)"
         radius={[0, 0, 0, 0]}
-        barSize={16}
+        barSize={27}
         isAnimationActive={false}
-      >
-        <LabelList
-          dataKey="name"
-          content={({ x, y, value }) => (
-            <text
-              x={x}
-              y={y - 7}
-              textAnchor="start"
-              fontSize={10}
-              fontWeight={600}
-              fill="#1F2937"
-            >
-              {value}
-            </text>
-          )}
-        />
-      </Bar>
+      />
     </BarChart>
   </ResponsiveContainer>
 </div>
