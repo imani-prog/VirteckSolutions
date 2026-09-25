@@ -158,20 +158,6 @@ export default function Dashboard() {
     }))
   }, [products])
 
-  const performanceMetrics = useMemo(() => {
-    const totalOrders = orders.length || 36
-    const delivered = statusData.find((s) => s.status === 'Delivered')?.count || 0
-    const cancelled = statusData.find((s) => s.status === 'Cancelled')?.count || 0
-    const completionRate = totalOrders > 0 ? Math.round((delivered / totalOrders) * 100) : 0
-    const cancelRate = totalOrders > 0 ? Math.round((cancelled / totalOrders) * 100) : 0
-    const avgOrderValue = totalOrders > 0 ? Math.round(inventoryValue / 10) : 0
-    
-    return [
-      { label: 'Completion Rate', value: completionRate, target: 85, fill: '#22C55E' },
-      { label: 'Cancel Rate', value: cancelRate, target: 5, fill: '#DC2626' },
-      { label: 'Avg Order', value: avgOrderValue, target: 0, fill: '#E8590C' },
-    ]
-  }, [orders, statusData, inventoryValue])
 
   const recentActivity = useMemo(() => {
     const activities = []
@@ -320,11 +306,11 @@ export default function Dashboard() {
                   <XAxis
                     dataKey="day"
                     tick={{ fontSize: 12, fill: '#1F2937',fontWeight: 600 }}
-                    tickLine={false}
+
                   />
                   <YAxis
                     tick={{ fontSize: 11, fill: '#1F2937',fontWeight: 600 }}
-                    tickLine={false}
+
                     tickFormatter={(v) => `${v / 1000}k`}
                   />
                   <Tooltip formatter={(v) => formatKes(v)} contentStyle={{ fontSize: '11px', padding: '6px' }} />
@@ -505,7 +491,7 @@ export default function Dashboard() {
 
               <div className="mt-1 flex items-center justify-between gap-1 sm:mt-1.5">
                 <span className="text-[10px] font-medium sm:text-xs">
-                  Sold
+                  Items Sold
                 </span>
 
                 <span
@@ -555,7 +541,7 @@ export default function Dashboard() {
       <XAxis
         type="number"
         allowDecimals={false}
-        tickLine={false}
+
         
         tick={{ fontSize: 12, fill: '#1F2937', fontWeight: 600 }}
       />
@@ -563,7 +549,7 @@ export default function Dashboard() {
       <YAxis
         type="category"
         dataKey="name"
-        tickLine={false}
+
        
         width={90}
         tick={{ fontSize: 12, fill: '#1F2937', fontWeight: 600 }}
@@ -603,26 +589,26 @@ export default function Dashboard() {
 
           
 
-      {/* Price distribution + performance metrics */}
+    
+
+      {/* Recent Orders+ recent activity + Price Distribution */}
       <div className="grid gap-2 lg:grid-cols-3">
-        <div className="border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+
+
+        <div className="border border-gray-200 p-3">
           <div className="mb-2 flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-            <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Price Distribution</h2>
+            <Layers className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
+            <h2 className="text-sm font-semibold">Price Distribution</h2>
           </div>
-          <div className="h-28">
+          <div className="h-45">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={priceDistribution} margin={{ top: 10, right: 4, left: 0, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="var(--color-line-soft)" />
+                <CartesianGrid vertical={false}  />
                 <XAxis
                   dataKey="range"
-                  axisLine={false}
-                  tickLine={false}
                   tick={{ fontSize: 9, fill: 'var(--color-text-soft)' }}
                 />
                 <YAxis
-                  axisLine={false}
-                  tickLine={false}
                   allowDecimals={false}
                   width={24}
                   tick={{ fontSize: 9, fill: 'var(--color-text-soft)' }}
@@ -644,357 +630,6 @@ export default function Dashboard() {
             ))}
           </div>
         </div>
-
-<div
-  className="border border-gray-200 p-3"
-  style={{ backgroundColor: 'var(--color-paper-raised)' }}
->
-  <div className="mb-4 flex items-center justify-between">
-    <div className="flex items-center gap-1.5">
-      <Target
-        className="h-3.5 w-3.5"
-        style={{ color: 'var(--color-signal)' }}
-      />
-
-      <h2
-        className="text-sm font-semibold"
-        style={{ color: 'var(--color-text)' }}
-      >
-        Revenue
-      </h2>
-    </div>
-
-    <span
-      className="text-[10px]"
-      style={{ color: 'var(--color-text-soft)' }}
-    >
-      September 2026
-    </span>
-  </div>
-
-  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-    <div>
-      <p
-        className="text-[10px] font-medium"
-        style={{ color: 'var(--color-text-soft)' }}
-      >
-        Total revenue
-      </p>
-
-      <p
-        className="mt-1 text-2xl font-semibold tracking-tight"
-        style={{ color: 'var(--color-text)' }}
-      >
-        KSh 48,650
-      </p>
-
-      <div className="mt-1 flex items-center gap-1.5">
-        <span
-          className="text-[10px] font-semibold"
-          style={{ color: 'var(--color-signal)' }}
-        >
-          +12.8%
-        </span>
-
-        <span
-          className="text-[10px]"
-          style={{ color: 'var(--color-text-soft)' }}
-        >
-          vs last month
-        </span>
-      </div>
-    </div>
-
-    <div className="border-t border-gray-200 pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-      <p
-        className="text-[10px] font-medium"
-        style={{ color: 'var(--color-text-soft)' }}
-      >
-        Estimated profit
-      </p>
-
-      <p
-        className="mt-1 text-2xl font-semibold tracking-tight"
-        style={{ color: 'var(--color-text)' }}
-      >
-        KSh 13,450
-      </p>
-
-      <div className="mt-1 flex items-center gap-1.5">
-        <span
-          className="text-[10px] font-semibold"
-          style={{ color: 'var(--color-signal)' }}
-        >
-          27.6%
-        </span>
-
-        <span
-          className="text-[10px]"
-          style={{ color: 'var(--color-text-soft)' }}
-        >
-          profit margin
-        </span>
-      </div>
-    </div>
-  </div>
-
-  <div className="mt-5">
-    <div className="mb-1.5 flex items-center justify-between gap-3">
-      <span
-        className="text-[10px]"
-        style={{ color: 'var(--color-text-soft)' }}
-      >
-        Monthly revenue target
-      </span>
-
-      <span
-        className="text-[10px] font-semibold"
-        style={{ color: 'var(--color-text)' }}
-      >
-        KSh 48,650 / KSh 75,000
-      </span>
-    </div>
-
-    <div
-      className="h-1.5 overflow-hidden rounded-full"
-      style={{ backgroundColor: 'var(--color-paper)' }}
-    >
-      <div
-        className="h-full rounded-full"
-        style={{
-          width: '64.9%',
-          backgroundColor: 'var(--color-signal)',
-        }}
-      />
-    </div>
-
-    <p
-      className="mt-1 text-[10px]"
-      style={{ color: 'var(--color-text-soft)' }}
-    >
-      KSh 26,350 remaining to reach the monthly target
-    </p>
-  </div>
-
-  <div className="mt-4 grid grid-cols-3 gap-3 border-t border-gray-200 pt-4">
-    <div>
-      <p
-        className="text-xs font-semibold"
-        style={{ color: 'var(--color-text)' }}
-      >
-        KSh 8,420
-      </p>
-
-      <p
-        className="mt-0.5 text-[10px]"
-        style={{ color: 'var(--color-text-soft)' }}
-      >
-        Today
-      </p>
-    </div>
-
-    <div>
-      <p
-        className="text-xs font-semibold"
-        style={{ color: 'var(--color-text)' }}
-      >
-        KSh 19,780
-      </p>
-
-      <p
-        className="mt-0.5 text-[10px]"
-        style={{ color: 'var(--color-text-soft)' }}
-      >
-        This week
-      </p>
-    </div>
-
-    <div>
-      <p
-        className="text-xs font-semibold"
-        style={{ color: 'var(--color-text)' }}
-      >
-        KSh 26,300
-      </p>
-
-      <p
-        className="mt-0.5 text-[10px]"
-        style={{ color: 'var(--color-text-soft)' }}
-      >
-        Last 7 days
-      </p>
-    </div>
-  </div>
-</div>
-
-<div
-  className="border border-gray-200 p-3"
-  style={{ backgroundColor: 'var(--color-paper-raised)' }}
->
-  <div className="mb-3 flex items-center justify-between">
-    <div className="flex items-center gap-1.5">
-      <Zap
-        className="h-3.5 w-3.5"
-        style={{ color: 'var(--color-signal)' }}
-      />
-
-      <h2
-        className="text-sm font-semibold"
-        style={{ color: 'var(--color-text)' }}
-      >
-        Transactions
-      </h2>
-    </div>
-
-    <span
-      className="text-[10px]"
-      style={{ color: 'var(--color-text-soft)' }}
-    >
-      Order activity
-    </span>
-  </div>
-
-  <div className="flex items-start justify-between gap-4">
-    <div>
-      <p
-        className="text-2xl font-semibold tracking-tight"
-        style={{ color: 'var(--color-text)' }}
-      >
-        30
-      </p>
-
-      <div className="mt-1 flex items-center gap-1.5">
-        <span
-          className="text-[10px] font-semibold"
-          style={{ color: 'var(--color-signal)' }}
-        >
-          +6
-        </span>
-
-        <span
-          className="text-[10px]"
-          style={{ color: 'var(--color-text-soft)' }}
-        >
-          orders this week
-        </span>
-      </div>
-    </div>
-
-    <div
-      className="rounded-md px-2 py-1.5 text-right"
-      style={{ backgroundColor: 'var(--color-paper)' }}
-    >
-      <p
-        className="text-[10px]"
-        style={{ color: 'var(--color-text-soft)' }}
-      >
-        Conversion
-      </p>
-
-      <p
-        className="mt-0.5 text-xs font-semibold"
-        style={{ color: 'var(--color-text)' }}
-      >
-        78.4%
-      </p>
-    </div>
-  </div>
-
-  <div className="mt-4 grid grid-cols-3 gap-2">
-    <div
-      className="rounded-md p-2"
-      style={{ backgroundColor: 'var(--color-paper)' }}
-    >
-      <p
-        className="text-sm font-semibold"
-        style={{ color: 'var(--color-text)' }}
-      >
-        12
-      </p>
-
-      <p
-        className="mt-0.5 text-[10px]"
-        style={{ color: 'var(--color-text-soft)' }}
-      >
-        Pending
-      </p>
-    </div>
-
-    <div
-      className="rounded-md p-2"
-      style={{ backgroundColor: 'var(--color-paper)' }}
-    >
-      <p
-        className="text-sm font-semibold"
-        style={{ color: 'var(--color-text)' }}
-      >
-        8
-      </p>
-
-      <p
-        className="mt-0.5 text-[10px]"
-        style={{ color: 'var(--color-text-soft)' }}
-      >
-        Confirmed
-      </p>
-    </div>
-
-    <div
-      className="rounded-md p-2"
-      style={{ backgroundColor: 'var(--color-paper)' }}
-    >
-      <p
-        className="text-sm font-semibold"
-        style={{ color: 'var(--color-text)' }}
-      >
-        10
-      </p>
-
-      <p
-        className="mt-0.5 text-[10px]"
-        style={{ color: 'var(--color-text-soft)' }}
-      >
-        Delivered
-      </p>
-    </div>
-  </div>
-
-  <div className="mt-3 flex items-center justify-between">
-    <div className="flex items-center gap-1.5">
-      <span
-        className="h-1.5 w-1.5 rounded-full"
-        style={{ backgroundColor: 'var(--color-signal)' }}
-      />
-
-      <span
-        className="text-[10px]"
-        style={{ color: 'var(--color-text-soft)' }}
-      >
-        WhatsApp orders
-      </span>
-
-      <span
-        className="text-[10px] font-semibold"
-        style={{ color: 'var(--color-text)' }}
-      >
-        18
-      </span>
-    </div>
-
-    <span
-      className="text-[10px]"
-      style={{ color: 'var(--color-text-soft)' }}
-    >
-      30 total orders
-    </span>
-  </div>
-</div>
-
-
-      </div>
-
-      {/* Recent Orders+ recent activity */}
-      <div className="grid gap-2 lg:grid-cols-2">
 
               {/* Recent orders */}
       {orders.length > 0 && (
@@ -1068,9 +703,6 @@ export default function Dashboard() {
       </div>
 
 
-      <div className="rounded-md border border-gray-200 px-3 py-2 text-[11px]" style={{ backgroundColor: 'var(--color-paper-raised)', color: 'var(--color-text-soft)' }}>
-        <span className="font-medium">Note:</span> Revenue trend, order status split, and units-sold figures are placeholder analytics until the backend tracks real orders. Product and category numbers are live from your catalog.
-      </div>
 
       {showAddProduct && (
         <ProductForm
