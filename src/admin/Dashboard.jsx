@@ -42,11 +42,14 @@ import {
   Bar,
   BarChart,
   Label,
+  LabelList,
   Cell,
   RadialBarChart,
   RadialBar,
   Legend,
 } from 'recharts'
+
+
 import { getProducts, saveProducts, getCategories, getOrders } from './adminStore'
 import ProductForm from './ProductForm'
 import { formatKes } from '../config'
@@ -458,7 +461,7 @@ export default function Dashboard() {
 
     {/* Horizontal product cards */}
     <div className="-mx-0.5 overflow-x-auto px-0.5 pb-1 scrollbar-thin">
-      <div className="flex min-w-max gap-2 sm:gap-2.5">
+      <div className="flex min-w-max gap-2 sm:gap-2.5 p-4">
         {topProducts.slice(0, 5).map((p, i) => (
           <div
             key={p.id}
@@ -539,77 +542,70 @@ export default function Dashboard() {
         </span>
       </div>
 
-      <div className="h-48 sm:h-56 md:h-62">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={categoryBreakdown}
-            margin={{
-              top: 8,
-              right: 2,
-              left: -8,
-              bottom: 0,
-            }}
-            barCategoryGap="20%"
-          >
-            <CartesianGrid vertical={false} />
+<div className="h-64 sm:h-72 md:h-80">
+  <ResponsiveContainer width="100%" height="100%">
+    <BarChart
+      data={categoryBreakdown}
+      layout="vertical"
+      margin={{ top: 6, right: 2, left: 4, bottom: 0 }}
+      barCategoryGap="40%"
+    >
+      <CartesianGrid horizontal={false} strokeDasharray="3 3" />
 
-            <XAxis
-              dataKey="name"
-              tickLine={false}
-              tickMargin={6}
-              interval={0}
-              tick={{
-                fontSize: 9,
-                fill: '#1F2937',
-                fontWeight: 600,
-              }}
-            />
+      <XAxis
+        type="number"
+        allowDecimals={false}
+        tickLine={false}
+        
+        tick={{ fontSize: 9, fill: '#1F2937', fontWeight: 600 }}
+      />
 
-            <YAxis
-              tickLine={false}
-              allowDecimals={false}
-              width={22}
-              tick={{
-                fontSize: 9,
-                fill: '#1F2937',
-                fontWeight: 600,
-              }}
-            />
+      <YAxis type="category" dataKey="name" hide />
 
-            <Tooltip
-              cursor={{
-                fill: 'var(--color-blue-200)',
-                opacity: 0.35,
-              }}
-              content={({ active, payload }) => {
-                if (!active || !payload?.length) return null
+      <Tooltip
+        cursor={{ fill: 'var(--color-blue-200)', opacity: 0.35 }}
+        content={({ active, payload }) => {
+          if (!active || !payload?.length) return null
+          const item = payload[0].payload
 
-                const item = payload[0].payload
+          return (
+            <div className="border border-gray-200 px-2 py-1 text-[10px] shadow-sm" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+              <p className="font-semibold">{item.name}</p>
+              <p>
+                Products: <span className="font-medium">{item.count}</span>
+              </p>
+            </div>
+          )
+        }}
+      />
 
-                return (
-                  <div className="border border-gray-200 px-2 py-1 text-[10px] shadow-sm">
-                    <p className="font-semibold">{item.name}</p>
-                    <p>
-                      Products:{' '}
-                      <span className="font-medium">
-                        {item.count}
-                      </span>
-                    </p>
-                  </div>
-                )
-              }}
-            />
+      <Bar
+        dataKey="count"
+        fill="var(--color-blue-700)"
+        radius={[0, 0, 0, 0]}
+        barSize={16}
+        isAnimationActive={false}
+      >
+        <LabelList
+          dataKey="name"
+          content={({ x, y, value }) => (
+            <text
+              x={x}
+              y={y - 7}
+              textAnchor="start"
+              fontSize={10}
+              fontWeight={600}
+              fill="#1F2937"
+            >
+              {value}
+            </text>
+          )}
+        />
+      </Bar>
+    </BarChart>
+  </ResponsiveContainer>
+</div>
 
-            <Bar
-              dataKey="count"
-              fill="var(--color-blue-900)"
-              radius={[0, 0, 0, 0]}
-              maxBarSize={20}
-              isAnimationActive={false}
-            />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
     </div>
   </div>
 </div>

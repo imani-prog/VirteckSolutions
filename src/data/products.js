@@ -46,6 +46,77 @@ export const products = [
     oldPrice: 68000,
     badge: 'Deal',
   },
+
+  {
+    id: 'p2',
+    category: 'laptops',
+    brand: 'Apple',
+    name: 'MacBook Air M1',
+    image: macBookAirImage,
+    specs: ['Apple M1 chip', '8GB RAM / 256GB SSD', '13.3" Retina'],
+    fullSpecs: {
+      'Processor': 'Apple M1 chip with 8-core CPU',
+      'RAM': '8GB unified memory',
+      'Storage': '256GB SSD',
+      'Display': '13.3" Retina display with True Tone',
+      'Graphics': 'Integrated 7-core GPU',
+      'Battery': 'Up to 15 hours wireless web',
+      'Ports': '2x Thunderbolt / USB 4, 3.5mm audio',
+      'Operating System': 'macOS Big Sur',
+      'Condition': 'UK-used, Grade A',
+      'Warranty': '3 months',
+    },
+    price: 95000,
+  },
+
+  {
+    id: 'p3',
+    category: 'laptops',
+    brand: 'Dell',
+    name: 'Dell Latitude 5410',
+    image: dellLatitudeImage,
+    specs: ['Core i7, 10th Gen', '16GB RAM / 256GB SSD', '14" FHD'],
+    fullSpecs: {
+      'Processor': 'Intel Core i7-1065U, 10th Gen',
+      'RAM': '16GB DDR4',
+      'Storage': '256GB NVMe SSD',
+      'Display': '14" FHD (1920x1080) anti-glare',
+      'Graphics': 'Intel UHD Graphics',
+      'Battery': 'Up to 8 hours (typical use)',
+      'Ports': '2x USB-A, 1x USB-C, HDMI, 3.5mm audio',
+      'Operating System': 'Windows 11 Pro',
+      'Condition': 'UK-used, Grade A',
+      'Warranty': '3 months',
+    },
+    price: 58000,
+    badge: 'New',
+  },
+
+  {
+    id: 'p4',
+    category: 'smartphones',
+    brand: 'Apple',
+    name: 'iPhone 17',
+    image: iPhone13Image,
+    specs: ['128GB storage', '6.1" Super Retina', 'Dual camera'],
+    fullSpecs: {
+      'Processor': 'A15 Bionic chip',
+      'Storage': '128GB',
+      'Display': '6.1" Super Retina XDR display',
+      'Camera': 'Dual 12MP camera system (Ultra Wide and Wide)',
+      'Battery': 'Up to 19 hours video playback',
+      'Operating System': 'iOS 15',
+      'Condition': 'UK-used, Grade A',
+      'Warranty': '3 months',
+    },
+    price: 68000,
+  },
+
+
+  
+
+
+
   {
     id: 'p2',
     category: 'laptops',
