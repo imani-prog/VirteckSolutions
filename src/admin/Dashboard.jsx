@@ -376,7 +376,7 @@ export default function Dashboard() {
                   {statusData.map((s) => (
                     <div key={s.status} className="flex items-center gap-1 text-[10px]">
                       <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[s.status] || '#CBD5E1' }} />
-                      <span className="font-medium text-gray-700">{s.status}</span>
+                      <span className="font-medium text-gray-700">{s.status} --</span>
                       <span className="font-bold">{s.count}</span>
                     </div>
                   ))}
@@ -634,11 +634,11 @@ export default function Dashboard() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-1.5 text-[10px]">
+          <div className="text-xs ml-10 pl-7.5 items-center justify-content text-center grid grid-cols-2 gap-1">
             {priceDistribution.map((p) => (
               <div key={p.range} className="flex items-center justify-between">
-                <span style={{ color: 'var(--color-text-soft)' }}>{p.range}</span>
-                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{p.count} products</span>
+                <span style={{ color: 'var(--color-text-soft)' }}>{p.range} ---  <span className="font-semibold ml-0.5" style={{ color: 'var(--color-text)' }}>{p.count} products</span></span>
+                
               </div>
             ))}
           </div>
