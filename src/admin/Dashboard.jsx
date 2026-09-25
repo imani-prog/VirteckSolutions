@@ -15,6 +15,7 @@ import {
   Star,
   ArrowRight,
   Store,
+  HandCoins,
   Boxes,
   ChartPie,
   Eye,
@@ -204,8 +205,8 @@ export default function Dashboard() {
     { label: 'Active Deals', value: deals, icon: Percent, delta: '+2', trend: 'up' },
     { label: 'Orders (7d)', value: whatsappOrdersThisWeek, icon: MessageCircle, delta: '+18%', trend: 'up' },
     { label: 'Catalog Value', value: formatKes(inventoryValue), icon: Wallet, delta: '+12%', trend: 'up' },
-    { label: 'Logged Orders', value: orders.length, icon: ClipboardList, delta: orders.length > 0 ? 'tracked' : 'none', trend: 'neutral' },
-    { label: 'Avg Price', value: formatKes(averagePrice), icon: Activity, delta: 'catalog avg', trend: 'neutral' },
+    { label: 'Revenue', value: formatKes( 487650), icon: HandCoins, delta: '+8%', trend: 'up' },
+    { label: 'Profit', value: formatKes(  125000), icon: Zap, delta: '+5%', trend: 'up' },
     { label: 'Catalog Health', value: `${catalogCompletion}%`, icon: Boxes, delta: catalogCompletion >= 80 ? 'good' : 'needs work', trend: catalogCompletion >= 80 ? 'up' : 'down' },
   ]
 
