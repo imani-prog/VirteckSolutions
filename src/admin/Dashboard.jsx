@@ -646,20 +646,20 @@ export default function Dashboard() {
 
               {/* Recent orders */}
       {orders.length > 0 && (
-        <div className=" border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <div className=" border border-gray-200 p-3">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <ClipboardList className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-              <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Recent Orders</h2>
+              <ClipboardList className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
+              <h2 className="text-sm font-semibold">Recent Orders</h2>
             </div>
-            <Link to="/admin/orders" className="flex items-center gap-0.5 text-[10px] font-medium" style={{ color: 'var(--color-signal)' }}>
+            <Link to="/admin/orders" className="flex items-center gap-0.5 text-sm font-medium hover:text-orange-600 hover:underline">
               View all <ArrowRight className="h-2.5 w-2.5" />
             </Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-[11px]">
               <thead>
-                <tr className="border-b border-gray-200 text-[10px] uppercase" style={{ color: 'var(--color-text-soft)' }}>
+                <tr className="border-b border-gray-200 text-[10px] uppercase" style={{ color: 'var(--color-gray-600)' }}>
                   <th className="py-1.5 text-left font-semibold">Customer</th>
                   <th className="py-1.5 text-left font-semibold">Product</th>
                   <th className="py-1.5 text-left font-semibold">Status</th>
@@ -669,17 +669,17 @@ export default function Dashboard() {
               <tbody className="divide-y divide-gray-100">
                 {orders.slice(0, 5).map((o) => (
                   <tr key={o.id}>
-                    <td className="py-1.5 font-medium" style={{ color: 'var(--color-text)' }}>{o.customer}</td>
-                    <td className="py-1.5" style={{ color: 'var(--color-text-soft)' }}>{o.product}</td>
+                    <td className="py-1.5 font-bold" style={{ color: 'var(--color-gray-950)' }}>{o.customer}</td>
+                    <td className="py-1.5 text-gray-700 font-medium">{o.product}</td>
                     <td className="py-1.5">
-                      <span className="inline-flex rounded px-1.5 py-0.5 text-[10px] font-medium" style={{ 
-                        backgroundColor: STATUS_COLORS[o.status] + '20',
+                      <span className="inline-flex px-1.5 py-0.5 text-xs font-medium" style={{ 
+                       
                         color: STATUS_COLORS[o.status]
                       }}>
                         {o.status}
                       </span>
                     </td>
-                    <td className="py-1.5 text-right font-semibold" style={{ color: 'var(--color-text)' }}>{formatKes(o.amount)}</td>
+                    <td className="py-1.5 text-right font-semibold">{formatKes(o.amount)}</td>
                   </tr>
                 ))}
               </tbody>
