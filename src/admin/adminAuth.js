@@ -1,5 +1,5 @@
 const SESSION_KEY = 'Virteck-admin-session'
-const ADMIN_PASSCODE = 'Virteck2026' // change this
+const ADMIN_PASSCODE = 'Virteck2027' // change this
 
 export function isAdminAuthed() {
   try {
