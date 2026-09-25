@@ -556,7 +556,7 @@ export default function Dashboard() {
       />
 
       <Tooltip
-        cursor={{ fill: 'var(--color-blue-200)', opacity: 0.35 }}
+        cursor={{ fill: 'var(--color-blue-100)', opacity: 0.35 }}
         content={({ active, payload }) => {
           if (!active || !payload?.length) return null
           const item = payload[0].payload
@@ -603,19 +603,32 @@ export default function Dashboard() {
           <div className="h-45">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={priceDistribution} margin={{ top: 10, right: 4, left: 0, bottom: 0 }}>
-                <CartesianGrid vertical={false}  />
+                <CartesianGrid vertical={false} strokeDasharray="3 3" />
                 <XAxis
                   dataKey="range"
-                  tick={{ fontSize: 9, fill: 'var(--color-text-soft)' }}
+                  tick={{ fontSize: 12, fill: '#1F2937', fontWeight: 600 }}
                 />
                 <YAxis
                   allowDecimals={false}
                   width={24}
-                  tick={{ fontSize: 9, fill: 'var(--color-text-soft)' }}
+                  tick={{ fontSize: 12, fill: '#1F2937', fontWeight: 600 }}
                 />
                 <Tooltip
-                  cursor={{ fill: 'var(--color-line-soft)', opacity: 0.35 }}
+                  cursor={{ fill: 'var(--color-blue-100)', opacity: 0.35 }}
                   contentStyle={{ fontSize: '10px', padding: '6px' }}
+                          content={({ active, payload }) => {
+                  if (!active || !payload?.length) return null
+                  const item = payload[0].payload
+
+                  return (
+                    <div className="border border-gray-200 px-2 py-1 text-[10px] shadow-sm" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+                      <p className="font-semibold">{item.range}</p>
+                      <p>
+                        Products: <span className="font-medium">{item.count}</span>
+                      </p>
+                    </div>
+                  )
+                }}
                 />
                 <Bar dataKey="count" fill="#2F6FED" radius={[2, 2, 0, 0]} maxBarSize={28} isAnimationActive={false} />
               </BarChart>
