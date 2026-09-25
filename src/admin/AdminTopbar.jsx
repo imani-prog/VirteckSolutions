@@ -201,27 +201,6 @@ export default function AdminTopbar() {
         </div>
       </div>
 
-      {/* Mobile navigation */}
-      <nav className="flex gap-0.5 overflow-x-auto border-t border-gray-200 px-2 py-1.5 md:hidden">
-        {LINKS.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className="flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors"
-            style={({ isActive }) => ({
-              backgroundColor: isActive
-                ? 'var(--color-signal)'
-                : 'transparent',
-              color: isActive ? '#fff' : 'var(--color-text)',
-            })}
-          >
-            <Icon className="h-3 w-3" />
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-
       {/* Search overlay */}
       {searchOpen && (
         <div className="absolute inset-x-0 top-full z-40 border-b border-gray-200 bg-white p-3 shadow-md">
