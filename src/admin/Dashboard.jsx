@@ -504,87 +504,195 @@ export default function Dashboard() {
         </div>
       </div>
 
+    
       {/* Top products + category breakdown */}
       <div className="grid gap-2 lg:grid-cols-2">
-        <div className=" border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <div className="mb-2 flex items-center justify-between">
+        <div
+          className="border border-gray-200 p-3"
+          style={{ backgroundColor: 'var(--color-paper-raised)' }}
+        >
+          <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <Star className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
-              <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Top Selling Products</h2>
+              <Star
+                className="h-4.5 w-4.5"
+                style={{ color: 'var(--color-signal)' }}
+              />
+              <h2
+                className="text-sm font-semibold"
+                style={{ color: 'var(--color-text)' }}
+              >
+                Top Selling Products
+              </h2>
             </div>
-            <Link to="/admin/products" className="flex items-center gap-0.5 text-[10px] font-medium" style={{ color: 'var(--color-signal)' }}>
-              View all <ArrowRight className="h-2.5 w-2.5" />
+
+            <Link
+              to="/admin/products"
+              className="flex items-center gap-0.5 text-[10px] font-medium"
+              style={{ color: 'var(--color-signal)' }}
+            >
+              View all
+              <ArrowRight className="h-2.5 w-2.5" />
             </Link>
           </div>
-          <ul className="space-y-1">
-            {topProducts.slice(0, 5).map((p, i) => (
-              <li key={p.id} className="flex items-center gap-2 rounded-md border border-gray-100 px-2 py-1.5 text-[11px]">
-                <span
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-bold text-white"
-                  style={{ backgroundColor: 'var(--color-signal)' }}
+
+          {/* Horizontal product cards */}
+          <div className="overflow-x-auto">
+            <div className="flex min-w-max gap-3.5">
+              {topProducts.slice(0, 5).map((p, i) => (
+                <div
+                  key={p.id}
+                  className="group w-49.5 shrink-0 overflow-hidden border border-gray-200 bg-gray-50 transition-colors hover:border-gray-300"
                 >
-                  {i + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium" style={{ color: 'var(--color-text)' }}>{p.name}</p>
-                  <p className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>{formatKes(p.price)}</p>
+                  {/* Product image */}
+                  <div className="relative flex h-25 items-center justify-center bg-gray-100 p-2">
+                    {p.image ? (
+                      <img
+                        src={p.image}
+                        alt={p.name}
+                        className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <ImageOff className="h-7 w-7 text-gray-300" />
+                      </div>
+                    )}
+
+                    {/* Ranking badge */}
+                    <span
+                      className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-bold text-white"
+                      style={{ backgroundColor: 'var(--color-signal)' }}
+                    >
+                      {i + 1}
+                    </span>
+                  </div>
+
+                  {/* Product information */}
+                  <div className="px-2 py-2">
+                    <p
+                      className="h-7 overflow-hidden text-[10px] font-semibold leading-3.5"
+                      style={{ color: 'var(--color-text)' }}
+                      title={p.name}
+                    >
+                      {p.name}
+                    </p>
+
+                    <p
+                      className="mt-1 text-[9px] text-gray-600"
+                  
+                    >
+                      {formatKes(p.price)}
+                    </p>
+
+                    <div className="mt-1.5 flex items-center justify-between">
+                      <span
+                        className="text-[9px]"
+                        style={{ color: 'var(--color-text-soft)' }}
+                      >
+                        Sold
+                      </span>
+
+                      <span
+                        className="text-[10px] font-bold"
+                        style={{ color: 'var(--color-signal)' }}
+                      >
+                        ~{p.unitsSold}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <span className="shrink-0 text-[10px] font-semibold" style={{ color: 'var(--color-signal)' }}>
-                  ~{p.unitsSold}
-                </span>
-              </li>
-            ))}
-          </ul>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="">
-         
-          <div className="border border-gray-200 p-3 ">
-          <div className="mb-2 flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <BarChart3 className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
-              <h2 className="text-sm font-semibold">Products by Category</h2>
+          <div className="border border-gray-200 p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <BarChart3
+                  className="h-4.5 w-4.5"
+                  style={{ color: 'var(--color-signal)' }}
+                />
+                <h2 className="text-sm font-semibold">Products by Category</h2>
+              </div>
+
+              <span className="text-[10px] text-gray-600">
+                {products.length} total
+              </span>
             </div>
-            <span className="text-[10px] text-gray-600">{products.length} total</span>
-          </div>
+
             <div className="h-62">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={categoryBreakdown} margin={{ top: 10, right: 4, left: 0, bottom: 0 }} barCategoryGap="25%">
-                  <CartesianGrid vertical={false}  />
+                <BarChart
+                  data={categoryBreakdown}
+                  margin={{ top: 10, right: 4, left: 0, bottom: 0 }}
+                  barCategoryGap="25%"
+                >
+                  <CartesianGrid vertical={false} />
+
                   <XAxis
                     dataKey="name"
                     tickLine={false}
                     tickMargin={8}
                     interval={0}
-                    tick={{ fontSize: 11, fill: '#1F2937',fontWeight: 600 }}
+                    tick={{
+                      fontSize: 11,
+                      fill: '#1F2937',
+                      fontWeight: 600,
+                    }}
                   />
+
                   <YAxis
                     tickLine={false}
                     allowDecimals={false}
                     width={24}
-                    tick={{ fontSize: 11, fill: '#1F2937',fontWeight: 600 }}
+                    tick={{
+                      fontSize: 11,
+                      fill: '#1F2937',
+                      fontWeight: 600,
+                    }}
                   />
+
                   <Tooltip
-                    cursor={{ fill: 'var(--color-blue-200)', opacity: 0.35 }}
+                    cursor={{
+                      fill: 'var(--color-blue-200)',
+                      opacity: 0.35,
+                    }}
                     content={({ active, payload }) => {
                       if (!active || !payload?.length) return null
+
                       const item = payload[0].payload
+
                       return (
                         <div className="border border-gray-200 px-2 py-1 text-[10px] shadow-sm">
                           <p className="font-semibold">{item.name}</p>
-                          <p >Products: <span className="font-medium" >{item.count}</span></p>
+                          <p>
+                            Products:{' '}
+                            <span className="font-medium">
+                              {item.count}
+                            </span>
+                          </p>
                         </div>
                       )
                     }}
                   />
-                  <Bar dataKey="count" fill="var(--color-blue-900)" radius={[0, 0, 0, 0]} maxBarSize={20} isAnimationActive={false} />
+
+                  <Bar
+                    dataKey="count"
+                    fill="var(--color-blue-900)"
+                    radius={[0, 0, 0, 0]}
+                    maxBarSize={20}
+                    isAnimationActive={false}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
-
-         </div>
+        </div>
       </div>
+
+
+          
 
       {/* Price distribution + performance metrics */}
       <div className="grid gap-2 lg:grid-cols-3">
