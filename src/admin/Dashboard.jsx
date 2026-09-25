@@ -16,8 +16,11 @@ import {
   ArrowRight,
   Store,
   Boxes,
+  ChartPie,
   Eye,
-  Activity,
+  ArrowUpNarrowWide,
+  ChartSpline,
+  ShoppingCartPlus,
   AlertCircle,
   Zap,
   Clock,
@@ -25,6 +28,7 @@ import {
   TrendingDown as TrendDown,
   BarChart3,
   Layers,
+  Activity,
   Sparkles,
   CheckCircle2,
   AlertTriangle,
@@ -289,7 +293,7 @@ export default function Dashboard() {
           <div className=" border border-gray-200 p-3" >
             <div className="mb-2 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <TrendingUp className="h-4.5 w-4.5 text-green-700" />
+                <ChartSpline className="h-4.5 w-4.5 text-orange-700" />
                 <h2 className="text-sm font-semibold">Revenue This Week</h2>
               </div>
               <span className="text-xs text-gray-700" >Est. WhatsApp orders</span>
@@ -323,7 +327,7 @@ export default function Dashboard() {
         <div className="grid gap-2 lg:grid-cols-2">
               <div className=" border border-gray-200 p-3">
                 <div className="flex items-center gap-1.5">
-                  <ClipboardList className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+                  <ChartPie className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
                   <h2 className="text-sm font-semibold" >Order Status</h2>
                 </div>
                 <div className="h-58">
@@ -597,7 +601,7 @@ export default function Dashboard() {
 
         <div className="border border-gray-200 p-3">
           <div className="mb-2 flex items-center gap-1.5">
-            <Layers className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
+            <ArrowUpNarrowWide className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
             <h2 className="text-sm font-semibold">Price Distribution</h2>
           </div>
           <div className="h-45">
@@ -649,7 +653,7 @@ export default function Dashboard() {
         <div className=" border border-gray-200 p-3">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <ClipboardList className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
+              <ShoppingCartPlus className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
               <h2 className="text-sm font-semibold">Recent Orders</h2>
             </div>
             <Link to="/admin/orders" className="flex items-center gap-0.5 text-sm font-medium hover:text-orange-600 hover:underline">
@@ -689,25 +693,25 @@ export default function Dashboard() {
       )}
 
 
-        <div className=" border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <div className=" border border-gray-200 p-3">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-              <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>Recent Activity</h2>
+              <Activity className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+              <h2 className="text-sm font-semibold">Recent Activity</h2>
             </div>
-            <Link to="/admin/orders" className="flex items-center gap-0.5 text-[10px] font-medium" style={{ color: 'var(--color-signal)' }}>
+            <Link to="/admin/orders" className="flex items-center gap-0.5 text-sm font-medium hover:text-orange-600 hover:underline">
               View all <ArrowRight className="h-2.5 w-2.5" />
             </Link>
           </div>
           <div className="space-y-1.5">
             {recentActivity.map((activity, i) => (
               <div key={i} className="flex items-start gap-2 rounded-md border border-gray-100 px-2 py-1.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-gray-100">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md">
                   <activity.icon className="h-3 w-3" style={{ color: 'var(--color-signal)' }} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[11px] font-medium" style={{ color: 'var(--color-text)' }}>{activity.message}</p>
-                  <p className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>{activity.time}</p>
+                  <p className="truncate text-xs font-medium text-gray-950">{activity.message}</p>
+                  <p className="text-xs text-gray-500">{activity.time}</p>
                 </div>
               </div>
             ))}
