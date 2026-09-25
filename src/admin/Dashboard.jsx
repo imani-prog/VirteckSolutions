@@ -569,15 +569,14 @@ export default function Dashboard() {
                   {/* Product information */}
                   <div className="px-2 py-2">
                     <p
-                      className="h-7 overflow-hidden text-[10px] font-semibold leading-3.5"
-                      style={{ color: 'var(--color-text)' }}
+                      className="h-7 overflow-hidden text-sm font-medium leading-3.5"
                       title={p.name}
                     >
                       {p.name}
                     </p>
 
                     <p
-                      className="mt-1 text-[9px] text-gray-600"
+                      className="mt-1 text-xs text-gray-700"
                   
                     >
                       {formatKes(p.price)}
@@ -585,14 +584,14 @@ export default function Dashboard() {
 
                     <div className="mt-1.5 flex items-center justify-between">
                       <span
-                        className="text-[9px]"
-                        style={{ color: 'var(--color-text-soft)' }}
+                        className="text-xs font-medium"
+                        
                       >
                         Sold
                       </span>
 
                       <span
-                        className="text-[10px] font-bold"
+                        className="text-xs font-bold"
                         style={{ color: 'var(--color-signal)' }}
                       >
                         ~{p.unitsSold}
