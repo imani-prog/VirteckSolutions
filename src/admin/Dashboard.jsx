@@ -370,6 +370,7 @@ export default function Dashboard() {
                       <stop offset="100%" stopColor="#E8590C" stopOpacity={0} />
                     </linearGradient>
                   </defs>
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
                   <XAxis
                     dataKey="day"
                     tick={{ fontSize: 12, fill: '#1F2937',fontWeight: 600 }}
@@ -381,7 +382,7 @@ export default function Dashboard() {
                     tickFormatter={(v) => `${v / 1000}k`}
                   />
                   <Tooltip formatter={(v) => formatKes(v)} contentStyle={{ fontSize: '11px', padding: '6px' }} />
-                  <Area type="monotone" dataKey="revenue" stroke="#E8590C" strokeWidth={2} fill="url(#revenueFill)" />
+                  <Area type="monotone" dataKey="revenue" stroke="#E8590C" strokeWidth={1} fill="url(#revenueFill)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
