@@ -62,18 +62,18 @@ function StockBadge({ stock }) {
 
 function StatCard({ icon: Icon, label, value, tone = 'default' }) {
   const tones = {
-    default: { bg: 'bg-gray-100', text: 'text-gray-600' },
-    warning: { bg: 'bg-orange-50', text: 'text-orange-600' },
-    danger: { bg: 'bg-red-50', text: 'text-red-600' },
+    default: { bg: '', text: 'text-orange-600' },
+    warning: { bg: '', text: 'text-orange-600' },
+    danger: { bg: '', text: 'text-orange-600' },
   }
   const t = tones[tone]
 
   return (
     <div
-      className="flex items-center gap-3 rounded-lg border border-gray-200 px-4 py-3"
-      style={{ backgroundColor: 'var(--color-paper-raised)' }}
+      className="flex items-center gap-7 border border-gray-200 px-0 py-3"
+
     >
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${t.bg} ${t.text}`}>
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center ${t.bg} ${t.text}`}>
         <Icon className="h-4.5 w-4.5" />
       </span>
       <div className="min-w-0">
@@ -221,10 +221,10 @@ export default function ProductsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
+          <h1 className="text-xl font-semibold sm:text-2xl">
             Products
           </h1>
-          <p className="mt-0.5 text-xs text-gray-400">Manage your catalog, pricing and stock levels</p>
+         
         </div>
 
         <button
@@ -306,7 +306,7 @@ export default function ProductsPage() {
       </div>
 
       {/* Table */}
-      <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
+      <div className="mt-4 overflow-x-auto border border-gray-200">
         <table className="w-full min-w-160 text-left text-xs">
           <thead>
             <tr className="border-b border-gray-200" style={{ backgroundColor: 'var(--color-gray-100)' }}>
