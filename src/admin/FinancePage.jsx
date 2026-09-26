@@ -1,5 +1,20 @@
-import { useMemo } from 'react'
-import { Wallet, TrendingUp, Clock, Receipt, Layers, Target, Zap } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import {
+  Wallet,
+  TrendingUp,
+  Clock,
+  Clock3,
+  Receipt,
+  Target,
+  Search,
+  ChevronUp,
+  ChevronDown,
+  CheckCircle2,
+  XCircle,
+  ArrowUpRight,
+  ArrowDownRight,
+  CreditCard,
+} from 'lucide-react'
 import {
   ComposedChart,
   Bar,
@@ -7,13 +22,11 @@ import {
   CartesianGrid,
   XAxis,
   YAxis,
-  BarChart,
   Tooltip,
   ResponsiveContainer,
 } from 'recharts'
-import { getOrders, getProducts } from './adminStore'
+import { getOrders } from './adminStore'
 import { formatKes } from '../config'
-
 
 /*
  * Weekly revenue and order data for the full year.
@@ -90,11 +103,6 @@ const FULL_YEAR_REVENUE = [
 
 const PAYMENT_METHODS = ['M-Pesa', 'Bank Transfer', 'Cash']
 
-
-
-
-
-
 const FALLBACK_TRANSACTIONS = [
   {
     id: 't1',
@@ -135,7 +143,50 @@ const FALLBACK_TRANSACTIONS = [
 ]
 
 /*
- * Select 12 evenly-spaced data points for the X-axis.
+ * Paystack-side payment processor metrics — separate from the
+ * business's own order/revenue stats above, since these describe
+ * the payment gateway's own activity.
+ */
+const PAYSTACK_STATS = [
+  {
+    label: 'Transactions',
+    value: '142',
+    change: '+12',
+    trend: 'up',
+    helper: 'processed this month',
+    icon: Receipt,
+  },
+  {
+    label: 'Success Rate',
+    value: '96.5%',
+    change: '+1.2%',
+    trend: 'up',
+    helper: 'of attempted payments',
+    icon: CheckCircle2,
+  },
+  {
+    label: 'Failed Payments',
+    value: '5',
+    change: '-2',
+    trend: 'down',
+    helper: 'declined or expired',
+    icon: XCircle,
+  },
+  {
+    label: 'Pending Settlement',
+    value: 'Ksh 84,200',
+    change: null,
+    trend: null,
+    helper: 'awaiting payout',
+    icon: Clock3,
+  },
+]
+
+const TRANSACTION_STATUS_FILTERS = ['all', 'Paid', 'Pending', 'Refunded']
+const TRANSACTION_METHOD_FILTERS = ['all', ...PAYMENT_METHODS]
+
+/*
+ * Pick 12 evenly-spaced data points for the X-axis.
  *
  * The chart still contains every weekly data point.
  * Only the labels are reduced to 12 so they don't overlap.
@@ -146,10 +197,7 @@ function selectEvenlySpacedItems(data, count) {
   const items = []
 
   for (let i = 0; i < count; i += 1) {
-    const index = Math.round(
-      (i * (data.length - 1)) / (count - 1)
-    )
-
+    const index = Math.round((i * (data.length - 1)) / (count - 1))
     items.push(data[index])
   }
 
@@ -162,13 +210,8 @@ function formatWeekRange(value) {
   const endDate = new Date(startDate)
   endDate.setDate(startDate.getDate() + 6)
 
-  const startMonth = startDate.toLocaleDateString(undefined, {
-    month: 'short',
-  })
-
-  const endMonth = endDate.toLocaleDateString(undefined, {
-    month: 'short',
-  })
+  const startMonth = startDate.toLocaleDateString(undefined, { month: 'short' })
+  const endMonth = endDate.toLocaleDateString(undefined, { month: 'short' })
 
   const startYear = startDate.getFullYear()
   const endYear = endDate.getFullYear()
@@ -177,10 +220,7 @@ function formatWeekRange(value) {
    * Same month:
    * Jan 1-7, 2026
    */
-  if (
-    startDate.getMonth() === endDate.getMonth() &&
-    startYear === endYear
-  ) {
+  if (startDate.getMonth() === endDate.getMonth() && startYear === endYear) {
     return `${startDate.toLocaleDateString(undefined, {
       month: 'long',
     })} ${startDate.getDate()}-${endDate.getDate()}, ${endYear}`
@@ -202,32 +242,79 @@ function formatWeekRange(value) {
 }
 
 function formatMonth(value) {
-  return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
-    month: 'short',
-  })
+  return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, { month: 'short' })
+}
+
+function StatCard({ icon: Icon, iconClassName, value, label }) {
+  return (
+    <div
+      className="rounded-lg border border-gray-200 p-3.5"
+      style={{ backgroundColor: 'var(--color-paper-raised)' }}
+    >
+      <Icon className={`h-4.5 w-4.5 ${iconClassName}`} />
+      <p className="mt-2.5 text-xl font-semibold" style={{ color: 'var(--color-text)' }}>
+        {value}
+      </p>
+      <p className="mt-0.5 text-[11px]" style={{ color: 'var(--color-text-soft)' }}>
+        {label}
+      </p>
+    </div>
+  )
+}
+
+function PaystackStatCard({ icon: Icon, value, label, change, trend, helper }) {
+  return (
+    <div
+      className="rounded-lg border border-gray-200 p-3.5"
+      style={{ backgroundColor: 'var(--color-paper-raised)' }}
+    >
+      <div className="flex items-center justify-between">
+        <span
+          className="flex h-8 w-8 items-center justify-center rounded-md"
+          style={{ backgroundColor: 'var(--color-paper)', color: 'var(--color-signal)' }}
+        >
+          <Icon className="h-4 w-4" />
+        </span>
+
+        {change && (
+          <span
+            className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+              trend === 'up' ? 'bg-green-50 text-green-700' : 'bg-green-50 text-green-700'
+            }`}
+          >
+            {trend === 'up' ? <ArrowUpRight className="h-2.5 w-2.5" /> : <ArrowDownRight className="h-2.5 w-2.5" />}
+            {change}
+          </span>
+        )}
+      </div>
+
+      <p className="mt-2.5 text-xl font-semibold" style={{ color: 'var(--color-text)' }}>
+        {value}
+      </p>
+      <p className="text-[11px] font-medium" style={{ color: 'var(--color-text)' }}>
+        {label}
+      </p>
+      <p className="mt-0.5 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+        {helper}
+      </p>
+    </div>
+  )
+}
+
+const TRANSACTION_STATUS_STYLES = {
+  Paid: { bg: '#DCFCE7', color: '#16A34A' },
+  Pending: { bg: '#FEF3C7', color: '#B45309' },
+  Refunded: { bg: '#FEE2E2', color: '#DC2626' },
 }
 
 export default function FinancePage() {
-
-
   const orders = getOrders()
-  const products = getProducts()
 
-  const priceDistribution = useMemo(() => {
-    const ranges = [
-      { range: '0-5K', min: 0, max: 5000 },
-      { range: '5-15K', min: 5000, max: 15000 },
-      { range: '15-30K', min: 15000, max: 30000 },
-      { range: '30K+', min: 30000, max: Infinity },
-    ]
-    return ranges.map((r) => ({
-      range: r.range,
-      count: products.filter((p) => p.price >= r.min && p.price < r.max).length,
-    }))
-  }, [products])
+  const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [methodFilter, setMethodFilter] = useState('all')
+  const [sort, setSort] = useState({ key: 'date', direction: 'desc' })
 
-
-  
   const transactions = useMemo(() => {
     if (orders.length === 0) return FALLBACK_TRANSACTIONS
 
@@ -247,112 +334,111 @@ export default function FinancePage() {
     }))
   }, [orders])
 
-  const totalRevenue = transactions
-    .filter((t) => t.status === 'Paid')
-    .reduce((sum, t) => sum + t.amount, 0)
+  const totalRevenue = transactions.filter((t) => t.status === 'Paid').reduce((sum, t) => sum + t.amount, 0)
 
-  const pending = transactions
-    .filter((t) => t.status === 'Pending')
-    .reduce((sum, t) => sum + t.amount, 0)
+  const pending = transactions.filter((t) => t.status === 'Pending').reduce((sum, t) => sum + t.amount, 0)
 
   const avgOrderValue = transactions.length
-    ? Math.round(
-        transactions.reduce((sum, t) => sum + t.amount, 0) /
-          transactions.length
-      )
+    ? Math.round(transactions.reduce((sum, t) => sum + t.amount, 0) / transactions.length)
     : 0
 
   const stats = [
-    {
-      label: 'Revenue this month',
-      value: formatKes(totalRevenue),
-      icon: Wallet,
-    },
-    {
-      label: 'Pending payments',
-      value: formatKes(pending),
-      icon: Clock,
-    },
-    {
-      label: 'Average order value',
-      value: formatKes(avgOrderValue),
-      icon: TrendingUp,
-    },
-    {
-      label: 'Transactions',
-      value: transactions.length,
-      icon: Receipt,
-    },
+    { label: 'Revenue this month', value: formatKes(totalRevenue), icon: Wallet },
+    { label: 'Pending payments', value: formatKes(pending), icon: Clock },
+    { label: 'Average order value', value: formatKes(avgOrderValue), icon: TrendingUp },
+    { label: 'Transactions', value: transactions.length, icon: Receipt },
   ]
 
-  function FinanceChartTooltip({ active, payload, label }) {
-    if (!active || !payload?.length) return null
+  /* ------------------------------------------------------------
+   * Payment method breakdown — computed from transaction amounts
+   * ------------------------------------------------------------ */
+  const paymentBreakdown = useMemo(() => {
+    const totals = {}
+    let total = 0
 
-    const revenue = payload.find(
-      (p) => p.dataKey === 'revenue'
-    )?.value
+    transactions.forEach((t) => {
+      totals[t.method] = (totals[t.method] || 0) + t.amount
+      total += t.amount
+    })
 
-    const orders = payload.find(
-      (p) => p.dataKey === 'orders'
-    )?.value
+    return PAYMENT_METHODS.map((method) => ({
+      method,
+      amount: totals[method] || 0,
+      percent: total > 0 ? Math.round(((totals[method] || 0) / total) * 100) : 0,
+    }))
+  }, [transactions])
 
-    return (
-      <div
-        className="rounded-lg border border-gray-300 px-3 py-2 text-xs shadow-md"
-        style={{
-          backgroundColor: 'var(--color-paper-raised)',
-        }}
-      >
-        <p
-          className="font-semibold"
-          style={{ color: 'var(--color-text)' }}
-        >
-          {formatWeekRange(label)}
-        </p>
+  /* ------------------------------------------------------------
+   * Transactions table — filtering + sorting
+   * ------------------------------------------------------------ */
+  const filteredTransactions = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase()
 
-        <p
-          className="mt-1 flex items-center gap-1.5"
-          style={{ color: 'var(--color-text-soft)' }}
-        >
-          <span
-            className="h-2 w-2 rounded-sm"
-            style={{
-              backgroundColor: 'var(--color-signal)',
-            }}
-          />
+    let list = transactions.filter((t) => {
+      if (statusFilter !== 'all' && t.status !== statusFilter) return false
+      if (methodFilter !== 'all' && t.method !== methodFilter) return false
+      if (!normalizedQuery) return true
 
-          Revenue:
+      return [t.customer, t.product, t.method, t.status, t.date]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(normalizedQuery)
+    })
 
-          <span
-            className="font-medium"
-            style={{ color: 'var(--color-text)' }}
-          >
-            {formatKes(revenue)}
-          </span>
-        </p>
+    list = [...list].sort((a, b) => {
+      let aVal
+      let bVal
 
-        <p
-          className="mt-1 flex items-center gap-1.5"
-          style={{ color: 'var(--color-text-soft)' }}
-        >
-          <span
-            className="h-2 w-2 rounded-full"
-            style={{
-              backgroundColor: '#2F6FED',
-            }}
-          />
+      if (sort.key === 'amount') {
+        aVal = a.amount
+        bVal = b.amount
+      } else {
+        aVal = String(a[sort.key] || '').toLowerCase()
+        bVal = String(b[sort.key] || '').toLowerCase()
+      }
 
-          Orders:
+      if (aVal < bVal) return sort.direction === 'asc' ? -1 : 1
+      if (aVal > bVal) return sort.direction === 'asc' ? 1 : -1
+      return 0
+    })
 
-          <span
-            className="font-medium"
-            style={{ color: 'var(--color-text)' }}
-          >
-            {orders}
-          </span>
-        </p>
-      </div>
+    return list
+  }, [transactions, query, statusFilter, methodFilter, sort])
+
+  const toggleSort = (key) => {
+    setSort((current) =>
+      current.key === key
+        ? { key, direction: current.direction === 'asc' ? 'desc' : 'asc' }
+        : { key, direction: 'asc' },
     )
+  }
+
+  const SortHeader = ({ label, sortKey, align = 'left' }) => (
+    <th
+      className={`cursor-pointer select-none px-3 py-2.5 font-semibold text-gray-500 ${
+        align === 'right' ? 'text-right' : 'text-left'
+      }`}
+      onClick={() => toggleSort(sortKey)}
+    >
+      <span className={`inline-flex items-center gap-1 ${align === 'right' ? 'flex-row-reverse' : ''}`}>
+        {label}
+        {sort.key === sortKey &&
+          (sort.direction === 'asc' ? (
+            <ChevronUp className="h-3 w-3" />
+          ) : (
+            <ChevronDown className="h-3 w-3" />
+          ))}
+      </span>
+    </th>
+  )
+
+  const hasActiveFilters = query.trim() || statusFilter !== 'all' || methodFilter !== 'all'
+
+  const clearFilters = () => {
+    setQuery('')
+    setStatusFilter('all')
+    setMethodFilter('all')
   }
 
   /*
@@ -365,510 +451,249 @@ export default function FinancePage() {
    *
    * while still plotting every weekly point.
    */
-  const monthTicks = useMemo(
-    () =>
-      selectEvenlySpacedItems(FULL_YEAR_REVENUE, 12).map(
-        (item) => item.date
-      ),
-    []
-  )
+  const monthTicks = useMemo(() => selectEvenlySpacedItems(FULL_YEAR_REVENUE, 12).map((item) => item.date), [])
+
+  function FinanceChartTooltip({ active, payload, label }) {
+    if (!active || !payload?.length) return null
+
+    const revenue = payload.find((p) => p.dataKey === 'revenue')?.value
+    const orders = payload.find((p) => p.dataKey === 'orders')?.value
+
+    return (
+      <div
+        className="rounded-lg border border-gray-300 px-3 py-2 text-xs shadow-md"
+        style={{ backgroundColor: 'var(--color-paper-raised)' }}
+      >
+        <p className="font-semibold" style={{ color: 'var(--color-text)' }}>
+          {formatWeekRange(label)}
+        </p>
+
+        <p className="mt-1 flex items-center gap-1.5" style={{ color: 'var(--color-text-soft)' }}>
+          <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: 'var(--color-signal)' }} />
+          Revenue:
+          <span className="font-medium" style={{ color: 'var(--color-text)' }}>
+            {formatKes(revenue)}
+          </span>
+        </p>
+
+        <p className="mt-1 flex items-center gap-1.5" style={{ color: 'var(--color-text-soft)' }}>
+          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#2F6FED' }} />
+          Orders:
+          <span className="font-medium" style={{ color: 'var(--color-text)' }}>
+            {orders}
+          </span>
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div>
-      <h1
-        className="text-xl font-semibold sm:text-2xl"
-        style={{ color: 'var(--color-text)' }}
-      >
+      <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
         Finance
       </h1>
 
-      <p
-        className="mt-1 text-sm"
-        style={{ color: 'var(--color-text-soft)' }}
-      >
+      <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>
         Revenue and payments confirmed through WhatsApp orders.
       </p>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      {/* Overview stats */}
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map(({ label, value, icon: Icon }) => (
-          <div
-            key={label}
-            className="rounded-xl border border-gray-300 p-4"
-            style={{
-              backgroundColor: 'var(--color-paper-raised)',
-            }}
-          >
-            <Icon
-              className="h-5 w-5"
-              style={{ color: 'var(--color-signal)' }}
-            />
-
-            <p
-              className="mt-3 text-xl font-semibold sm:text-2xl"
-              style={{ color: 'var(--color-text)' }}
-            >
-              {value}
-            </p>
-
-            <p
-              className="mt-0.5 text-xs"
-              style={{ color: 'var(--color-text-soft)' }}
-            >
-              {label}
-            </p>
-          </div>
+          <StatCard key={label} icon={Icon} iconClassName="text-[color:var(--color-signal)]" value={value} label={label} />
         ))}
       </div>
 
+      {/* Payments (Paystack) */}
+      <div className="mt-6">
+        <div className="mb-2.5 flex items-center gap-1.5">
+          <CreditCard className="h-4 w-4" style={{ color: 'var(--color-signal)' }} />
+          <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+            Payments (Paystack)
+          </h2>
+        </div>
 
-      {/* Price distribution + performance metrics */}
-      <div className="grid gap-2 lg:grid-cols-3">
-        <div className="border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <div className="mb-2 flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-            <h2 className="text-sm font-semibold">Price Distribution</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {PAYSTACK_STATS.map((stat) => (
+            <PaystackStatCard key={stat.label} {...stat} />
+          ))}
+        </div>
+      </div>
+
+      {/* Revenue target + payment methods breakdown */}
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <div className="rounded-lg border border-gray-200 p-4" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+          <div className="mb-4 flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <Target className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+              <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+                Revenue
+              </h2>
+            </div>
+
+            <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+              September 2026
+            </span>
           </div>
-          <div className="h-28">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={priceDistribution} margin={{ top: 10, right: 4, left: 0, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="var(--color-line-soft)" />
-                <XAxis
-                  dataKey="range"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 9, fill: 'var(--color-text-soft)' }}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  allowDecimals={false}
-                  width={24}
-                  tick={{ fontSize: 9, fill: 'var(--color-text-soft)' }}
-                />
-                <Tooltip
-                  cursor={{ fill: 'var(--color-line-soft)', opacity: 0.35 }}
-                  contentStyle={{ fontSize: '10px', padding: '6px' }}
-                />
-                <Bar dataKey="count" fill="#2F6FED" radius={[2, 2, 0, 0]} maxBarSize={28} isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <p className="text-[10px] font-medium" style={{ color: 'var(--color-text-soft)' }}>
+                Total revenue
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight" style={{ color: 'var(--color-text)' }}>
+                KSh 48,650
+              </p>
+              <div className="mt-1 flex items-center gap-1.5">
+                <span className="text-[10px] font-semibold" style={{ color: 'var(--color-signal)' }}>
+                  +12.8%
+                </span>
+                <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+                  vs last month
+                </span>
+              </div>
+            </div>
+
+            <div className="border-t border-gray-200 pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+              <p className="text-[10px] font-medium" style={{ color: 'var(--color-text-soft)' }}>
+                Estimated profit
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight" style={{ color: 'var(--color-text)' }}>
+                KSh 13,450
+              </p>
+              <div className="mt-1 flex items-center gap-1.5">
+                <span className="text-[10px] font-semibold" style={{ color: 'var(--color-signal)' }}>
+                  27.6%
+                </span>
+                <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+                  profit margin
+                </span>
+              </div>
+            </div>
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-1.5 text-[10px]">
-            {priceDistribution.map((p) => (
-              <div key={p.range} className="flex items-center justify-between">
-                <span style={{ color: 'var(--color-text-soft)' }}>{p.range}</span>
-                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{p.count} products</span>
+
+          <div className="mt-5">
+            <div className="mb-1.5 flex items-center justify-between gap-3">
+              <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+                Monthly revenue target
+              </span>
+              <span className="text-[10px] font-semibold" style={{ color: 'var(--color-text)' }}>
+                KSh 48,650 / KSh 75,000
+              </span>
+            </div>
+
+            <div className="h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--color-paper)' }}>
+              <div
+                className="h-full rounded-full"
+                style={{ width: '64.9%', backgroundColor: 'var(--color-signal)' }}
+              />
+            </div>
+
+            <p className="mt-1 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+              KSh 26,350 remaining to reach the monthly target
+            </p>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-3 border-t border-gray-200 pt-4">
+            <div>
+              <p className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>
+                KSh 8,420
+              </p>
+              <p className="mt-0.5 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+                Today
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>
+                KSh 19,780
+              </p>
+              <p className="mt-0.5 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+                This week
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>
+                KSh 26,300
+              </p>
+              <p className="mt-0.5 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+                Last 7 days
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-gray-200 p-4" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+          <div className="mb-4 flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <Wallet className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+              <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+                Payment methods
+              </h2>
+            </div>
+            <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+              By share of revenue
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            {paymentBreakdown.map((p) => (
+              <div key={p.method}>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <span className="text-xs font-medium" style={{ color: 'var(--color-text)' }}>
+                    {p.method}
+                  </span>
+                  <span className="text-[10px] font-semibold" style={{ color: 'var(--color-text-soft)' }}>
+                    {formatKes(p.amount)} · {p.percent}%
+                  </span>
+                </div>
+
+                <div className="h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--color-paper)' }}>
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${p.percent}%`, backgroundColor: 'var(--color-signal)' }}
+                  />
+                </div>
               </div>
             ))}
           </div>
-        </div>
 
-        <div
-          className="border border-gray-200 p-3"
-          style={{ backgroundColor: 'var(--color-paper-raised)' }}
-        >
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <Target
-              className="h-3.5 w-3.5"
-              style={{ color: 'var(--color-signal)' }}
-            />
-
-            <h2
-              className="text-sm font-semibold"
-              style={{ color: 'var(--color-text)' }}
-            >
-              Revenue
-            </h2>
-          </div>
-
-          <span
-            className="text-[10px]"
-            style={{ color: 'var(--color-text-soft)' }}
-          >
-            September 2026
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <p
-              className="text-[10px] font-medium"
-              style={{ color: 'var(--color-text-soft)' }}
-            >
-              Total revenue
+          <div className="mt-5 border-t border-gray-200 pt-3">
+            <p className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+              Method assigned per transaction — connect Paystack payouts to replace this with live data.
             </p>
-
-            <p
-              className="mt-1 text-2xl font-semibold tracking-tight"
-              style={{ color: 'var(--color-text)' }}
-            >
-              KSh 48,650
-            </p>
-
-            <div className="mt-1 flex items-center gap-1.5">
-              <span
-                className="text-[10px] font-semibold"
-                style={{ color: 'var(--color-signal)' }}
-              >
-                +12.8%
-              </span>
-
-              <span
-                className="text-[10px]"
-                style={{ color: 'var(--color-text-soft)' }}
-              >
-                vs last month
-              </span>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-200 pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-            <p
-              className="text-[10px] font-medium"
-              style={{ color: 'var(--color-text-soft)' }}
-            >
-              Estimated profit
-            </p>
-
-            <p
-              className="mt-1 text-2xl font-semibold tracking-tight"
-              style={{ color: 'var(--color-text)' }}
-            >
-              KSh 13,450
-            </p>
-
-            <div className="mt-1 flex items-center gap-1.5">
-              <span
-                className="text-[10px] font-semibold"
-                style={{ color: 'var(--color-signal)' }}
-              >
-                27.6%
-              </span>
-
-              <span
-                className="text-[10px]"
-                style={{ color: 'var(--color-text-soft)' }}
-              >
-                profit margin
-              </span>
-            </div>
           </div>
         </div>
-
-      <div className="mt-5">
-        <div className="mb-1.5 flex items-center justify-between gap-3">
-          <span
-            className="text-[10px]"
-            style={{ color: 'var(--color-text-soft)' }}
-          >
-            Monthly revenue target
-          </span>
-
-          <span
-            className="text-[10px] font-semibold"
-            style={{ color: 'var(--color-text)' }}
-          >
-            KSh 48,650 / KSh 75,000
-          </span>
-        </div>
-
-        <div
-          className="h-1.5 overflow-hidden rounded-full"
-          style={{ backgroundColor: 'var(--color-paper)' }}
-        >
-          <div
-            className="h-full rounded-full"
-            style={{
-              width: '64.9%',
-              backgroundColor: 'var(--color-signal)',
-            }}
-          />
-        </div>
-
-        <p
-          className="mt-1 text-[10px]"
-          style={{ color: 'var(--color-text-soft)' }}
-        >
-          KSh 26,350 remaining to reach the monthly target
-        </p>
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-3 border-t border-gray-200 pt-4">
-        <div>
-          <p
-            className="text-xs font-semibold"
-            style={{ color: 'var(--color-text)' }}
-          >
-            KSh 8,420
-          </p>
-
-          <p
-            className="mt-0.5 text-[10px]"
-            style={{ color: 'var(--color-text-soft)' }}
-          >
-            Today
-          </p>
-        </div>
-
-        <div>
-          <p
-            className="text-xs font-semibold"
-            style={{ color: 'var(--color-text)' }}
-          >
-            KSh 19,780
-          </p>
-
-          <p
-            className="mt-0.5 text-[10px]"
-            style={{ color: 'var(--color-text-soft)' }}
-          >
-            This week
-          </p>
-        </div>
-
-        <div>
-          <p
-            className="text-xs font-semibold"
-            style={{ color: 'var(--color-text)' }}
-          >
-            KSh 26,300
-          </p>
-
-          <p
-            className="mt-0.5 text-[10px]"
-            style={{ color: 'var(--color-text-soft)' }}
-          >
-            Last 7 days
-          </p>
-        </div>
-      </div>
-    </div>
-
-          <div
-            className="border border-gray-200 p-3"
-            style={{ backgroundColor: 'var(--color-paper-raised)' }}
-          >
-            <div className="mb-3 flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <Zap
-                  className="h-3.5 w-3.5"
-                  style={{ color: 'var(--color-signal)' }}
-                />
-
-                <h2
-                  className="text-sm font-semibold"
-                  style={{ color: 'var(--color-text)' }}
-                >
-                  Transactions
-                </h2>
-              </div>
-
-              <span
-                className="text-[10px]"
-                style={{ color: 'var(--color-text-soft)' }}
-              >
-                Order activity
-              </span>
-            </div>
-
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p
-                  className="text-2xl font-semibold tracking-tight"
-                  style={{ color: 'var(--color-text)' }}
-                >
-                  30
-                </p>
-
-                <div className="mt-1 flex items-center gap-1.5">
-                  <span
-                    className="text-[10px] font-semibold"
-                    style={{ color: 'var(--color-signal)' }}
-                  >
-                    +6
-                  </span>
-
-                  <span
-                    className="text-[10px]"
-                    style={{ color: 'var(--color-text-soft)' }}
-                  >
-                    orders this week
-                  </span>
-                </div>
-              </div>
-
-              <div
-                className="rounded-md px-2 py-1.5 text-right"
-                style={{ backgroundColor: 'var(--color-paper)' }}
-              >
-                <p
-                  className="text-[10px]"
-                  style={{ color: 'var(--color-text-soft)' }}
-                >
-                  Conversion
-                </p>
-
-                <p
-                  className="mt-0.5 text-xs font-semibold"
-                  style={{ color: 'var(--color-text)' }}
-                >
-                  78.4%
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              <div
-                className="rounded-md p-2"
-                style={{ backgroundColor: 'var(--color-paper)' }}
-              >
-                <p
-                  className="text-sm font-semibold"
-                  style={{ color: 'var(--color-text)' }}
-                >
-                  12
-                </p>
-
-                <p
-                  className="mt-0.5 text-[10px]"
-                  style={{ color: 'var(--color-text-soft)' }}
-                >
-                  Pending
-                </p>
-              </div>
-
-              <div
-                className="rounded-md p-2"
-                style={{ backgroundColor: 'var(--color-paper)' }}
-              >
-                <p
-                  className="text-sm font-semibold"
-                  style={{ color: 'var(--color-text)' }}
-                >
-                  8
-                </p>
-
-                <p
-                  className="mt-0.5 text-[10px]"
-                  style={{ color: 'var(--color-text-soft)' }}
-                >
-                  Confirmed
-                </p>
-              </div>
-
-              <div
-                className="rounded-md p-2"
-                style={{ backgroundColor: 'var(--color-paper)' }}
-              >
-                <p
-                  className="text-sm font-semibold"
-                  style={{ color: 'var(--color-text)' }}
-                >
-                  10
-                </p>
-
-                <p
-                  className="mt-0.5 text-[10px]"
-                  style={{ color: 'var(--color-text-soft)' }}
-                >
-                  Delivered
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-3 flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: 'var(--color-signal)' }}
-                />
-
-                <span
-                  className="text-[10px]"
-                  style={{ color: 'var(--color-text-soft)' }}
-                >
-                  WhatsApp orders
-                </span>
-
-                <span
-                  className="text-[10px] font-semibold"
-                  style={{ color: 'var(--color-text)' }}
-                >
-                  18
-                </span>
-              </div>
-
-              <span
-                className="text-[10px]"
-                style={{ color: 'var(--color-text-soft)' }}
-              >
-                30 total orders
-              </span>
-            </div>
-          </div>
-
-
-      </div>
-
+      {/* Revenue & orders — full year (unchanged) */}
       <div
         className="mt-6 rounded-xl border border-gray-300 p-4 sm:p-5"
-        style={{
-          backgroundColor: 'var(--color-paper-raised)',
-        }}
+        style={{ backgroundColor: 'var(--color-paper-raised)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2
-            className=" text-base font-semibold sm:text-lg"
-            style={{ color: 'var(--color-text)' }}
-          >
+          <h2 className="text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
             Revenue &amp; orders — full year
           </h2>
 
-          <div
-            className="flex items-center gap-4 text-xs"
-            style={{ color: 'var(--color-text-soft)' }}
-          >
+          <div className="flex items-center gap-4 text-xs" style={{ color: 'var(--color-text-soft)' }}>
             <span className="flex items-center gap-1.5">
-              <span
-                className="h-2 w-2 rounded-sm"
-                style={{
-                  backgroundColor: 'var(--color-signal)',
-                }}
-              />
+              <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: 'var(--color-signal)' }} />
               Revenue
             </span>
 
             <span className="flex items-center gap-1.5">
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{
-                  backgroundColor: '#2F6FED',
-                }}
-              />
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#2F6FED' }} />
               Orders
             </span>
           </div>
         </div>
 
         <div className="mt-3 h-72">
-          <ResponsiveContainer
-            width="100%"
-            height="100%"
-          >
-            <ComposedChart
-              data={FULL_YEAR_REVENUE}
-              margin={{
-                top: 10,
-                right: 10,
-                left: 0,
-                bottom: 18,
-              }}
-            >
-              <CartesianGrid
-                vertical={false}
-                stroke="var(--color-line-soft)"
-              />
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={FULL_YEAR_REVENUE} margin={{ top: 10, right: 10, left: 0, bottom: 18 }}>
+              <CartesianGrid vertical={false} stroke="var(--color-line-soft)" />
 
               <XAxis
                 dataKey="date"
@@ -877,23 +702,15 @@ export default function FinancePage() {
                 interval="preserveStartEnd"
                 ticks={monthTicks}
                 tickFormatter={formatMonth}
-                tick={{
-                  fontSize: 12,
-                  fill: 'var(--color-text-soft)',
-                }}
+                tick={{ fontSize: 12, fill: 'var(--color-text-soft)' }}
               />
 
               <YAxis
                 yAxisId="revenue"
                 tickLine={false}
                 interval="preserveStartEnd"
-                tick={{
-                  fontSize: 11,
-                  fill: 'var(--color-text-soft)',
-                }}
-                tickFormatter={(value) =>
-                  `${value / 1000}k`
-                }
+                tick={{ fontSize: 11, fill: 'var(--color-text-soft)' }}
+                tickFormatter={(value) => `${value / 1000}k`}
               />
 
               <YAxis
@@ -901,19 +718,10 @@ export default function FinancePage() {
                 orientation="right"
                 tickLine={false}
                 interval="preserveStartEnd"
-                tick={{
-                  fontSize: 11,
-                  fill: 'var(--color-text-soft)',
-                }}
+                tick={{ fontSize: 11, fill: 'var(--color-text-soft)' }}
               />
 
-              <Tooltip
-                content={<FinanceChartTooltip />}
-                cursor={{
-                  fill: 'var(--color-line-soft)',
-                  opacity: 0.4,
-                }}
-              />
+              <Tooltip content={<FinanceChartTooltip />} cursor={{ fill: 'var(--color-line-soft)', opacity: 0.4 }} />
 
               <Bar
                 yAxisId="revenue"
@@ -943,106 +751,130 @@ export default function FinancePage() {
         </div>
       </div>
 
-      <div className="mt-6 overflow-x-auto rounded-xl border border-gray-300">
-        <table className="w-full min-w-160 text-left text-sm">
-          <thead>
-            <tr
-              className="border-b border-gray-300"
-              style={{
-                backgroundColor: 'var(--color-paper)',
-              }}
-            >
-              <th className="px-4 py-3 font-semibold">
-                Customer
-              </th>
+      {/* Transactions */}
+      <div className="mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
+            Transactions
+          </h2>
+        </div>
 
-              <th className="px-4 py-3 font-semibold">
-                Product
-              </th>
+        {/* Filters */}
+        <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="relative flex-1 sm:max-w-xs">
+            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search transactions..."
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+              style={{ color: 'var(--color-text)' }}
+            />
+          </div>
 
-              <th className="px-4 py-3 font-semibold">
-                Amount
-              </th>
-
-              <th className="px-4 py-3 font-semibold">
-                Method
-              </th>
-
-              <th className="px-4 py-3 font-semibold">
-                Date
-              </th>
-
-              <th className="px-4 py-3 font-semibold">
-                Status
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {transactions.map((t) => (
-              <tr
-                key={t.id}
-                className="border-b border-gray-200 last:border-0"
-              >
-                <td className="px-4 py-3">
-                  {t.customer}
-                </td>
-
-                <td className="px-4 py-3">
-                  {t.product}
-                </td>
-
-                <td className="px-4 py-3">
-                  {formatKes(t.amount)}
-                </td>
-
-                <td className="px-4 py-3">
-                  {t.method}
-                </td>
-
-                <td className="px-4 py-3">
-                  {t.date}
-                </td>
-
-                <td className="px-4 py-3">
-                  <span
-                    className="rounded-full px-2 py-0.5 text-xs font-medium"
-                    style={{
-                      backgroundColor:
-                        t.status === 'Paid'
-                          ? '#DCFCE7'
-                          : t.status === 'Pending'
-                            ? '#FEF3C7'
-                            : '#FEE2E2',
-
-                      color:
-                        t.status === 'Paid'
-                          ? '#16A34A'
-                          : t.status === 'Pending'
-                            ? '#B45309'
-                            : '#DC2626',
-                    }}
-                  >
-                    {t.status}
-                  </span>
-                </td>
-              </tr>
+          <select
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+            style={{ color: 'var(--color-text)' }}
+          >
+            {TRANSACTION_STATUS_FILTERS.map((s) => (
+              <option key={s} value={s}>
+                {s === 'all' ? 'All statuses' : s}
+              </option>
             ))}
-          </tbody>
-        </table>
+          </select>
+
+          <select
+            value={methodFilter}
+            onChange={(event) => setMethodFilter(event.target.value)}
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+            style={{ color: 'var(--color-text)' }}
+          >
+            {TRANSACTION_METHOD_FILTERS.map((m) => (
+              <option key={m} value={m}>
+                {m === 'all' ? 'All methods' : m}
+              </option>
+            ))}
+          </select>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-xs font-medium text-orange-600 hover:underline"
+            >
+              Clear filters
+            </button>
+          )}
+
+          <span className="ml-auto text-[11px] text-gray-400">
+            {filteredTransactions.length} of {transactions.length} transactions
+          </span>
+        </div>
+
+        {/* Table */}
+        <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
+          <table className="w-full min-w-160 text-left text-xs">
+            <thead>
+              <tr className="border-b border-gray-200" style={{ backgroundColor: 'var(--color-gray-100)' }}>
+                <SortHeader label="Customer" sortKey="customer" />
+                <SortHeader label="Product" sortKey="product" />
+                <SortHeader label="Amount" sortKey="amount" align="right" />
+                <th className="px-3 py-2.5 font-semibold text-gray-500">Method</th>
+                <SortHeader label="Date" sortKey="date" />
+                <th className="px-3 py-2.5 font-semibold text-gray-500">Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {filteredTransactions.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-3 py-10 text-center">
+                    <Receipt className="mx-auto mb-2 h-6 w-6 text-gray-300" />
+                    <p className="text-xs font-medium text-gray-600">No transactions found</p>
+                    <p className="mt-0.5 text-[11px] text-gray-400">Try adjusting your search or filters</p>
+                  </td>
+                </tr>
+              ) : (
+                filteredTransactions.map((t) => {
+                  const style = TRANSACTION_STATUS_STYLES[t.status] || { bg: '#F3F4F6', color: '#374151' }
+
+                  return (
+                    <tr key={t.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60">
+                      <td className="px-3 py-2 font-medium" style={{ color: 'var(--color-text)' }}>
+                        {t.customer}
+                      </td>
+                      <td className="px-3 py-2 text-gray-600">{t.product}</td>
+                      <td className="px-3 py-2 text-right font-medium" style={{ color: 'var(--color-text)' }}>
+                        {formatKes(t.amount)}
+                      </td>
+                      <td className="px-3 py-2 text-gray-500">{t.method}</td>
+                      <td className="px-3 py-2 text-gray-500">{t.date}</td>
+                      <td className="px-3 py-2">
+                        <span
+                          className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                          style={{ backgroundColor: style.bg, color: style.color }}
+                        >
+                          {t.status}
+                        </span>
+                      </td>
+                    </tr>
+                  )
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div
-        className="mt-6 rounded-xl border border-gray-300 p-4 text-sm"
-        style={{
-          backgroundColor: 'var(--color-paper-raised)',
-          color: 'var(--color-text-soft)',
-        }}
+        className="mt-6 rounded-lg border border-gray-200 p-3.5 text-xs"
+        style={{ backgroundColor: 'var(--color-paper-raised)', color: 'var(--color-text-soft)' }}
       >
-        Monthly revenue trend is placeholder data. The chart
-        displays weekly figures throughout the full year, while
-        the transaction rows come from your logged orders where
-        available, with mock rows shown when none exist yet.
+        Monthly revenue trend is placeholder data. The chart displays weekly figures throughout the full year, while
+        the transaction rows come from your logged orders where available, with mock rows shown when none exist yet.
       </div>
     </div>
   )
