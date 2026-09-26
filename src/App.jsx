@@ -22,6 +22,8 @@ import CustomersPage from './admin/CustomersPage'
 import MarketingPage from './admin/MarketingPage'
 import InventoryPage from './admin/InventoryPage'
 import SettingsPage from './admin/SettingsPage'
+import { StatusProvider } from './components/status/StatusContext'
+import StatusContainer from './components/status/StatusContainer'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 
@@ -85,34 +87,40 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/shop" element={<ShopPage />} />
-        <Route path="/product/:id" element={<Page includeFooter><ProductDetail /></Page>} />
-        <Route path="/deals" element={<DealsPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/why" element={<AboutPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/privacy-policy" element={<Page includeFooter><PrivacyPolicy /></Page>} />
-        <Route path="/terms-and-conditions" element={<Page includeFooter><TermsConditions /></Page>} />
-        <Route path="/returns-policy" element={<Page includeFooter><ReturnsPolicy /></Page>} />
-        <Route path="*" element={<HomePage />} />
+      
+      {/* ✅ Open the Provider tag */}
+      <StatusProvider>
+        {/* Now StatusContainer and Routes are INSIDE the Provider */}
+        <StatusContainer />
+        
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/shop" element={<ShopPage />} />
+          <Route path="/product/:id" element={<Page includeFooter><ProductDetail /></Page>} />
+          <Route path="/deals" element={<DealsPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/why" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/privacy-policy" element={<Page includeFooter><PrivacyPolicy /></Page>} />
+          <Route path="/terms-and-conditions" element={<Page includeFooter><TermsConditions /></Page>} />
+          <Route path="/returns-policy" element={<Page includeFooter><ReturnsPolicy /></Page>} />
+          <Route path="*" element={<HomePage />} />
 
-
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="products" element={<ProductsPage />} />
-          <Route path="categories" element={<CategoriesPage />} />
-          <Route path="orders" element={<OrdersPage />} />
-          <Route path="finance" element={<FinancePage />} />
-          <Route path="customers" element={<CustomersPage />} />
-          <Route path="marketing" element={<MarketingPage />} />
-          <Route path="inventory" element={<InventoryPage />} />
-          <Route path="settings" element={<SettingsPage />} />
-        </Route>
-
-      </Routes>
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="products" element={<ProductsPage />} />
+            <Route path="categories" element={<CategoriesPage />} />
+            <Route path="orders" element={<OrdersPage />} />
+            <Route path="finance" element={<FinancePage />} />
+            <Route path="customers" element={<CustomersPage />} />
+            <Route path="marketing" element={<MarketingPage />} />
+            <Route path="inventory" element={<InventoryPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+          </Route>
+        </Routes>
+        
+      </StatusProvider> {/* ✅ Close the Provider tag */}
     </BrowserRouter>
   )
 }
