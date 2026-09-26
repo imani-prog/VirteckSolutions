@@ -119,8 +119,8 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
 
   return (
     // Full-screen on mobile, centered modal on desktop
-    <div className="fixed inset-0 z-[80] flex flex-col bg-black/40 backdrop-blur-sm sm:items-center sm:justify-center sm:p-4">
-      <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[94vh] sm:max-w-4xl sm:border sm:border-gray-200 sm:shadow-2xl">
+    <div className="fixed inset-0 z-80 flex flex-col bg-black/40 backdrop-blur-sm sm:items-center sm:justify-center sm:p-4">
+      <div className="flex h-dvh w-full flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[94vh] sm:max-w-4xl sm:border sm:border-gray-200 sm:shadow-2xl">
 
         {/* Header - naturally stays at top */}
         <div className="flex shrink-0 items-center justify-between border-b border-gray-200 px-4 py-3 sm:px-5">
@@ -128,7 +128,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
             <h2 className="truncate text-sm font-semibold sm:text-base">
               {isEdit ? 'Edit product' : 'Add product'}
             </h2>
-            <span className="shrink-0  px-2 py-0.5 text-[10px] font-medium text-orange-600 sm:text-[11px]">
+            <span className="shrink-0  px-2 py-0.5 text-xs font-medium text-orange-600">
               {currentCategoryName}
             </span>
           </div>
