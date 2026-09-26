@@ -30,23 +30,22 @@ export const products = [
     name: 'HP EliteBook 840 G6',
     image: hpEliteBookImage,
     specs: ['Core i5, 10th Gen', '16GB RAM / 512GB SSD', '14" FHD'],
-      fullSpecs: {                                                     
-    'Processor': 'Intel Core i5-10310U, 10th Gen',
-    'RAM': '16GB DDR4',
-    'Storage': '512GB NVMe SSD',
-    'Display': '14" FHD (1920x1080) anti-glare',
-    'Graphics': 'Intel UHD Graphics',
-    'Battery': 'Up to 8 hours (typical use)',
-    'Ports': '2x USB-A, 1x USB-C, HDMI, 3.5mm audio',
-    'Operating System': 'Windows 11 Pro',
-    'Condition': 'UK-used, Grade A',
-    'Warranty': '3 months',
-  },
+    fullSpecs: {
+      'Processor': 'Intel Core i5-10310U, 10th Gen',
+      'RAM': '16GB DDR4',
+      'Storage': '512GB NVMe SSD',
+      'Display': '14" FHD (1920x1080) anti-glare',
+      'Graphics': 'Intel UHD Graphics',
+      'Battery': 'Up to 8 hours (typical use)',
+      'Ports': '2x USB-A, 1x USB-C, HDMI, 3.5mm audio',
+      'Operating System': 'Windows 11 Pro',
+      'Condition': 'UK-used, Grade A',
+      'Warranty': '3 months',
+    },
     price: 62000,
     oldPrice: 68000,
     badge: 'Deal',
   },
-
   {
     id: 'p2',
     category: 'laptops',
@@ -68,7 +67,6 @@ export const products = [
     },
     price: 95000,
   },
-
   {
     id: 'p3',
     category: 'laptops',
@@ -91,31 +89,8 @@ export const products = [
     price: 58000,
     badge: 'New',
   },
-
   {
     id: 'p4',
-    category: 'laptops',
-    brand: 'Apple',
-    name: 'MacBook Air M1',
-    image: macBookAirImage,
-    specs: ['Apple M1 chip', '8GB RAM / 256GB SSD', '13.3" Retina'],
-    fullSpecs: {
-      'Processor': 'Apple M1 chip with 8-core CPU',
-      'RAM': '8GB unified memory',
-      'Storage': '256GB SSD',
-      'Display': '13.3" Retina display with True Tone',
-      'Graphics': 'Integrated 7-core GPU',
-      'Battery': 'Up to 15 hours wireless web',
-      'Ports': '2x Thunderbolt / USB 4, 3.5mm audio',
-      'Operating System': 'macOS Big Sur',
-      'Condition': 'UK-used, Grade A',
-      'Warranty': '3 months',
-    },
-    price: 95000,
-  },
-
-  {
-    id: 'p5',
     category: 'laptops',
     brand: 'Lenovo',
     name: 'Thinkpad T480',
@@ -135,9 +110,8 @@ export const products = [
     },
     price: 55000,
   },
-
   {
-    id: 'p6',
+    id: 'p5',
     category: 'laptops',
     brand: 'HP',
     name: 'HP Spectre x360 13',
@@ -157,9 +131,8 @@ export const products = [
     },
     price: 85000,
   },
-
   {
-    id: 'p7',
+    id: 'p6',
     category: 'laptops',
     brand: 'Dell',
     name: 'Dell XPS 13 9310',
@@ -179,76 +152,8 @@ export const products = [
     },
     price: 95000,
   },
-
   {
-    id: 'p4',
-    category: 'smartphones',
-    brand: 'Apple',
-    name: 'iPhone 17',
-    image: iPhone13Image,
-    specs: ['128GB storage', '6.1" Super Retina', 'Dual camera'],
-    fullSpecs: {
-      'Processor': 'A15 Bionic chip',
-      'Storage': '128GB',
-      'Display': '6.1" Super Retina XDR display',
-      'Camera': 'Dual 12MP camera system (Ultra Wide and Wide)',
-      'Battery': 'Up to 19 hours video playback',
-      'Operating System': 'iOS 15',
-      'Condition': 'UK-used, Grade A',
-      'Warranty': '3 months',
-    },
-    price: 68000,
-  },
-
-  
-
-
-
-  {
-    id: 'p2',
-    category: 'laptops',
-    brand: 'Apple',
-    name: 'MacBook Air M1',
-    image: macBookAirImage,
-    specs: ['Apple M1 chip', '8GB RAM / 256GB SSD', '13.3" Retina'],
-    fullSpecs: {
-    'Processor': 'Apple M1 chip with 8-core CPU',
-    'RAM': '8GB unified memory',
-    'Storage': '256GB SSD',
-    'Display': '13.3" Retina display with True Tone',
-    'Graphics': 'Integrated 7-core GPU',
-    'Battery': 'Up to 15 hours wireless web',
-    'Ports': '2x Thunderbolt / USB 4, 3.5mm audio',
-    'Operating System': 'macOS Big Sur',
-    'Condition': 'UK-used, Grade A',
-    'Warranty': '3 months',
-  },
-    price: 95000,
-  },
-  {
-    id: 'p3',
-    category: 'laptops',
-    brand: 'Dell',
-    name: 'Dell Latitude 5410',
-    image: dellLatitudeImage,
-    fullSpecs: {
-      'Processor': 'Intel Core i7-1065U, 10th Gen',
-      'RAM': '16GB DDR4',
-      'Storage': '256GB NVMe SSD',
-      'Display': '14" FHD (1920x1080) anti-glare',
-      'Graphics': 'Intel UHD Graphics',
-      'Battery': 'Up to 8 hours (typical use)',
-      'Ports': '2x USB-A, 1x USB-C, HDMI, 3.5mm audio',
-      'Operating System': 'Windows 11 Pro',
-      'Condition': 'UK-used, Grade A',
-      'Warranty': '3 months',
-    },
-    specs: ['Core i7, 10th Gen', '16GB RAM / 256GB SSD', '14" FHD'],
-    price: 58000,
-    badge: 'New',
-  },
-  {
-    id: 'p4',
+    id: 'p7',
     category: 'smartphones',
     brand: 'Apple',
     name: 'iPhone 13',
@@ -267,7 +172,7 @@ export const products = [
     price: 68000,
   },
   {
-    id: 'p5',
+    id: 'p8',
     category: 'smartphones',
     brand: 'Samsung',
     name: 'Galaxy A55 5G',
@@ -288,7 +193,7 @@ export const products = [
     badge: 'Deal',
   },
   {
-    id: 'p6',
+    id: 'p9',
     category: 'smartphones',
     brand: 'Tecno',
     name: 'Camon 30 Pro',
@@ -307,7 +212,7 @@ export const products = [
     price: 28500,
   },
   {
-    id: 'p7',
+    id: 'p10',
     category: 'audio',
     brand: 'Sony',
     name: 'WH-CH520 Wireless',
@@ -326,7 +231,7 @@ export const products = [
     price: 6000,
   },
   {
-    id: 'p8',
+    id: 'p11',
     category: 'audio',
     brand: 'Anker',
     name: 'Soundcore P40i',
@@ -346,7 +251,7 @@ export const products = [
     badge: 'New',
   },
   {
-    id: 'p9',
+    id: 'p12',
     category: 'audio',
     brand: 'TCL',
     name: 'S55H Soundbar 2.1ch',
@@ -364,7 +269,7 @@ export const products = [
     price: 17500,
   },
   {
-    id: 'p10',
+    id: 'p13',
     category: 'tv-appliances',
     brand: 'Hisense',
     name: '55A6K 4K UHD Smart TV',
@@ -384,7 +289,7 @@ export const products = [
     badge: 'Deal',
   },
   {
-    id: 'p11',
+    id: 'p14',
     category: 'tv-appliances',
     brand: 'Skyworth',
     name: 'Q6500G 50" QLED',
@@ -402,7 +307,7 @@ export const products = [
     price: 47000,
   },
   {
-    id: 'p12',
+    id: 'p15',
     category: 'accessories',
     brand: 'Apple',
     name: 'Apple Pencil (USB-C)',
@@ -418,7 +323,7 @@ export const products = [
     price: 14500,
   },
   {
-    id: 'p13',
+    id: 'p16',
     category: 'accessories',
     brand: 'Logitech',
     name: 'MX Master 3 Wireless Mouse',
@@ -436,7 +341,7 @@ export const products = [
     price: 8500,
   },
   {
-    id: 'p14',
+    id: 'p17',
     category: 'accessories',
     brand: 'Anker',
     name: 'PowerCore 10000 Portable Charger',
@@ -453,27 +358,6 @@ export const products = [
     },
     price: 4000,
   },
-
-  {
-    id: 'p15',
-    category: 'accessories',
-    brand: 'Anker',
-    name: 'PowerCore 10000 Portable Charger',
-    image: powerCore10000Image,
-    specs: ['10,000mAh capacity', 'Compact design', 'Fast charging'],
-    fullSpecs: {
-      'Capacity': '10,000mAh',
-      'Output': '5V/2.4A (max)',
-      'Input': '5V/2A',
-      'Dimensions': '92mm x 60mm x 22mm',
-      'Weight': '180g',
-      'Condition': 'UK-used, Grade A',
-      'Warranty': '3 months',
-    },
-    price: 4000,
-  },
-
-
 ]
 
 export const getProductsByCategory = (categoryId) =>

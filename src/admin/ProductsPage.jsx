@@ -14,6 +14,7 @@ import {
 import { getProducts, saveProducts, getCategories } from './adminStore'
 import ProductForm from './ProductForm'
 import { formatKes } from '../config'
+import Pagination, { usePagination } from '../admin/Pagination'
 
 const STOCK_FILTERS = [
   { id: 'all', label: 'All stock' },
@@ -216,6 +217,8 @@ export default function ProductsPage() {
     setStockFilter('all')
   }
 
+  const pagination = usePagination(filteredProducts, 10)
+
   return (
     <div>
       {/* Header */}
@@ -321,7 +324,7 @@ export default function ProductsPage() {
           </thead>
 
           <tbody>
-            {filteredProducts.length === 0 ? (
+            {pagination.pageItems.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-3 py-10 text-center">
                   <Package className="mx-auto mb-2 h-6 w-6 text-gray-300" />
@@ -334,7 +337,7 @@ export default function ProductsPage() {
                 </td>
               </tr>
             ) : (
-              filteredProducts.map((p) => {
+              pagination.pageItems.map((p) => {
                 const thumbnail = p.image || p.images?.[0] || p.thumbnail
 
                 return (
@@ -386,6 +389,8 @@ export default function ProductsPage() {
           </tbody>
         </table>
       </div>
+
+      <Pagination {...pagination} itemLabel="products" />
 
       {editing && (
         <ProductForm

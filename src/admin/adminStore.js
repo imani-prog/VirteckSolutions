@@ -1,10 +1,11 @@
 import { products as seedProducts, categories as seedCategories } from '../data/products'
+import { orders as seedOrders } from '../data/orders'
 
 const KEYS = {
   products: 'Virteck-admin-products',
   categories: 'Virteck-admin-categories',
   orders: 'Virteck-admin-orders',
-   promotions: 'verteck-admin-promotions',
+  promotions: 'verteck-admin-promotions',
 }
 
 const seedPromotions = [
@@ -33,7 +34,7 @@ export const saveProducts = (list) => save(KEYS.products, list)
 export const getCategories = () => load(KEYS.categories, seedCategories)
 export const saveCategories = (list) => save(KEYS.categories, list)
 
-export const getOrders = () => load(KEYS.orders, [])
+export const getOrders = () => load(KEYS.orders, seedOrders)
 export const saveOrders = (list) => save(KEYS.orders, list)
 
 export const getPromotions = () => load(KEYS.promotions, seedPromotions)

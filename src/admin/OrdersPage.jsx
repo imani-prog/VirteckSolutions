@@ -14,7 +14,11 @@ import {
   XCircle,
 } from 'lucide-react'
 import { getOrders, saveOrders } from './adminStore'
+
+import { products } from '../data/products'
 import { formatKes } from '../config'
+
+
 
 const STATUSES = ['Pending', 'Confirmed', 'Delivered', 'Cancelled']
 
@@ -26,89 +30,6 @@ const STATUS_STYLES = {
   Delivered: { bg: '#DCFCE7', color: '#16A34A' },
   Cancelled: { bg: '#FEE2E2', color: '#DC2626' },
 }
-
-const MOCK_ORDERS = [
-  {
-    id: 'o1001',
-    customer: 'Brian Otieno',
-    product: 'Hp Elitebook 840 G3',
-    amount: 55666,
-    status: 'Delivered',
-    date: '2026-09-24',
-  },
-  {
-    id: 'o1002',
-    customer: 'Mary Wanjiku',
-    product: 'Macbook Pro 16-inch',
-    amount: 465000,
-    status: 'Confirmed',
-    date: '2026-09-24',
-  },
-  {
-    id: 'o1003',
-    customer: 'Kevin Mwangi',
-    product: 'Hp Probook 450 G7',
-    amount: 38000,
-    status: 'Pending',
-    date: '2026-09-23',
-  },
-  {
-    id: 'o1004',
-    customer: 'Faith Achieng',
-    product: 'Dell XPS 13',
-    amount: 52000,
-    status: 'Delivered',
-    date: '2026-09-23',
-  },
-  {
-    id: 'o1005',
-    customer: 'Daniel Kamau',
-    product: 'Samsung Galaxy S21',
-    amount: 28000,
-    status: 'Confirmed',
-    date: '2026-09-22',
-  },
-  {
-    id: 'o1006',
-    customer: 'Grace Njeri',
-    product: 'Apple iPhone 13',
-    amount: 75000,
-    status: 'Delivered',
-    date: '2026-09-22',
-  },
-  {
-    id: 'o1007',
-    customer: 'Samuel Kiptoo',
-    product: 'Samsung Galaxy Tab S7',
-    amount: 60000,
-    status: 'Pending',
-    date: '2026-09-21',
-  },
-  {
-    id: 'o1008',
-    customer: 'Lucy Wambui',
-    product: 'Lenovo ThinkPad X1 Carbon',
-    amount: 32000,
-    status: 'Cancelled',
-    date: '2026-09-21',
-  },
-  {
-    id: 'o1009',
-    customer: 'James Ochieng',
-    product: 'TCL 55-inch 4K TV',
-    amount: 42000,
-    status: 'Delivered',
-    date: '2026-09-20',
-  },
-  {
-    id: 'o1010',
-    customer: 'Esther Naliaka',
-    product: 'Hisense 65-inch 4K TV',
-    amount: 58000,
-    status: 'Confirmed',
-    date: '2026-09-20',
-  },
-]
 
 function StatCard({ icon: Icon, iconClassName, value, label }) {
   return (
@@ -156,9 +77,11 @@ export default function OrdersPage() {
 
   const [form, setForm] = useState({
     customer: '',
+    productId: '',
     product: '',
     amount: '',
     status: 'Pending',
+    notes: '',
   })
 
   const [modal, setModal] = useState(null)
@@ -169,8 +92,9 @@ export default function OrdersPage() {
     const existingOrders = getOrders()
 
     if (existingOrders.length === 0) {
-      saveOrders(MOCK_ORDERS)
-      setOrders(MOCK_ORDERS)
+      // Use mock orders from Orders.js if no orders exist in storage
+      saveOrders(mockOrders)
+      setOrders(mockOrders)
     } else {
       setOrders(existingOrders)
     }
@@ -205,7 +129,7 @@ export default function OrdersPage() {
       if (statusFilter !== 'all' && o.status !== statusFilter) return false
       if (!query) return true
 
-      return [o.id, o.customer, o.product, o.status, o.date].some((value) =>
+      return [o.id, o.customer, o.product, o.status, o.date, o.notes || ''].some((value) =>
         String(value).toLowerCase().includes(query),
       )
     })
@@ -270,25 +194,34 @@ export default function OrdersPage() {
   const handleAdd = (e) => {
     e.preventDefault()
 
-    if (!form.customer.trim() || !form.product.trim()) return
+    if (!form.customer.trim() || !form.productId) return
+
+    // Find the product to get its name and price
+    const selectedProduct = products.find((p) => p.id === form.productId)
+    
+    if (!selectedProduct) return
 
     persist([
       {
         id: `o${Date.now()}`,
         customer: form.customer.trim(),
-        product: form.product.trim(),
-        amount: Number(form.amount) || 0,
+        productId: form.productId,
+        product: selectedProduct.name,
+        amount: Number(form.amount) || selectedProduct.price,
         status: form.status,
         date: new Date().toISOString().slice(0, 10),
+        notes: form.notes.trim(),
       },
       ...orders,
     ])
 
     setForm({
       customer: '',
+      productId: '',
       product: '',
       amount: '',
       status: 'Pending',
+      notes: '',
     })
 
     setModal(null)
@@ -297,9 +230,11 @@ export default function OrdersPage() {
   const openAddModal = () => {
     setForm({
       customer: '',
+      productId: '',
       product: '',
       amount: '',
       status: 'Pending',
+      notes: '',
     })
     setModal('add')
   }
@@ -317,9 +252,14 @@ export default function OrdersPage() {
   const handleEdit = (e) => {
     e.preventDefault()
 
-    if (!editingOrder.customer.trim() || !editingOrder.product.trim()) {
+    if (!editingOrder.customer.trim() || !editingOrder.productId) {
       return
     }
+
+    // Find the product to get its name
+    const selectedProduct = products.find((p) => p.id === editingOrder.productId)
+    
+    if (!selectedProduct) return
 
     persist(
       orders.map((o) =>
@@ -327,8 +267,10 @@ export default function OrdersPage() {
           ? {
               ...editingOrder,
               customer: editingOrder.customer.trim(),
-              product: editingOrder.product.trim(),
+              productId: editingOrder.productId,
+              product: selectedProduct.name,
               amount: Number(editingOrder.amount) || 0,
+              notes: editingOrder.notes?.trim() || '',
             }
           : o,
       ),
@@ -366,6 +308,27 @@ export default function OrdersPage() {
     setModal(null)
     setSelectedOrder(null)
     setEditingOrder(null)
+  }
+
+  const handleProductSelect = (productId, formType) => {
+    const product = products.find((p) => p.id === productId)
+    if (!product) return
+
+    if (formType === 'add') {
+      setForm((f) => ({
+        ...f,
+        productId: productId,
+        product: product.name,
+        amount: product.price,
+      }))
+    } else if (formType === 'edit' && editingOrder) {
+      setEditingOrder((o) => ({
+        ...o,
+        productId: productId,
+        product: product.name,
+        amount: product.price,
+      }))
+    }
   }
 
   return (
@@ -551,12 +514,18 @@ export default function OrdersPage() {
               </Field>
 
               <Field label="Product">
-                <input
-                  value={form.product}
-                  onChange={(e) => setForm((f) => ({ ...f, product: e.target.value }))}
-                  placeholder="Product"
+                <select
+                  value={form.productId}
+                  onChange={(e) => handleProductSelect(e.target.value, 'add')}
                   className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
-                />
+                >
+                  <option value="">Select a product</option>
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} - {formatKes(p.price)}
+                    </option>
+                  ))}
+                </select>
               </Field>
 
               <Field label="Amount (KSh)">
@@ -583,6 +552,16 @@ export default function OrdersPage() {
                   ))}
                 </select>
               </Field>
+
+              <Field label="Notes (optional)" className="sm:col-span-2">
+                <textarea
+                  value={form.notes}
+                  onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+                  placeholder="Any special instructions or notes..."
+                  rows={3}
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
+                />
+              </Field>
             </div>
 
             <ModalActions onCancel={closeModal} submitText="Log order" />
@@ -599,6 +578,9 @@ export default function OrdersPage() {
             <DetailRow label="Product" value={selectedOrder.product} />
             <DetailRow label="Amount" value={formatKes(selectedOrder.amount)} />
             <DetailRow label="Date" value={selectedOrder.date} />
+            {selectedOrder.notes && (
+              <DetailRow label="Notes" value={selectedOrder.notes} />
+            )}
 
             <div>
               <p className="text-xs font-semibold" style={{ color: 'var(--color-text-soft)' }}>
@@ -642,11 +624,18 @@ export default function OrdersPage() {
               </Field>
 
               <Field label="Product">
-                <input
-                  value={editingOrder.product}
-                  onChange={(e) => setEditingOrder((o) => ({ ...o, product: e.target.value }))}
+                <select
+                  value={editingOrder.productId}
+                  onChange={(e) => handleProductSelect(e.target.value, 'edit')}
                   className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
-                />
+                >
+                  <option value="">Select a product</option>
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} - {formatKes(p.price)}
+                    </option>
+                  ))}
+                </select>
               </Field>
 
               <Field label="Amount (KSh)">
@@ -671,6 +660,16 @@ export default function OrdersPage() {
                     </option>
                   ))}
                 </select>
+              </Field>
+
+              <Field label="Notes (optional)" className="sm:col-span-2">
+                <textarea
+                  value={editingOrder.notes || ''}
+                  onChange={(e) => setEditingOrder((o) => ({ ...o, notes: e.target.value }))}
+                  placeholder="Any special instructions or notes..."
+                  rows={3}
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
+                />
               </Field>
             </div>
 
@@ -740,9 +739,9 @@ function ModalActions({ onCancel, submitText }) {
   )
 }
 
-function Field({ label, children }) {
+function Field({ label, children, className = '' }) {
   return (
-    <label className="block min-w-0">
+    <label className={`block min-w-0 ${className}`}>
       <span className="text-xs font-semibold" style={{ color: 'var(--color-text-soft)' }}>
         {label}
       </span>
