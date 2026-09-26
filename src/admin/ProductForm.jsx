@@ -4,7 +4,7 @@ import { X } from 'lucide-react'
 const BADGES = ['', 'Deal', 'New']
 
 // Larger inputs on mobile for easier typing + prevents iOS zoom (text-base = 16px)
-const inputClass = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2.5 sm:py-1.5 sm:px-2.5 text-base sm:text-sm outline-none transition-colors focus:border-orange-500 focus:ring-1 focus:ring-orange-500'
+const inputClass = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2.5 sm:py-1.5 sm:px-2.5 text-base sm:text-sm outline-none transition-colors focus:border-orange-500  focus:ring-orange-500'
 
 const CATEGORY_SPECS = {
   laptops: ['Processor', 'RAM', 'Storage', 'Display', 'Graphics', 'Battery', 'Ports', 'Operating System', 'Condition', 'Warranty'],
@@ -120,15 +120,15 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
   return (
     // Full-screen on mobile, centered modal on desktop
     <div className="fixed inset-0 z-[80] flex flex-col bg-black/40 backdrop-blur-sm sm:items-center sm:justify-center sm:p-4">
-      <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[94vh] sm:max-w-4xl sm:rounded-xl sm:border sm:border-gray-200 sm:shadow-2xl">
+      <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[94vh] sm:max-w-4xl sm:border sm:border-gray-200 sm:shadow-2xl">
 
         {/* Header - naturally stays at top */}
-        <div className="flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4 py-3 sm:px-5">
+        <div className="flex shrink-0 items-center justify-between border-b border-gray-200 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <h2 className="truncate text-sm font-semibold sm:text-base" style={{ color: 'var(--color-text)' }}>
+            <h2 className="truncate text-sm font-semibold sm:text-base">
               {isEdit ? 'Edit product' : 'Add product'}
             </h2>
-            <span className="shrink-0 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-medium text-orange-600 sm:text-[11px]">
+            <span className="shrink-0  px-2 py-0.5 text-[10px] font-medium text-orange-600 sm:text-[11px]">
               {currentCategoryName}
             </span>
           </div>
@@ -136,9 +136,9 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
             type="button" 
             onClick={onClose} 
             aria-label="Close" 
-            className="ml-2 shrink-0 rounded-md p-1.5 hover:bg-gray-100 sm:p-1"
+            className="ml-2 shrink-0  p-1.5  sm:p-1"
           >
-            <X className="h-5 w-5 cursor-pointer text-gray-500 hover:text-orange-600 sm:h-5 sm:w-5" />
+            <X className="h-6 w-6 font-semibold cursor-pointer hover:text-orange-600 sm:h-5 sm:w-5" />
           </button>
         </div>
 
@@ -148,7 +148,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
 
             {/* Basic Information */}
             <section>
-              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 sm:text-xs">
+              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wide  sm:text-xs">
                 Basic Information
               </h3>
 
@@ -233,11 +233,9 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
 
             {/* Full Specifications */}
             <section>
-              <h3 className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500 sm:text-xs">
+              <h3 className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide  sm:text-xs">
                 Full Specifications
-                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium normal-case text-gray-600">
-                  {specLabels.length} fields
-                </span>
+
               </h3>
 
               {specLabels.length > 0 ? (
@@ -288,7 +286,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
 function Field({ label, children }) {
   return (
     <label className="block min-w-0">
-      <span className="text-[11px] font-semibold text-gray-600 sm:text-xs">{label}</span>
+      <span className="text-[11px] font-semibold text-gray-700 sm:text-xs">{label}</span>
       {children}
     </label>
   )
