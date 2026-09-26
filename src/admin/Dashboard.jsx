@@ -490,11 +490,11 @@ export default function Dashboard() {
 
     
 {/* Top products + category breakdown */}
-<div className="grid gap-2 lg:grid-cols-3">
+<div className="grid gap-2 lg:grid-cols-2">
       {/* Top Selling Products */}
         <div
           className="min-w-0 border border-gray-200 p-2.5 sm:p-3"
-          style={{ backgroundColor: 'var(--color-paper-raised)' }}
+          
         >
           <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3">
             <div className="flex min-w-0 items-center gap-1.5">
@@ -581,6 +581,7 @@ export default function Dashboard() {
               ))}
             </div>
           </div>
+
         </div>
 
   {/* Products by Category */}
@@ -659,6 +660,7 @@ export default function Dashboard() {
         </div>
         </div>
       </div>
+
     </div>
 
           
