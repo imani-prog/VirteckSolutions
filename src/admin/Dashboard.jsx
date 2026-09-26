@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Package,
@@ -13,6 +13,8 @@ import {
   ListChecks,
   Plus,
   Star,
+  ChevronLeft,
+ChevronRight,
   ArrowRight,
   CreditCard, 
   BadgeDollarSign,
@@ -266,6 +268,8 @@ export default function Dashboard() {
     setShowAddProduct(false)
   }
 
+  const topProductsScrollRef = useRef(null)
+
   return (
     <div className="space-y-3">
       {/* Header + quick actions */}
@@ -492,97 +496,132 @@ export default function Dashboard() {
 {/* Top products + category breakdown */}
 <div className="grid gap-2 lg:grid-cols-2">
       {/* Top Selling Products */}
+<div
+  className="min-w-0 border border-gray-200 p-2.5 sm:p-3 scrollbar-none"
+>
+  <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3">
+    <div className="flex min-w-0 items-center gap-1.5">
+      <Star
+        className="h-4 w-4 shrink-0 sm:h-4.5 sm:w-4.5"
+        style={{ color: 'var(--color-signal)' }}
+      />
+
+      <h2
+        className="truncate text-xs font-semibold sm:text-sm"
+        style={{ color: 'var(--color-text)' }}
+      >
+        Top Selling Products
+      </h2>
+    </div>
+
+    {/* Navigation + View all */}
+    <div className="flex shrink-0 items-center gap-1.5">
+      {/* Left button */}
+      <button
+        type="button"
+        onClick={() => {
+          topProductsScrollRef.current?.scrollBy({
+            left: -180,
+            behavior: 'smooth',
+          })
+        }}
+        aria-label="Scroll products left"
+        className="flex h-6 w-6 items-center justify-center transition-colors font-semibold cursor-pointer hover:text-orange-600 sm:h-7 sm:w-7"
+      >
+        <ChevronLeft className="h-4.5 w-4.5" />
+      </button>
+
+      {/* Right button */}
+      <button
+        type="button"
+        onClick={() => {
+          topProductsScrollRef.current?.scrollBy({
+            left: 180,
+            behavior: 'smooth',
+          })
+        }}
+        aria-label="Scroll products right"
+        className="flex h-6 w-6 items-center justify-center font-semibold transition-colors cursor-pointer hover:text-orange-600 sm:h-7 sm:w-7"
+      >
+        <ChevronRight className="h-4.5 w-4.5 " />
+      </button>
+
+      {/* View all */}
+      <Link
+        to="/admin/products"
+        className="ml-0.5 flex items-center gap-0.5 text-[11px] font-medium hover:text-orange-600 hover:underline sm:text-sm"
+      >
+        View all
+        <ArrowRight className="h-2.5 w-2.5" />
+      </Link>
+    </div>
+  </div>
+
+  {/* Horizontal product cards */}
+  <div
+    ref={topProductsScrollRef}
+    className="-mx-0.5 overflow-x-auto px-0.5 pb-1 scrollbar-hide"
+  >
+    <div className="flex min-w-max gap-2 p-4 sm:gap-2.5">
+      {topProducts.slice(0, 5).map((p, i) => (
         <div
-          className="min-w-0 border border-gray-200 p-2.5 sm:p-3"
-          
+          key={p.id}
+          className="group w-28 shrink-0 overflow-hidden border border-gray-200 bg-gray-50 transition-colors hover:border-gray-300 xs:w-[120px] sm:w-36.25 md:w-40"
         >
-          <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3">
-            <div className="flex min-w-0 items-center gap-1.5">
-              <Star
-                className="h-4 w-4 shrink-0 sm:h-4.5 sm:w-4.5"
-                style={{ color: 'var(--color-signal)' }}
+          {/* Product image */}
+          <div className="relative flex h-19.5 items-center justify-center bg-gray-100 p-1.5 sm:h-22.5 sm:p-2 md:h-25">
+            {p.image ? (
+              <img
+                src={p.image}
+                alt={p.name}
+                className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105"
               />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <ImageOff className="h-6 w-6 text-gray-300 sm:h-7 sm:w-7" />
+              </div>
+            )}
 
-              <h2
-                className="truncate text-xs font-semibold sm:text-sm"
-                style={{ color: 'var(--color-text)' }}
-              >
-                Top Selling Products
-              </h2>
-            </div>
-
-            <Link
-              to="/admin/products"
-              className="flex shrink-0 items-center gap-0.5 text-[11px] font-medium hover:text-orange-600 hover:underline sm:text-sm"
+            {/* Ranking badge */}
+            <span
+              className="absolute left-1 top-1 flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold text-white sm:left-1.5 sm:top-1.5 sm:h-5 sm:w-5 sm:text-[9px]"
+              style={{ backgroundColor: 'var(--color-signal)' }}
             >
-              View all
-              <ArrowRight className="h-2.5 w-2.5" />
-            </Link>
+              {i + 1}
+            </span>
           </div>
 
-          {/* Horizontal product cards */}
-          <div className="-mx-0.5 overflow-x-auto px-0.5 pb-1 scrollbar-thin">
-            <div className="flex min-w-max gap-2 sm:gap-2.5 p-4">
-              {topProducts.slice(0, 5).map((p, i) => (
-                <div
-                  key={p.id}
-                  className="group w-28 shrink-0 overflow-hidden border border-gray-200 bg-gray-50 transition-colors hover:border-gray-300 xs:w-[120px] sm:w-36.25 md:w-40"
-                >
-                  {/* Product image */}
-                  <div className="relative flex h-19.5 items-center justify-center bg-gray-100 p-1.5 sm:h-22.5 sm:p-2 md:h-25">
-                    {p.image ? (
-                      <img
-                        src={p.image}
-                        alt={p.name}
-                        className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center">
-                        <ImageOff className="h-6 w-6 text-gray-300 sm:h-7 sm:w-7" />
-                      </div>
-                    )}
+          {/* Product information */}
+          <div className="px-1.5 py-1.5 sm:px-2 sm:py-2">
+            <p
+              className="h-7 overflow-hidden text-[10px] font-medium leading-3.5 sm:text-[11px]"
+              title={p.name}
+            >
+              {p.name}
+            </p>
 
-                    {/* Ranking badge */}
-                    <span
-                      className="absolute left-1 top-1 flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold text-white sm:left-1.5 sm:top-1.5 sm:h-5 sm:w-5 sm:text-[9px]"
-                      style={{ backgroundColor: 'var(--color-signal)' }}
-                    >
-                      {i + 1}
-                    </span>
-                  </div>
+            <p className="mt-1 text-[10px] text-gray-700 sm:text-xs">
+              {formatKes(p.price)}
+            </p>
 
-                  {/* Product information */}
-                  <div className="px-1.5 py-1.5 sm:px-2 sm:py-2">
-                    <p
-                      className="h-7 overflow-hidden text-[10px] font-medium leading-3.5 sm:text-[11px]"
-                      title={p.name}
-                    >
-                      {p.name}
-                    </p>
+            <div className="mt-1 flex items-center justify-between gap-1 sm:mt-1.5">
+              <span className="text-[10px] font-medium sm:text-xs">
+                Items Sold
+              </span>
 
-                    <p className="mt-1 text-[10px] text-gray-700 sm:text-xs">
-                      {formatKes(p.price)}
-                    </p>
-
-                    <div className="mt-1 flex items-center justify-between gap-1 sm:mt-1.5">
-                      <span className="text-[10px] font-medium sm:text-xs">
-                        Items Sold
-                      </span>
-
-                      <span
-                        className="text-[10px] font-bold sm:text-xs"
-                        style={{ color: 'var(--color-signal)' }}
-                      >
-                        ~{p.unitsSold}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
+              <span
+                className="text-[10px] font-bold sm:text-xs"
+                style={{ color: 'var(--color-signal)' }}
+              >
+                ~{p.unitsSold}
+              </span>
             </div>
           </div>
-
         </div>
+      ))}
+    </div>
+  </div>
+</div>
 
   {/* Products by Category */}
   <div className="min-w-0">

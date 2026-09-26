@@ -95,3 +95,13 @@
     border-color: var(--color-line);
   }
 }
+
+/* Hide horizontal scrollbars while keeping horizontal scrolling */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
