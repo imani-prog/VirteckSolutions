@@ -1,13 +1,100 @@
-import { useEffect, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  Pencil,
+  Trash2,
+  Plus,
+  Search,
+  ChevronUp,
+  ChevronDown,
+  Package,
+  AlertTriangle,
+  XCircle,
+  Filter,
+} from 'lucide-react'
 import { getProducts, saveProducts, getCategories } from './adminStore'
 import ProductForm from './ProductForm'
 import { formatKes } from '../config'
+
+const STOCK_FILTERS = [
+  { id: 'all', label: 'All stock' },
+  { id: 'in', label: 'In stock' },
+  { id: 'low', label: 'Low stock' },
+  { id: 'out', label: 'Out of stock' },
+]
+
+function getStock(product) {
+  const stock = product.stock ?? product.quantity ?? product.inventory
+  return typeof stock === 'number' ? stock : null
+}
+
+function getStockStatus(stock) {
+  if (stock === null) return null
+  if (stock <= 0) return 'out'
+  if (stock <= 5) return 'low'
+  return 'in'
+}
+
+function StockBadge({ stock }) {
+  const status = getStockStatus(stock)
+
+  if (status === null) {
+    return <span className="text-xs text-gray-400">—</span>
+  }
+
+  const styles = {
+    in: 'bg-green-50 text-green-700',
+    low: 'bg-orange-50 text-orange-700',
+    out: 'bg-red-50 text-red-700',
+  }
+
+  const labels = {
+    in: `${stock} in stock`,
+    low: `${stock} left`,
+    out: 'Out of stock',
+  }
+
+  return (
+    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${styles[status]}`}>
+      {labels[status]}
+    </span>
+  )
+}
+
+function StatCard({ icon: Icon, label, value, tone = 'default' }) {
+  const tones = {
+    default: { bg: 'bg-gray-100', text: 'text-gray-600' },
+    warning: { bg: 'bg-orange-50', text: 'text-orange-600' },
+    danger: { bg: 'bg-red-50', text: 'text-red-600' },
+  }
+  const t = tones[tone]
+
+  return (
+    <div
+      className="flex items-center gap-3 rounded-lg border border-gray-200 px-4 py-3"
+      style={{ backgroundColor: 'var(--color-paper-raised)' }}
+    >
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${t.bg} ${t.text}`}>
+        <Icon className="h-4.5 w-4.5" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>
+          {value}
+        </p>
+        <p className="truncate text-xs text-gray-400">{label}</p>
+      </div>
+    </div>
+  )
+}
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
   const [editing, setEditing] = useState(null) // null | 'new' | product
+
+  const [query, setQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('all')
+  const [stockFilter, setStockFilter] = useState('all')
+  const [sort, setSort] = useState({ key: 'name', direction: 'asc' })
 
   useEffect(() => {
     setProducts(getProducts())
@@ -30,14 +117,120 @@ export default function ProductsPage() {
     persist(products.filter((p) => p.id !== id))
   }
 
+  /* ------------------------------------------------------------
+   * Stats
+   * ------------------------------------------------------------ */
+  const stats = useMemo(() => {
+    let low = 0
+    let out = 0
+
+    products.forEach((p) => {
+      const status = getStockStatus(getStock(p))
+      if (status === 'low') low += 1
+      if (status === 'out') out += 1
+    })
+
+    return {
+      total: products.length,
+      categories: categories.length,
+      low,
+      out,
+    }
+  }, [products, categories])
+
+  /* ------------------------------------------------------------
+   * Filtering + sorting
+   * ------------------------------------------------------------ */
+  const filteredProducts = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase()
+
+    let list = products.filter((p) => {
+      if (categoryFilter !== 'all' && p.category !== categoryFilter) return false
+
+      if (stockFilter !== 'all') {
+        const status = getStockStatus(getStock(p))
+        if (stockFilter !== status) return false
+      }
+
+      if (!normalizedQuery) return true
+
+      const haystack = [p.name, p.brand, p.category, p.badge].filter(Boolean).join(' ').toLowerCase()
+      return haystack.includes(normalizedQuery)
+    })
+
+    list = [...list].sort((a, b) => {
+      let aVal
+      let bVal
+
+      if (sort.key === 'price') {
+        aVal = a.price ?? 0
+        bVal = b.price ?? 0
+      } else if (sort.key === 'stock') {
+        aVal = getStock(a) ?? -1
+        bVal = getStock(b) ?? -1
+      } else {
+        aVal = String(a[sort.key] || '').toLowerCase()
+        bVal = String(b[sort.key] || '').toLowerCase()
+      }
+
+      if (aVal < bVal) return sort.direction === 'asc' ? -1 : 1
+      if (aVal > bVal) return sort.direction === 'asc' ? 1 : -1
+      return 0
+    })
+
+    return list
+  }, [products, query, categoryFilter, stockFilter, sort])
+
+  const toggleSort = (key) => {
+    setSort((current) =>
+      current.key === key
+        ? { key, direction: current.direction === 'asc' ? 'desc' : 'asc' }
+        : { key, direction: 'asc' },
+    )
+  }
+
+  const SortHeader = ({ label, sortKey, align = 'left' }) => (
+    <th
+      className={`cursor-pointer select-none px-3 py-2.5 font-semibold text-gray-500 ${
+        align === 'right' ? 'text-right' : 'text-left'
+      }`}
+      onClick={() => toggleSort(sortKey)}
+    >
+      <span className={`inline-flex items-center gap-1 ${align === 'right' ? 'flex-row-reverse' : ''}`}>
+        {label}
+        {sort.key === sortKey &&
+          (sort.direction === 'asc' ? (
+            <ChevronUp className="h-3 w-3" />
+          ) : (
+            <ChevronDown className="h-3 w-3" />
+          ))}
+      </span>
+    </th>
+  )
+
+  const hasActiveFilters = query.trim() || categoryFilter !== 'all' || stockFilter !== 'all'
+
+  const clearFilters = () => {
+    setQuery('')
+    setCategoryFilter('all')
+    setStockFilter('all')
+  }
+
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <h1 className=" text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Products</h1>
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
+            Products
+          </h1>
+          <p className="mt-0.5 text-xs text-gray-400">Manage your catalog, pricing and stock levels</p>
+        </div>
+
         <button
           type="button"
           onClick={() => setEditing('new')}
-          className="flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-white"
+          className="flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
           style={{ backgroundColor: 'var(--color-signal)' }}
         >
           <Plus className="h-4 w-4" />
@@ -45,42 +238,151 @@ export default function ProductsPage() {
         </button>
       </div>
 
-      <div className="mt-5 overflow-x-auto border border-gray-300">
-        <table className="w-full min-w-160 text-left text-sm">
+      {/* Stat cards */}
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatCard icon={Package} label="Total products" value={stats.total} />
+        <StatCard icon={Filter} label="Categories" value={stats.categories} />
+        <StatCard icon={AlertTriangle} label="Low stock" value={stats.low} tone="warning" />
+        <StatCard icon={XCircle} label="Out of stock" value={stats.out} tone="danger" />
+      </div>
+
+      {/* Filters */}
+      <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <div className="relative flex-1 sm:max-w-xs">
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search products..."
+            className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+            style={{ color: 'var(--color-text)' }}
+          />
+        </div>
+
+        <select
+          value={categoryFilter}
+          onChange={(event) => setCategoryFilter(event.target.value)}
+          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs capitalize outline-none focus:border-orange-500"
+          style={{ color: 'var(--color-text)' }}
+        >
+          <option value="all">All categories</option>
+          {categories.map((category) => {
+            const name = typeof category === 'string' ? category : category.name
+            return (
+              <option key={name} value={name} className="capitalize">
+                {name}
+              </option>
+            )
+          })}
+        </select>
+
+        <select
+          value={stockFilter}
+          onChange={(event) => setStockFilter(event.target.value)}
+          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+          style={{ color: 'var(--color-text)' }}
+        >
+          {STOCK_FILTERS.map((filter) => (
+            <option key={filter.id} value={filter.id}>
+              {filter.label}
+            </option>
+          ))}
+        </select>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="text-xs font-medium text-orange-600 hover:underline"
+          >
+            Clear filters
+          </button>
+        )}
+
+        <span className="ml-auto text-[11px] text-gray-400">
+          {filteredProducts.length} of {products.length} products
+        </span>
+      </div>
+
+      {/* Table */}
+      <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
+        <table className="w-full min-w-160 text-left text-xs">
           <thead>
-            <tr className="border-b border-gray-300" style={{ backgroundColor: 'var(--color-gray-100)' }}>
-              <th className="px-4 py-3 font-semibold">Product</th>
-              <th className="px-4 py-3 font-semibold">Brand</th>
-              <th className="px-4 py-3 font-semibold">Category</th>
-              <th className="px-4 py-3 font-semibold">Price</th>
-              <th className="px-4 py-3 font-semibold">Badge</th>
-              <th className="px-4 py-3 font-semibold text-right">Actions</th>
+            <tr className="border-b border-gray-200" style={{ backgroundColor: 'var(--color-gray-100)' }}>
+              <SortHeader label="Product" sortKey="name" />
+              <SortHeader label="Brand" sortKey="brand" />
+              <SortHeader label="Category" sortKey="category" />
+              <SortHeader label="Price" sortKey="price" align="right" />
+              <SortHeader label="Stock" sortKey="stock" align="right" />
+              <th className="px-3 py-2.5 font-semibold text-gray-500">Badge</th>
+              <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Actions</th>
             </tr>
           </thead>
-          <tbody>
-            {products.map((p) => (
-              <tr key={p.id} className="border-b border-gray-200 last:border-0">
-                <td className="px-2 py-3">
-                  <p className="font-medium">{p.name}</p>
 
-                </td>
-                <td className="px-2 py-3">{p.brand}</td>
-                <td className="px-2 py-3 capitalize">{p.category}</td>
-                
-                <td className="px-2 py-3">{formatKes(p.price)}</td>
-                <td className="px-2 py-3">{p.badge || '—'}</td>
-                <td className="px-2 py-3">
-                  <div className="flex justify-end gap-2">
-                    <button type="button" onClick={() => setEditing(p)} aria-label="Edit">
-                      <Pencil className="h-4 w-4" style={{ color: 'var(--color-signal)' }} />
-                    </button>
-                    <button type="button" onClick={() => handleDelete(p.id)} aria-label="Delete">
-                      <Trash2 className="h-4 w-4 text-red-500" />
-                    </button>
-                  </div>
+          <tbody>
+            {filteredProducts.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="px-3 py-10 text-center">
+                  <Package className="mx-auto mb-2 h-6 w-6 text-gray-300" />
+                  <p className="text-xs font-medium text-gray-600">No products found</p>
+                  <p className="mt-0.5 text-[11px] text-gray-400">
+                    {products.length === 0
+                      ? 'Add your first product to get started'
+                      : 'Try adjusting your search or filters'}
+                  </p>
                 </td>
               </tr>
-            ))}
+            ) : (
+              filteredProducts.map((p) => {
+                const thumbnail = p.image || p.images?.[0] || p.thumbnail
+
+                return (
+                  <tr
+                    key={p.id}
+                    className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60"
+                  >
+                    <td className="px-3 py-2">
+                      <div className="flex items-center gap-2.5">
+                        {thumbnail ? (
+                          <img
+                            src={thumbnail}
+                            alt=""
+                            className="h-8 w-8 shrink-0 rounded-md border border-gray-200 object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-400">
+                            <Package className="h-3.5 w-3.5" />
+                          </span>
+                        )}
+                        <p className="truncate font-medium" style={{ color: 'var(--color-text)' }}>
+                          {p.name}
+                        </p>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 text-gray-600">{p.brand || '—'}</td>
+                    <td className="px-3 py-2 capitalize text-gray-600">{p.category || '—'}</td>
+                    <td className="px-3 py-2 text-right font-medium" style={{ color: 'var(--color-text)' }}>
+                      {formatKes(p.price)}
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      <StockBadge stock={getStock(p)} />
+                    </td>
+                    <td className="px-3 py-2 text-gray-500">{p.badge || '—'}</td>
+                    <td className="px-3 py-2">
+                      <div className="flex justify-end gap-2.5">
+                        <button type="button" onClick={() => setEditing(p)} aria-label="Edit">
+                          <Pencil className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+                        </button>
+                        <button type="button" onClick={() => handleDelete(p.id)} aria-label="Delete">
+                          <Trash2 className="h-3.5 w-3.5 text-red-500" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })
+            )}
           </tbody>
         </table>
       </div>
