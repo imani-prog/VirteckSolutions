@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { X } from 'lucide-react'
 
 const BADGES = ['', 'Deal', 'New']
-const inputClass = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm'
+const inputClass = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none transition-colors focus:border-orange-500'
 
 export default function ProductForm({ product, categories, onSave, onClose }) {
   const isEdit = Boolean(product)

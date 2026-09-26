@@ -39,7 +39,7 @@ function StockBadge({ stock }) {
   const status = getStockStatus(stock)
 
   if (status === null) {
-    return <span className="text-xs text-gray-400">—</span>
+    return <span className="text-xs text-gray-500">—</span>
   }
 
   const styles = {
@@ -81,7 +81,7 @@ function StatCard({ icon: Icon, label, value, tone = 'default' }) {
         <p className="text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>
           {value}
         </p>
-        <p className="truncate text-xs text-gray-400">{label}</p>
+        <p className="truncate text-sm font-medium text-gray-600">{label}</p>
       </div>
     </div>
   )
@@ -222,7 +222,7 @@ export default function ProductsPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="">
         <div>
           <h1 className="text-xl font-semibold sm:text-2xl">
             Products
@@ -230,15 +230,7 @@ export default function ProductsPage() {
          
         </div>
 
-        <button
-          type="button"
-          onClick={() => setEditing('new')}
-          className="flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
-          style={{ backgroundColor: 'var(--color-signal)' }}
-        >
-          <Plus className="h-4 w-4" />
-          Add product
-        </button>
+
       </div>
 
       {/* Stat cards */}
@@ -250,64 +242,144 @@ export default function ProductsPage() {
       </div>
 
       {/* Filters */}
-      <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
-        <div className="relative flex-1 sm:max-w-xs">
-          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search products..."
-            className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
-            style={{ color: 'var(--color-text)' }}
-          />
+      <div className="mt-5">
+        {/* Mobile layout */}
+        <div className="flex flex-col gap-2 sm:hidden">
+          {/* Search full width */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search products..."
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+              style={{ color: 'var(--color-text)' }}
+            />
+          </div>
+
+          {/* Dropdowns side by side */}
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs capitalize outline-none focus:border-orange-500"
+              style={{ color: 'var(--color-text)' }}
+            >
+              <option value="all">All categories</option>
+              {categories.map((category) => {
+                const name = typeof category === 'string' ? category : category.name
+                return (
+                  <option key={name} value={name} className="capitalize">
+                    {name}
+                  </option>
+                )
+              })}
+            </select>
+
+            <select
+              value={stockFilter}
+              onChange={(event) => setStockFilter(event.target.value)}
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              style={{ color: 'var(--color-text)' }}
+            >
+              {STOCK_FILTERS.map((filter) => (
+                <option key={filter.id} value={filter.id}>
+                  {filter.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Actions row */}
+          <div className="flex items-center justify-between gap-2">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-xs font-medium text-orange-600 hover:underline"
+              >
+                Clear filters
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setEditing('new')}
+              className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 sm:w-auto"
+              style={{ backgroundColor: 'var(--color-signal)' }}
+            >
+              <Plus className="h-4 w-4" />
+              Add product
+            </button>
+          </div>
         </div>
 
-        <select
-          value={categoryFilter}
-          onChange={(event) => setCategoryFilter(event.target.value)}
-          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs capitalize outline-none focus:border-orange-500"
-          style={{ color: 'var(--color-text)' }}
-        >
-          <option value="all">All categories</option>
-          {categories.map((category) => {
-            const name = typeof category === 'string' ? category : category.name
-            return (
-              <option key={name} value={name} className="capitalize">
-                {name}
+        {/* Desktop layout */}
+        <div className="hidden sm:flex sm:items-center sm:justify-end sm:gap-2.5">
+          <div className="relative sm:max-w-xs">
+            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search products..."
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+              style={{ color: 'var(--color-text)' }}
+            />
+          </div>
+
+          <select
+            value={categoryFilter}
+            onChange={(event) => setCategoryFilter(event.target.value)}
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs capitalize outline-none focus:border-orange-500"
+            style={{ color: 'var(--color-text)' }}
+          >
+            <option value="all">All categories</option>
+            {categories.map((category) => {
+              const name = typeof category === 'string' ? category : category.name
+              return (
+                <option key={name} value={name} className="capitalize">
+                  {name}
+                </option>
+              )
+            })}
+          </select>
+
+          <select
+            value={stockFilter}
+            onChange={(event) => setStockFilter(event.target.value)}
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+            style={{ color: 'var(--color-text)' }}
+          >
+            {STOCK_FILTERS.map((filter) => (
+              <option key={filter.id} value={filter.id}>
+                {filter.label}
               </option>
-            )
-          })}
-        </select>
+            ))}
+          </select>
 
-        <select
-          value={stockFilter}
-          onChange={(event) => setStockFilter(event.target.value)}
-          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
-          style={{ color: 'var(--color-text)' }}
-        >
-          {STOCK_FILTERS.map((filter) => (
-            <option key={filter.id} value={filter.id}>
-              {filter.label}
-            </option>
-          ))}
-        </select>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="whitespace-nowrap text-xs font-medium text-orange-600 hover:underline"
+            >
+              Clear filters
+            </button>
+          )}
 
-        {hasActiveFilters && (
           <button
             type="button"
-            onClick={clearFilters}
-            className="text-xs font-medium text-orange-600 hover:underline"
+            onClick={() => setEditing('new')}
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+            style={{ backgroundColor: 'var(--color-signal)' }}
           >
-            Clear filters
+            <Plus className="h-4 w-4" />
+            Add product
           </button>
-        )}
-
-        <span className="ml-auto text-[11px] text-gray-400">
-          {filteredProducts.length} of {products.length} products
-        </span>
+        </div>
       </div>
-
       {/* Table */}
       <div className="mt-4 overflow-x-auto border border-gray-200">
         <table className="w-full min-w-160 text-left text-xs">
