@@ -23,6 +23,7 @@ import {
   ChartSpline,
   ShoppingCartPlus,
   AlertCircle,
+  WalletCards,
   Zap,
   Clock,
   Target,
@@ -203,10 +204,10 @@ export default function Dashboard() {
     { label: 'Total Products', value: products.length, icon: Package, delta: '+3', trend: 'up' },
     { label: 'Categories', value: categories.length, icon: Tags, delta: 'stable', trend: 'neutral' },
     { label: 'Active Deals', value: deals, icon: Percent, delta: '+2', trend: 'up' },
-    { label: 'Orders (7d)', value: whatsappOrdersThisWeek, icon: MessageCircle, delta: '+18%', trend: 'up' },
+    { label: 'Orders (7d)', value: whatsappOrdersThisWeek, icon: ShoppingCartPlus, delta: '+18%', trend: 'up' },
     { label: 'Catalog Value', value: formatKes(inventoryValue), icon: Wallet, delta: '+12%', trend: 'up' },
     { label: 'Revenue', value: formatKes( 487650), icon: HandCoins, delta: '+8%', trend: 'up' },
-    { label: 'Profit', value: formatKes(  125000), icon: Zap, delta: '+5%', trend: 'up' },
+    { label: 'Profit', value: formatKes(  125000), icon: WalletCards, delta: '+5%', trend: 'up' },
     { label: 'Catalog Health', value: `${catalogCompletion}%`, icon: Boxes, delta: catalogCompletion >= 80 ? 'good' : 'needs work', trend: catalogCompletion >= 80 ? 'up' : 'down' },
   ]
 
@@ -275,16 +276,25 @@ export default function Dashboard() {
           <div key={label} className=" border border-gray-200 px-2.5 py-2 transition-colors hover:border-gray-300 hover:cursor-pointer" >
             <div className="flex items-center justify-between gap-1.5">
               <Icon className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
-              {trend === 'up' && <TrendingUp className="h-3 w-3 text-green-600" />}
-              {trend === 'down' && <TrendingDown className="h-3 w-3 text-red-600" />}
+              {trend === 'up' && <TrendingUp className="h-3.5 w-3.5 text-green-600" />}
+              {trend === 'down' && <TrendingDown className="h-3.5 w-3.5 text-red-600" />}
             </div>
+
+            <div className="">
+            <p className="truncate text-xs font-semibold text-gray-700">{label}</p>
             <p className="mt-1 truncate text-sm font-bold sm:text-base">{value}</p>
-            <p className="truncate text-xs font-medium text-gray-700">{label}</p>
+
             {delta && (
               <p className={`mt-0.5 truncate text-[10px] font-medium ${trend === 'up' ? 'text-green-600' : trend === 'down' ? 'text-red-600' : ''}`} style={trend === 'neutral' ? { color: 'var(--color-orange-500)' } : undefined}>
                 {delta}
               </p>
             )}
+
+
+            
+
+            </div>
+
           </div>
         ))}
       </div>
