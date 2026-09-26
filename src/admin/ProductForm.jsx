@@ -50,14 +50,14 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-80 flex items-center justify-center bg-black/40 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-gray-300 p-5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+    <div className="fixed inset-0 z-80 flex items-center justify-center bg-black/40 backdrop-blur p-4">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto border border-gray-200 p-5 bg-white">
         <div className="flex items-center justify-between">
           <h2 className=" text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
             {isEdit ? 'Edit product' : 'Add product'}
           </h2>
           <button type="button" onClick={onClose} aria-label="Close">
-            <X className="h-5 w-5" style={{ color: 'var(--color-text-soft)' }} />
+            <X className="h-6 w-6 font-semibold cursor-pointer hover:text-orange-600"/>
           </button>
         </div>
 
@@ -116,7 +116,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
 function Field({ label, children }) {
   return (
     <label className="block">
-      <span className="text-xs font-semibold" style={{ color: 'var(--color-text-soft)' }}>{label}</span>
+      <span className="text-xs font-semibold">{label}</span>
       {children}
     </label>
   )
