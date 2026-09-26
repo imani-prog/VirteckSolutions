@@ -2,12 +2,69 @@ import { useState } from 'react'
 import { X } from 'lucide-react'
 
 const BADGES = ['', 'Deal', 'New']
-const inputClass = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none transition-colors focus:border-orange-500'
+
+// Larger inputs on mobile for easier typing + prevents iOS zoom (text-base = 16px)
+const inputClass = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2.5 sm:py-1.5 sm:px-2.5 text-base sm:text-sm outline-none transition-colors focus:border-orange-500 focus:ring-1 focus:ring-orange-500'
+
+const CATEGORY_SPECS = {
+  laptops: ['Processor', 'RAM', 'Storage', 'Display', 'Graphics', 'Battery', 'Ports', 'Operating System', 'Condition', 'Warranty'],
+  smartphones: ['Processor', 'Storage', 'Display', 'Camera', 'Battery', 'Operating System', 'Condition', 'Warranty'],
+  audio: ['Battery Life', 'Connectivity', 'Design', 'Audio Features', 'Microphone', 'Controls', 'Water Resistance', 'Sound Modes', 'Power Output', 'Audio Channels', 'Dimensions', 'Condition', 'Warranty'],
+  'tv-appliances': ['Display', 'Smart OS', 'Connectivity', 'Audio', 'Dimensions', 'Condition', 'Warranty'],
+  accessories: ['Compatibility', 'Charging', 'Features', 'Design', 'Connectivity', 'Battery Life', 'Buttons', 'Capacity', 'Output', 'Input', 'Dimensions', 'Weight', 'Condition', 'Warranty'],
+}
+
+// Meaningful example placeholders for each specification field
+const SPEC_PLACEHOLDERS = {
+  'Processor': 'e.g., Intel Core i5-10310U, 10th Gen',
+  'RAM': 'e.g., 16GB DDR4',
+  'Storage': 'e.g., 512GB NVMe SSD',
+  'Display': 'e.g., 14" FHD (1920x1080)',
+  'Graphics': 'e.g., Intel UHD Graphics',
+  'Battery': 'e.g., Up to 8 hours',
+  'Battery Life': 'e.g., Up to 50 hours',
+  'Ports': 'e.g., 2x USB-A, 1x USB-C, HDMI',
+  'Operating System': 'e.g., Windows 11 Pro',
+  'Condition': 'e.g., UK-used, Grade A',
+  'Warranty': 'e.g., 3 months',
+  'Camera': 'e.g., Dual 12MP (Wide + Ultra Wide)',
+  'Connectivity': 'e.g., Bluetooth 5.2, Wi-Fi',
+  'Design': 'e.g., On-ear, foldable',
+  'Audio Features': 'e.g., 40mm driver, Extra Bass',
+  'Microphone': 'e.g., Built-in for calls',
+  'Controls': 'e.g., Buttons for playback and volume',
+  'Water Resistance': 'e.g., IPX5 rated',
+  'Sound Modes': 'e.g., Standard, Movie, Music, News',
+  'Power Output': 'e.g., Total 120W RMS',
+  'Audio Channels': 'e.g., 2.1 channel with subwoofer',
+  'Dimensions': 'e.g., 900mm x 60mm x 80mm',
+  'Smart OS': 'e.g., VIDAA U5.0 / Google TV',
+  'Audio': 'e.g., Dolby Audio, DTS Studio Sound',
+  'Compatibility': 'e.g., iPad models with USB-C port',
+  'Charging': 'e.g., USB-C, 15 min for 30 min use',
+  'Features': 'e.g., Tilt and pressure sensitivity',
+  'Buttons': 'e.g., Customizable buttons and scroll wheel',
+  'Capacity': 'e.g., 10,000mAh',
+  'Output': 'e.g., 5V/2.4A (max)',
+  'Input': 'e.g., 5V/2A',
+  'Weight': 'e.g., 180g',
+}
+
+const getSpecsForCategory = (categoryId, existingSpecs = {}) => {
+  const labels = CATEGORY_SPECS[categoryId] || []
+  const specs = {}
+  labels.forEach(label => {
+    specs[label] = existingSpecs[label] ?? ''
+  })
+  return specs
+}
 
 export default function ProductForm({ product, categories, onSave, onClose }) {
   const isEdit = Boolean(product)
+  const initialCategory = product?.category ?? categories[0]?.id ?? ''
+
   const [form, setForm] = useState(() => ({
-    category: product?.category ?? categories[0]?.id ?? '',
+    category: initialCategory,
     brand: product?.brand ?? '',
     name: product?.name ?? '',
     price: product?.price ?? '',
@@ -15,25 +72,33 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
     badge: product?.badge ?? '',
     image: product?.image ?? '',
     specs: product?.specs?.join(', ') ?? '',
-    fullSpecs: product?.fullSpecs
-      ? Object.entries(product.fullSpecs).map(([k, v]) => `${k}: ${v}`).join('\n')
-      : '',
+    fullSpecs: getSpecsForCategory(initialCategory, product?.fullSpecs || {}),
   }))
 
   const update = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
 
+  const handleCategoryChange = (e) => {
+    const newCategory = e.target.value
+    setForm((f) => ({
+      ...f,
+      category: newCategory,
+      fullSpecs: getSpecsForCategory(newCategory, f.fullSpecs),
+    }))
+  }
+
+  const updateSpec = (label) => (e) => {
+    setForm((f) => ({
+      ...f,
+      fullSpecs: { ...f.fullSpecs, [label]: e.target.value },
+    }))
+  }
+
   const handleSubmit = (e) => {
     e.preventDefault()
 
-    const fullSpecs = {}
-    form.fullSpecs
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .forEach((line) => {
-        const [label, ...rest] = line.split(':')
-        if (label && rest.length) fullSpecs[label.trim()] = rest.join(':').trim()
-      })
+    const cleanFullSpecs = Object.fromEntries(
+      Object.entries(form.fullSpecs).filter(([_, v]) => v && v.trim() !== '')
+    )
 
     onSave({
       id: isEdit ? product.id : `p${Date.now()}`,
@@ -45,69 +110,176 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
       badge: form.badge || undefined,
       image: form.image.trim() || undefined,
       specs: form.specs.split(',').map((s) => s.trim()).filter(Boolean),
-      fullSpecs: Object.keys(fullSpecs).length ? fullSpecs : undefined,
+      fullSpecs: Object.keys(cleanFullSpecs).length ? cleanFullSpecs : undefined,
     })
   }
 
+  const specLabels = CATEGORY_SPECS[form.category] || []
+  const currentCategoryName = categories.find(c => c.id === form.category)?.name || 'Category'
+
   return (
-    <div className="fixed inset-0 z-80 flex items-center justify-center bg-black/40 backdrop-blur p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto border border-gray-200 p-5 bg-white">
-        <div className="flex items-center justify-between">
-          <h2 className=" text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
-            {isEdit ? 'Edit product' : 'Add product'}
-          </h2>
-          <button type="button" onClick={onClose} aria-label="Close">
-            <X className="h-6 w-6 font-semibold cursor-pointer hover:text-orange-600"/>
+    // Full-screen on mobile, centered modal on desktop
+    <div className="fixed inset-0 z-[80] flex flex-col bg-black/40 backdrop-blur-sm sm:items-center sm:justify-center sm:p-4">
+      <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[94vh] sm:max-w-4xl sm:rounded-xl sm:border sm:border-gray-200 sm:shadow-2xl">
+
+        {/* Header - naturally stays at top */}
+        <div className="flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4 py-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <h2 className="truncate text-sm font-semibold sm:text-base" style={{ color: 'var(--color-text)' }}>
+              {isEdit ? 'Edit product' : 'Add product'}
+            </h2>
+            <span className="shrink-0 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-medium text-orange-600 sm:text-[11px]">
+              {currentCategoryName}
+            </span>
+          </div>
+          <button 
+            type="button" 
+            onClick={onClose} 
+            aria-label="Close" 
+            className="ml-2 shrink-0 rounded-md p-1.5 hover:bg-gray-100 sm:p-1"
+          >
+            <X className="h-5 w-5 cursor-pointer text-gray-500 hover:text-orange-600 sm:h-5 sm:w-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          <Field label="Category">
-            <select value={form.category} onChange={update('category')} className={inputClass} required>
-              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </Field>
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+          <form onSubmit={handleSubmit} id="product-form" className="space-y-5 pb-2">
 
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Brand">
-              <input value={form.brand} onChange={update('brand')} className={inputClass} required />
-            </Field>
-            <Field label="Badge">
-              <select value={form.badge} onChange={update('badge')} className={inputClass}>
-                {BADGES.map((b) => <option key={b} value={b}>{b || 'None'}</option>)}
-              </select>
-            </Field>
+            {/* Basic Information */}
+            <section>
+              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 sm:text-xs">
+                Basic Information
+              </h3>
+
+              {/* Single column on mobile, 2 on sm, 3 on lg */}
+              <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+                <Field label="Category">
+                  <select value={form.category} onChange={handleCategoryChange} className={inputClass} required>
+                    {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </Field>
+
+                <Field label="Product name">
+                  <input 
+                    value={form.name} 
+                    onChange={update('name')} 
+                    className={inputClass} 
+                    placeholder="e.g., MacBook Air M1"
+                    required 
+                  />
+                </Field>
+
+                <Field label="Brand">
+                  <input 
+                    value={form.brand} 
+                    onChange={update('brand')} 
+                    className={inputClass} 
+                    placeholder="e.g., Apple, HP, Samsung"
+                    required 
+                  />
+                </Field>
+
+                <Field label="Price (Ksh)">
+                  <input 
+                    type="number" 
+                    min="0" 
+                    value={form.price} 
+                    onChange={update('price')} 
+                    className={inputClass} 
+                    placeholder="e.g., 95000"
+                    required 
+                  />
+                </Field>
+
+                <Field label="Old price (optional)">
+                  <input 
+                    type="number" 
+                    min="0" 
+                    value={form.oldPrice} 
+                    onChange={update('oldPrice')} 
+                    className={inputClass} 
+                    placeholder="e.g., 105000"
+                  />
+                </Field>
+
+                <Field label="Badge">
+                  <select value={form.badge} onChange={update('badge')} className={inputClass}>
+                    {BADGES.map((b) => <option key={b} value={b}>{b || 'None'}</option>)}
+                  </select>
+                </Field>
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 gap-3">
+                <Field label="Image URL (Cloudinary)">
+                  <input 
+                    value={form.image} 
+                    onChange={update('image')} 
+                    className={inputClass} 
+                    placeholder="e.g., https://res.cloudinary.com/your-image.jpg"
+                  />
+                </Field>
+
+                <Field label="Short specs (comma-separated)">
+                  <input 
+                    value={form.specs} 
+                    onChange={update('specs')} 
+                    className={inputClass} 
+                    placeholder='e.g., 16GB RAM, 512GB SSD, 14" FHD'
+                  />
+                </Field>
+              </div>
+            </section>
+
+            {/* Full Specifications */}
+            <section>
+              <h3 className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500 sm:text-xs">
+                Full Specifications
+                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium normal-case text-gray-600">
+                  {specLabels.length} fields
+                </span>
+              </h3>
+
+              {specLabels.length > 0 ? (
+                <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {specLabels.map((label) => (
+                    <Field key={label} label={label}>
+                      <input
+                        value={form.fullSpecs[label] || ''}
+                        onChange={updateSpec(label)}
+                        className={inputClass}
+                        placeholder={SPEC_PLACEHOLDERS[label] || `e.g., ${label}`}
+                      />
+                    </Field>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500 italic">No predefined specifications for this category.</p>
+              )}
+            </section>
+          </form>
+        </div>
+
+        {/* Footer - naturally stays at bottom */}
+        <div className="shrink-0 border-t border-gray-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:pb-3">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full rounded-md border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 sm:w-auto sm:py-2"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="product-form"
+              className="w-full rounded-md px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 sm:w-auto sm:py-2"
+              style={{ backgroundColor: 'var(--color-signal)' }}
+            >
+              {isEdit ? 'Save changes' : 'Add product'}
+            </button>
           </div>
-
-          <Field label="Product name">
-            <input value={form.name} onChange={update('name')} className={inputClass} required />
-          </Field>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Price (Ksh)">
-              <input type="number" min="0" value={form.price} onChange={update('price')} className={inputClass} required />
-            </Field>
-            <Field label="Old price (optional)">
-              <input type="number" min="0" value={form.oldPrice} onChange={update('oldPrice')} className={inputClass} />
-            </Field>
-          </div>
-
-          <Field label="Image URL (Cloudinary)">
-            <input value={form.image} onChange={update('image')} className={inputClass} placeholder="https://res.cloudinary.com/..." />
-          </Field>
-
-          <Field label="Short specs (comma-separated)">
-            <input value={form.specs} onChange={update('specs')} className={inputClass} placeholder='16GB RAM, 512GB SSD, 14" FHD' />
-          </Field>
-
-          <Field label="Full specifications (one per line: Label: Value)">
-            <textarea value={form.fullSpecs} onChange={update('fullSpecs')} rows={4} className={inputClass} placeholder={'Processor: Intel Core i5\nRAM: 16GB DDR4'} />
-          </Field>
-
-          <button type="submit" className="w-full rounded-md py-2.5 text-sm font-medium text-white" style={{ backgroundColor: 'var(--color-signal)' }}>
-            {isEdit ? 'Save changes' : 'Add product'}
-          </button>
-        </form>
+        </div>
       </div>
     </div>
   )
@@ -115,8 +287,8 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
 
 function Field({ label, children }) {
   return (
-    <label className="block">
-      <span className="text-xs font-semibold">{label}</span>
+    <label className="block min-w-0">
+      <span className="text-[11px] font-semibold text-gray-600 sm:text-xs">{label}</span>
       {children}
     </label>
   )
