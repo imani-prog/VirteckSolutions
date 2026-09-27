@@ -22,7 +22,7 @@ export default function StatusContainer() {
 
       {/* Container - positioned top-right on desktop, bottom on mobile */}
       <div
-        className="pointer-events-none fixed z-[100] flex flex-col gap-2 p-4 sm:p-6 
+        className="pointer-events-none fixed z-100 flex flex-col gap-2 p-4 sm:p-6 
                    bottom-0 inset-x-0 sm:bottom-auto sm:top-0 sm:right-0 sm:left-auto sm:max-w-sm"
         aria-live="polite"
         aria-atomic="true"
