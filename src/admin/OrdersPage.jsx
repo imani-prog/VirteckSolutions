@@ -338,9 +338,7 @@ export default function OrdersPage() {
           <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
             Orders
           </h1>
-          <p className="mt-1 text-xs" style={{ color: 'var(--color-text-soft)' }}>
-            Orders history and management so far.
-          </p>
+
         </div>
 
         <button
