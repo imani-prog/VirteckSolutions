@@ -493,9 +493,6 @@ export default function FinancePage() {
         Finance
       </h1>
 
-      <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>
-        Revenue and payments confirmed through WhatsApp orders.
-      </p>
 
       {/* Overview stats */}
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
