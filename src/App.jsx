@@ -24,6 +24,7 @@ import InventoryPage from './admin/InventoryPage'
 import SettingsPage from './admin/SettingsPage'
 import { StatusProvider } from './components/status/StatusContext'
 import StatusContainer from './components/status/StatusContainer'
+import CategoryProductsPage from './admin/CategoryProductsPage'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 
@@ -112,6 +113,7 @@ export default function App() {
             <Route path="products" element={<ProductsPage />} />
             <Route path="categories" element={<CategoriesPage />} />
             <Route path="orders" element={<OrdersPage />} />
+            <Route path="categories/:categoryId" element={<CategoryProductsPage />} /> {/* NEW */}
             <Route path="finance" element={<FinancePage />} />
             <Route path="customers" element={<CustomersPage />} />
             <Route path="marketing" element={<MarketingPage />} />

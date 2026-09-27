@@ -1,20 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Trash2, Pencil, X, Search, Tags, Package, AlertTriangle } from 'lucide-react'
-import { getCategories, saveCategories, getProducts } from './adminStore'
+import { Plus, Trash2, Pencil, X, Search, Tags, Package, AlertTriangle, Eraser, MoreVertical } from 'lucide-react'
+import { getCategories, saveCategories, getProducts, saveProducts } from './adminStore'
+import { useStatus } from '../components/status/StatusContext'
+import ConfirmDialog from '../components/ConfirmDialog'
+import { Eye } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 function StatCard({ icon: Icon, iconClassName, value, label }) {
   return (
-    <div
-      className="rounded-lg border border-gray-200 p-3.5"
-      style={{ backgroundColor: 'var(--color-paper-raised)' }}
-    >
-      <Icon className={`h-4.5 w-4.5 ${iconClassName}`} />
-      <p className="mt-2.5 text-xl font-semibold" style={{ color: 'var(--color-text)' }}>
-        {value}
-      </p>
-      <p className="mt-0.5 text-[11px]" style={{ color: 'var(--color-text-soft)' }}>
-        {label}
-      </p>
+    <div className="inline-flex  gap-2.5 rounded-lg border border-gray-200 px-17 py-4">
+      <Icon className={`h-4 w-4 ${iconClassName}`} />
+      <div>
+        <p className="text-base font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>
+          {value}
+        </p>
+        <p className="text-[10px] leading-tight" style={{ color: 'var(--color-text-soft)' }}>
+          {label}
+        </p>
+      </div>
     </div>
   )
 }
@@ -55,41 +58,47 @@ function getCategoryName(category) {
   return typeof category === 'string' ? category : category.name
 }
 
-// Products store the category's id (see ProductForm's <select>), so this
-// is the key used everywhere counts are looked up.
 function getCategoryId(category) {
   return typeof category === 'string' ? category : category.id || category.name
 }
 
+
 export default function CategoriesPage() {
+  const { showSuccess, showError, showWarning } = useStatus()
+
+  const navigate = useNavigate()
+  
   const [categories, setCategories] = useState([])
   const [products, setProducts] = useState([])
   const [name, setName] = useState('')
   const [addError, setAddError] = useState('')
 
   const [query, setQuery] = useState('')
+  const [filterStatus, setFilterStatus] = useState('all') // all | inUse | empty
 
-  const [editModal, setEditModal] = useState(null) // category being edited, or null
+  const [editModal, setEditModal] = useState(null)
   const [editName, setEditName] = useState('')
   const [editError, setEditError] = useState('')
+
+  // Confirm dialogs
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [clearTarget, setClearTarget] = useState(null)
 
   useEffect(() => {
     setCategories(getCategories())
     setProducts(getProducts())
   }, [])
 
-  const persist = (list) => {
+  const persistCategories = (list) => {
     setCategories(list)
     saveCategories(list)
   }
 
-  /* ------------------------------------------------------------
-   * Product counts per category
-   * ------------------------------------------------------------
-   * Products store the category's id, not its display name (see
-   * ProductForm.jsx: <option value={c.id}>{c.name}</option>), so
-   * counts are keyed and looked up by id everywhere below.
-   */
+  const persistProducts = (list) => {
+    setProducts(list)
+    saveProducts(list)
+  }
+
   const productCounts = useMemo(() => {
     const counts = {}
     products.forEach((p) => {
@@ -108,9 +117,23 @@ export default function CategoriesPage() {
 
   const filteredCategories = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return categories
-    return categories.filter((c) => getCategoryName(c).toLowerCase().includes(q))
-  }, [categories, query])
+    
+    let list = categories
+    
+    // Apply status filter
+    if (filterStatus === 'inUse') {
+      list = list.filter((c) => (productCounts[getCategoryId(c)] || 0) > 0)
+    } else if (filterStatus === 'empty') {
+      list = list.filter((c) => (productCounts[getCategoryId(c)] || 0) === 0)
+    }
+    
+    // Apply search
+    if (q) {
+      list = list.filter((c) => getCategoryName(c).toLowerCase().includes(q))
+    }
+    
+    return list
+  }, [categories, query, filterStatus, productCounts])
 
   const nameExists = (value, excludeId = null) => {
     const normalized = value.trim().toLowerCase()
@@ -119,9 +142,6 @@ export default function CategoriesPage() {
     )
   }
 
-  /* ------------------------------------------------------------
-   * Add
-   * ------------------------------------------------------------ */
   const handleAdd = (e) => {
     e.preventDefault()
     const trimmed = name.trim()
@@ -134,14 +154,12 @@ export default function CategoriesPage() {
     }
 
     const id = trimmed.toLowerCase().replace(/\s+/g, '-')
-    persist([...categories, { id, name: trimmed, icon: 'accessory' }])
+    persistCategories([...categories, { id, name: trimmed, icon: 'accessory' }])
     setName('')
     setAddError('')
+    showSuccess(`"${trimmed}" category added successfully!`)
   }
 
-  /* ------------------------------------------------------------
-   * Edit / rename
-   * ------------------------------------------------------------ */
   const openEdit = (category) => {
     setEditModal(category)
     setEditName(getCategoryName(category))
@@ -166,7 +184,7 @@ export default function CategoriesPage() {
       return
     }
 
-    persist(
+    persistCategories(
       categories.map((c) =>
         getCategoryId(c) === categoryId
           ? typeof c === 'string'
@@ -176,44 +194,79 @@ export default function CategoriesPage() {
       ),
     )
 
+    showSuccess(`Category renamed to "${trimmed}"`)
     closeEdit()
   }
 
-  /* ------------------------------------------------------------
-   * Delete
-   * ------------------------------------------------------------ */
-  const handleDelete = (category) => {
-    const count = productCounts[getCategoryId(category)] || 0
+  // Delete category
+  const requestDelete = (category) => {
+    setDeleteTarget(category)
+  }
 
-    const message =
-      count > 0
-        ? `${count} product${count === 1 ? ' uses' : 's use'} this category. Delete it anyway?`
-        : 'Delete this category?'
+  const handleDeleteConfirm = () => {
+    if (!deleteTarget) return
 
-    if (!confirm(message)) return
+    const count = productCounts[getCategoryId(deleteTarget)] || 0
 
-    persist(categories.filter((c) => getCategoryId(c) !== getCategoryId(category)))
+    try {
+      persistCategories(categories.filter((c) => getCategoryId(c) !== getCategoryId(deleteTarget)))
+      showSuccess(`"${getCategoryName(deleteTarget)}" category deleted`)
+      
+      if (count > 0) {
+        showWarning(`${count} product(s) are now uncategorized`, { duration: 5000 })
+      }
+      
+      setDeleteTarget(null)
+    } catch (error) {
+      showError('Failed to delete category')
+    }
+  }
+
+  // Clear products from category
+  const requestClear = (category) => {
+    setClearTarget(category)
+  }
+
+  const handleClearConfirm = () => {
+    if (!clearTarget) return
+
+    const categoryId = getCategoryId(clearTarget)
+    const count = productCounts[categoryId] || 0
+
+    try {
+      const updatedProducts = products.filter((p) => p.category !== categoryId)
+      persistProducts(updatedProducts)
+      
+      showSuccess(`Cleared ${count} product(s) from "${getCategoryName(clearTarget)}"`)
+      setClearTarget(null)
+    } catch (error) {
+      showError('Failed to clear products')
+    }
   }
 
   return (
-    <div>
-      <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
-        Categories
-      </h1>
-      <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>
-        Organize your catalog into categories customers can browse.
-      </p>
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
+            Categories
+          </h1>
 
-      {/* Stat cards */}
-      <div className="mt-5 grid grid-cols-3 gap-3">
-        <StatCard icon={Tags} iconClassName="text-[color:var(--color-signal)]" value={stats.total} label="Total categories" />
+        </div>
+      </div>
+
+      {/* Compact stats - inline, not full width */}
+      <div className="flex flex-wrap gap-4">
+        <StatCard icon={Tags} iconClassName="text-[color:var(--color-signal)]" value={stats.total} label="Total" />
         <StatCard icon={Package} iconClassName="text-green-600" value={stats.inUse} label="In use" />
         <StatCard icon={AlertTriangle} iconClassName="text-amber-600" value={stats.empty} label="Empty" />
       </div>
 
-      {/* Add form */}
-      <form onSubmit={handleAdd} className="mt-5">
-        <div className="flex gap-2">
+      {/* Controls - right aligned */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+        {/* Add form */}
+        <form onSubmit={handleAdd} className="flex gap-2 sm:max-w-md">
           <input
             value={name}
             onChange={(e) => {
@@ -229,93 +282,153 @@ export default function CategoriesPage() {
             style={{ backgroundColor: 'var(--color-signal)' }}
           >
             <Plus className="h-4 w-4" />
-            Add
+            <span className="hidden sm:inline">Add</span>
           </button>
-        </div>
-        {addError && <p className="mt-1.5 text-xs font-medium text-red-600">{addError}</p>}
-      </form>
+        </form>
 
-      {/* Search */}
-      <div className="relative mt-4 max-w-xs">
-        <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search categories..."
-          className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+        {/* Search */}
+        <div className="relative sm:max-w-xs">
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search..."
+            className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+            style={{ color: 'var(--color-text)' }}
+          />
+        </div>
+
+        {/* Filter */}
+        <select
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value)}
+          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
           style={{ color: 'var(--color-text)' }}
-        />
+        >
+          <option value="all">All categories</option>
+          <option value="inUse">In use only</option>
+          <option value="empty">Empty only</option>
+        </select>
       </div>
 
-      {/* List */}
-      <div className="mt-4 overflow-hidden rounded-lg border border-gray-200">
-        {filteredCategories.length === 0 ? (
-          <div className="px-4 py-10 text-center">
-            <Tags className="mx-auto mb-2 h-6 w-6 text-gray-300" />
-            <p className="text-xs font-medium text-gray-600">No categories found</p>
-            <p className="mt-0.5 text-[11px] text-gray-400">
-              {categories.length === 0 ? 'Add your first category above' : 'Try a different search'}
-            </p>
-          </div>
-        ) : (
-          <ul className="divide-y divide-gray-100">
-            {filteredCategories.map((c) => {
-              const count = productCounts[getCategoryId(c)] || 0
+      {addError && <p className="text-xs font-medium text-red-600">{addError}</p>}
 
-              return (
-                <li
-                  key={getCategoryId(c)}
-                  className="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-gray-50/60"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
+      {/* Category cards grid */}
+      {filteredCategories.length === 0 ? (
+        <div className="rounded-lg border border-gray-200 px-4 py-10 text-center">
+          <Tags className="mx-auto mb-2 h-6 w-6 text-gray-300" />
+          <p className="text-xs font-medium text-gray-600">No categories found</p>
+          <p className="mt-0.5 text-[11px] text-gray-400">
+            {categories.length === 0 ? 'Add your first category above' : 'Try a different search or filter'}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {filteredCategories.map((c) => {
+            const count = productCounts[getCategoryId(c)] || 0
+            const categoryId = getCategoryId(c)
+            const categoryName = getCategoryName(c)
+
+            return (
+              <div
+                key={categoryId}
+                className="group relative rounded-lg border border-gray-200 p-4 transition-all hover:border-gray-300 hover:shadow-sm"
+                style={{ backgroundColor: 'var(--color-paper-raised)' }}
+              >
+                {/* Header */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
                     <span
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
                       style={{ backgroundColor: 'var(--color-paper)', color: 'var(--color-signal)' }}
                     >
-                      <Tags className="h-3.5 w-3.5" />
+                      <Tags className="h-5 w-5" />
                     </span>
-
                     <div className="min-w-0">
-                      <p className="truncate font-medium" style={{ color: 'var(--color-text)' }}>
-                        {getCategoryName(c)}
-                      </p>
+                      <h3 className="truncate text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+                        {categoryName}
+                      </h3>
                       <p className="text-[11px]" style={{ color: 'var(--color-text-soft)' }}>
-                        {count} product{count === 1 ? '' : 's'}
+                        ID: {categoryId}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-3">
-                    <span
-                      className="rounded-full px-2 py-0.5 text-[10px] font-medium"
-                      style={{
-                        backgroundColor: count > 0 ? '#DCFCE7' : '#F1F5F9',
-                        color: count > 0 ? '#16A34A' : '#64748B',
-                      }}
-                    >
-                      {count} in stock
-                    </span>
+                  {/* Status badge */}
+                  <span
+                    className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
+                    style={{
+                      backgroundColor: count > 0 ? '#DCFCE7' : '#F1F5F9',
+                      color: count > 0 ? '#16A34A' : '#64748B',
+                    }}
+                  >
+                    {count > 0 ? 'Active' : 'Empty'}
+                  </span>
+                </div>
 
-                    <button type="button" onClick={() => openEdit(c)} aria-label="Rename category">
-                      <Pencil className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-                    </button>
-                    <button type="button" onClick={() => handleDelete(c)} aria-label="Delete category">
-                      <Trash2 className="h-3.5 w-3.5 text-red-500" />
-                    </button>
+                {/* Stats */}
+                <div className="mt-4 flex items-center justify-between rounded-md bg-gray-50 px-3 py-2">
+                  <div>
+                    <p className="text-[10px] font-medium uppercase tracking-wide text-gray-500">
+                      Products
+                    </p>
+                    <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
+                      {count}
+                    </p>
                   </div>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
+                  <Package className="h-8 w-8 text-gray-300" />
+                </div>
 
-      <p className="mt-4 text-xs" style={{ color: 'var(--color-text-soft)' }}>
-        New categories use a generic icon by default; add a matching entry to <code>categoryIcon</code> in{' '}
-        <code>Icons.jsx</code> for a custom one.
-      </p>
+{/* Actions */}
+<div className="mt-4 flex gap-2">
+  <button
+    type="button"
+    onClick={() => navigate(`/admin/categories/${categoryId}`)}
+    className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-gray-300 px-3 py-2 text-xs font-medium transition-colors hover:bg-gray-50"
+    style={{ color: 'var(--color-text)' }}
+  >
+    <Eye className="h-3.5 w-3.5" />
+    View
+  </button>
+  
+  <button
+    type="button"
+    onClick={() => openEdit(c)}
+    className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-gray-300 px-3 py-2 text-xs font-medium transition-colors hover:bg-gray-50"
+    style={{ color: 'var(--color-text)' }}
+  >
+    <Pencil className="h-3.5 w-3.5" />
+    Rename
+  </button>
+  
+  {count > 0 && (
+    <button
+      type="button"
+      onClick={() => requestClear(c)}
+      className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-gray-300 px-3 py-2 text-xs font-medium transition-colors hover:bg-gray-50"
+      style={{ color: 'var(--color-text)' }}
+    >
+      <Eraser className="h-3.5 w-3.5" />
+      Clear
+    </button>
+  )}
+  
+  <button
+    type="button"
+    onClick={() => requestDelete(c)}
+    className="flex items-center justify-center rounded-md border border-gray-300 px-3 py-2 text-xs font-medium transition-colors hover:bg-red-50 hover:border-red-300"
+  >
+    <Trash2 className="h-3.5 w-3.5 text-red-500" />
+  </button>
+</div>
+              </div>
+            )
+          })}
+        </div>
+      )}
 
+      {/* Edit Modal */}
       {editModal && (
         <Modal title="Rename category" description="Update this category's display name." onClose={closeEdit}>
           <form onSubmit={handleEditSubmit}>
@@ -356,6 +469,42 @@ export default function CategoriesPage() {
           </form>
         </Modal>
       )}
+
+      {/* Delete Confirm Dialog */}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete category?"
+        message={
+          deleteTarget
+            ? `Are you sure you want to delete "${getCategoryName(deleteTarget)}"? ${
+                (productCounts[getCategoryId(deleteTarget)] || 0) > 0
+                  ? `${productCounts[getCategoryId(deleteTarget)]} product(s) will become uncategorized.`
+                  : 'This action cannot be undone.'
+              }`
+            : ''
+        }
+        confirmText="Delete category"
+        cancelText="Keep category"
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setDeleteTarget(null)}
+        type="danger"
+      />
+
+      {/* Clear Products Confirm Dialog */}
+      <ConfirmDialog
+        open={Boolean(clearTarget)}
+        title="Clear all products?"
+        message={
+          clearTarget
+            ? `This will remove all ${productCounts[getCategoryId(clearTarget)] || 0} product(s) from "${getCategoryName(clearTarget)}". The products will be permanently deleted.`
+            : ''
+        }
+        confirmText="Clear products"
+        cancelText="Cancel"
+        onConfirm={handleClearConfirm}
+        onCancel={() => setClearTarget(null)}
+        type="warning"
+      />
     </div>
   )
 }

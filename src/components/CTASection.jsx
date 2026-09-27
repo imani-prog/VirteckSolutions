@@ -65,7 +65,7 @@ export default function CTASection() {
 
   return (
     <section className="bg-white">
-      <div className="relative h-[220px] w-full overflow-hidden sm:h-[410px]">
+      <div className="relative h-55 w-full overflow-hidden sm:h-102.5">
         <iframe
           title="Virteck Solutions location map"
           src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3988.8183322193363!2d36.82049727591094!3d-1.2828254356242996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f11007ddf8623%3A0xe9900b24b88eef27!2sICONIC%20BUSINESS%20PLAZA!5e0!3m2!1sen!2ske!4v1788992511845!5m2!1sen!2ske"
