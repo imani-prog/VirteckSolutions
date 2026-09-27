@@ -155,9 +155,7 @@ export default function CustomersPage() {
       <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
         Customers
       </h1>
-      <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>
-        {usingFallback ? 'Sample customers shown until orders are logged.' : 'Built from customer names on your logged orders.'}
-      </p>
+
 
       {/* Stat cards */}
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
