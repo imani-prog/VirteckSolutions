@@ -129,9 +129,7 @@ export default function InventoryPage() {
       <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
         Inventory
       </h1>
-      <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>
-        Stock levels below are estimated for display until real inventory tracking is connected.
-      </p>
+
 
       {/* Stat cards */}
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
