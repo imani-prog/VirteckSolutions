@@ -249,7 +249,7 @@ export default function CategoriesPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
+          <h1 className="text-xl font-semibold sm:text-2xl">
             Categories
           </h1>
 
@@ -259,8 +259,8 @@ export default function CategoriesPage() {
       {/* Compact stats - inline, not full width */}
       <div className="flex flex-wrap gap-4">
         <StatCard icon={Tags} iconClassName="text-[color:var(--color-signal)]" value={stats.total} label="Total" />
-        <StatCard icon={Package} iconClassName="text-green-600" value={stats.inUse} label="In use" />
-        <StatCard icon={AlertTriangle} iconClassName="text-amber-600" value={stats.empty} label="Empty" />
+        <StatCard icon={Package} iconClassName="text-orange-600" value={stats.inUse} label="In use" />
+        <StatCard icon={AlertTriangle} iconClassName="text-orange-600" value={stats.empty} label="Empty" />
       </div>
 
       {/* Controls - right aligned */}
