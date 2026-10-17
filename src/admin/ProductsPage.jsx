@@ -50,7 +50,7 @@ function StockBadge({ stock }) {
   )
 }
 
-function StatCard({ icon: Icon, label, value, tone = 'default' }) {
+function StatCard({ icon: Icon, label, value, detail, tone = 'default' }) {
   const tones = {
     default: { bg: '', text: 'text-orange-600' },
     warning: { bg: '', text: 'text-orange-600' },
@@ -59,18 +59,18 @@ function StatCard({ icon: Icon, label, value, tone = 'default' }) {
   const t = tones[tone]
 
   return (
-    <div
-      className="flex items-center gap-7 border border-gray-200 px-0 py-3"
-
-    >
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center ${t.bg} ${t.text}`}>
-        <Icon className="h-4.5 w-4.5" />
+    <div className="flex min-w-0 items-center gap-3 border border-gray-200 px-3 py-2.5">
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center ${t.bg} ${t.text}`}>
+        <Icon className="h-4 w-4" />
       </span>
       <div className="min-w-0">
-        <p className="text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>
-          {value}
-        </p>
-        <p className="truncate text-sm font-medium text-gray-600">{label}</p>
+        <div className="flex items-baseline gap-1.5">
+          <p className="text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>
+            {value}
+          </p>
+          <p className="truncate text-xs font-medium text-gray-600">{label}</p>
+        </div>
+        <p className="mt-0.5 truncate text-[11px] text-gray-400">{detail}</p>
       </div>
     </div>
   )
@@ -113,9 +113,14 @@ export default function ProductsPage() {
   const stats = useMemo(() => {
     let low = 0
     let out = 0
+    let inStock = 0
+    let units = 0
 
     products.forEach((p) => {
-      const status = getStockStatus(getFallbackStock(p))
+      const stock = getFallbackStock(p)
+      const status = getStockStatus(stock)
+      units += stock
+      if (status === 'in') inStock += 1
       if (status === 'low') low += 1
       if (status === 'out') out += 1
     })
@@ -123,6 +128,8 @@ export default function ProductsPage() {
     return {
       total: products.length,
       categories: categories.length,
+      inStock,
+      units,
       low,
       out,
     }
@@ -224,10 +231,32 @@ export default function ProductsPage() {
 
       {/* Stat cards */}
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard icon={Package} label="Total products" value={stats.total} />
-        <StatCard icon={Filter} label="Categories" value={stats.categories} />
-        <StatCard icon={AlertTriangle} label="Low stock" value={stats.low} tone="warning" />
-        <StatCard icon={XCircle} label="Out of stock" value={stats.out} tone="danger" />
+        <StatCard
+          icon={Package}
+          label="products"
+          value={stats.total}
+          detail={`${stats.units} total units in inventory`}
+        />
+        <StatCard
+          icon={Filter}
+          label="categories"
+          value={stats.categories}
+          detail={`${stats.inStock} products comfortably stocked`}
+        />
+        <StatCard
+          icon={AlertTriangle}
+          label="low stock"
+          value={stats.low}
+          detail="5 or fewer units remaining"
+          tone="warning"
+        />
+        <StatCard
+          icon={XCircle}
+          label="out of stock"
+          value={stats.out}
+          detail={stats.out ? 'Requires immediate restocking' : 'All products have stock'}
+          tone="danger"
+        />
       </div>
 
       {/* Filters */}
