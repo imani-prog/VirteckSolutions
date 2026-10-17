@@ -60,6 +60,15 @@ export default function ProductDetailsPage() {
   const revenue = completed.reduce((sum, order) => sum + (Number(order.amount) || 0), 0)
   const average = completed.length ? revenue / completed.length : 0
   const sellThrough = stock + completed.length ? (completed.length / (stock + completed.length)) * 100 : 0
+  const inventoryValue = stock * Number(product.price || 0)
+  const discountAmount = product.oldPrice && product.oldPrice > product.price ? product.oldPrice - product.price : 0
+  const discountPercent = product.oldPrice && product.oldPrice > product.price
+    ? Math.round((discountAmount / product.oldPrice) * 100)
+    : 0
+  const orderStatusCounts = orders.reduce((counts, order) => {
+    counts[order.status] = (counts[order.status] || 0) + 1
+    return counts
+  }, {})
 
   return (
     <main className="-mx-4 w-[calc(100%+2rem)] flex-1 px-4 py-5 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6">
@@ -85,12 +94,6 @@ export default function ProductDetailsPage() {
               ) : <Package className="h-24 w-24 text-gray-300" />}
             </div>
             <p className="mt-2 text-center text-[11px] text-gray-400">Hover over the image to zoom and inspect product details.</p>
-            <div className="mt-5 grid grid-cols-2 gap-2 xl:grid-cols-4">
-              <Metric icon={Package} label="Current stock" value={stock} detail={getStockStatus(stock) === 'out' ? 'Out of stock' : `${getStockStatus(stock)} stock`} />
-              <Metric icon={TrendingUp} label="Units sold" value={completed.length} detail={`${orders.length} total orders`} />
-              <Metric icon={BarChart3} label="Revenue" value={formatKes(revenue)} detail="Completed orders" />
-              <Metric icon={CheckCircle2} label="Sell-through" value={`${sellThrough.toFixed(1)}%`} detail="Sold vs available" />
-            </div>
           </div>
 
           <div className="space-y-6 p-4 sm:p-6 lg:p-8">
@@ -105,12 +108,56 @@ export default function ProductDetailsPage() {
             </section>
 
             <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Sales and inventory performance</h3>
+              <div className="mt-2 grid grid-cols-2 gap-2 xl:grid-cols-4">
+                <Metric icon={Package} label="Current stock" value={stock} detail={getStockStatus(stock) === 'out' ? 'Out of stock' : `${getStockStatus(stock)} stock`} />
+                <Metric icon={TrendingUp} label="Units sold" value={completed.length} detail={`${orders.length} total orders`} />
+                <Metric icon={BarChart3} label="Revenue" value={formatKes(revenue)} detail="Completed orders" />
+                <Metric icon={CheckCircle2} label="Sell-through" value={`${sellThrough.toFixed(1)}%`} detail="Sold vs available" />
+              </div>
+            </section>
+
+            <section>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Product health</h3>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <Metric icon={Tag} label="Price position" value={product.oldPrice && product.price < product.oldPrice ? 'Discounted' : 'Standard'} detail={product.oldPrice ? `${formatKes(product.oldPrice)} previous price` : 'No previous price'} />
                 <Metric icon={CalendarDays} label="Order activity" value={orders.length ? `${orders.length} orders` : 'No orders'} detail={orders.length ? `Latest ${orders.at(-1).date}` : 'Awaiting first sale'} />
               </div>
             </section>
+
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Commercial snapshot</h3>
+              <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                <div className="border border-gray-200 p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Inventory value</p>
+                  <p className="mt-1 text-sm font-semibold text-gray-800">{formatKes(inventoryValue)}</p>
+                  <p className="mt-0.5 text-[11px] text-gray-500">{stock} units at catalog price</p>
+                </div>
+                <div className="border border-gray-200 p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Potential revenue</p>
+                  <p className="mt-1 text-sm font-semibold text-gray-800">{formatKes(inventoryValue + revenue)}</p>
+                  <p className="mt-0.5 text-[11px] text-gray-500">Stock value plus sales</p>
+                </div>
+                <div className="border border-gray-200 p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Customer savings</p>
+                  <p className="mt-1 text-sm font-semibold text-gray-800">{discountAmount ? formatKes(discountAmount) : '—'}</p>
+                  <p className="mt-0.5 text-[11px] text-gray-500">{discountPercent ? `${discountPercent}% below previous price` : 'No active discount'}</p>
+                </div>
+              </div>
+            </section>
+
+            {orders.length > 0 && (
+              <section>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Order pipeline</h3>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {Object.entries(orderStatusCounts).map(([status, count]) => (
+                    <span key={status} className="border border-gray-200 px-2.5 py-1.5 text-xs text-gray-600">
+                      <strong className="text-gray-800">{count}</strong> {status}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {product.specs?.length > 0 && <section><h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Highlights</h3><ul className="mt-2 grid gap-1.5 text-sm text-gray-700 sm:grid-cols-2">{product.specs.map((spec) => <li key={spec} className="rounded-md bg-gray-50 px-2.5 py-1.5">{spec}</li>)}</ul></section>}
 
