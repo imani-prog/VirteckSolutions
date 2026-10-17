@@ -453,11 +453,11 @@ export default function CategoryProductsPage() {
             <div className="p-5 space-y-4">
               {viewProduct.image ? (
                 <>
-                  <div className="flex max-h-[360px] items-center justify-center overflow-auto rounded-lg bg-gray-50 p-3">
+                  <div className="flex max-h-90 items-center justify-center overflow-auto rounded-lg bg-gray-50 p-3">
                     <img
                       src={viewProduct.image}
                       alt={viewProduct.name}
-                      className="max-h-[330px] max-w-full rounded-lg object-contain transition-transform"
+                      className="max-h-82.5 max-w-full rounded-lg object-contain transition-transform"
                       style={{ transform: `scale(${viewZoom})` }}
                     />
                   </div>

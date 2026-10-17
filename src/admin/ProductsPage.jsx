@@ -142,7 +142,7 @@ function ProductDetailsModal({ product, categories, onClose }) {
 
         <div className="grid min-h-0 overflow-y-auto lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
           <div className="border-b border-gray-200 p-4 sm:p-6 lg:border-b-0 lg:border-r">
-            <div className="flex h-72 items-center justify-center overflow-auto rounded-lg border border-gray-200 bg-gray-50 sm:h-[28rem]">
+            <div className="flex h-72 items-center justify-center overflow-auto rounded-lg border border-gray-200 bg-gray-50 sm:h-112">
               {image ? (
                 <img src={image} alt={product.name} className="max-h-full max-w-full object-contain transition-transform duration-200" style={{ transform: `scale(${zoom})` }} />
               ) : (

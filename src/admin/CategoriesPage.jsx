@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Trash2, Pencil, X, Search, Tags, Package, AlertTriangle, Eraser, Download, Wallet, CheckSquare, Eye, MoreHorizontal, LayoutGrid, List } from 'lucide-react'
+import { Plus, Trash2, Pencil, X, Search, Tags, Package, AlertTriangle, Eraser, Download, Wallet, Eye, MoreHorizontal, LayoutGrid, List } from 'lucide-react'
 import { getCategories, saveCategories, getProducts, saveProducts } from './adminStore'
 import { useStatus } from '../components/status/StatusContext'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -418,16 +418,11 @@ export default function CategoriesPage() {
         <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
           Categories
         </h1>
-        <p className="text-sm text-gray-500">
-          Organize your catalog and monitor category inventory at a glance.
-        </p>
+
       </div>
 
       <section aria-label="Category overview">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-gray-700">Overview</h2>
-          <span className="text-xs text-gray-400">{stats.total} categories</span>
-        </div>
+       
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard icon={Tags} iconClassName="text-[color:var(--color-signal)]" value={stats.total} label="Total categories" detail={`${stats.inUse} currently in use`} />
           <StatCard icon={Package} iconClassName="text-orange-600" value={stats.units} label="Inventory units" detail={`${stats.active} active products`} />
@@ -516,22 +511,21 @@ export default function CategoriesPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 p-3">
-        <button type="button" onClick={() => setSelectedIds(selectedIds.length === filteredCategories.length ? [] : filteredCategories.map(getCategoryId))} className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-orange-600">
-          <CheckSquare className="h-3.5 w-3.5" /> {selectedIds.length === filteredCategories.length && filteredCategories.length ? 'Deselect all' : 'Select all'}
-        </button>
-        <span className="text-xs font-medium text-gray-600">{selectedIds.length} selected</span>
-        <select value={bulkAction} onChange={(event) => setBulkAction(event.target.value)} className="h-8 rounded-md border border-gray-200 px-2 text-xs">
-          <option value="">Bulk action</option>
-          <option value="status">Change status</option>
-          <option value="delete">Delete selected</option>
-        </select>
-        {bulkAction === 'status' && <select value={bulkStatus} onChange={(event) => setBulkStatus(event.target.value)} className="h-8 rounded-md border border-gray-200 px-2 text-xs">
-          {Object.entries(PRODUCT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>}
-        <button type="button" disabled={!selectedIds.length || !bulkAction} onClick={handleBulkAction} className="rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white disabled:opacity-40">Apply</button>
-        {selectedIds.length > 0 && <button type="button" onClick={() => setSelectedIds([])} className="text-xs text-orange-600 hover:underline">Clear selection</button>}
-      </div>
+      {selectedIds.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-orange-200 bg-orange-50/50 p-3">
+          <span className="text-xs font-semibold text-orange-800">{selectedIds.length} selected</span>
+          <select value={bulkAction} onChange={(event) => setBulkAction(event.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs">
+            <option value="">Bulk action</option>
+            <option value="status">Change status</option>
+            <option value="delete">Delete selected</option>
+          </select>
+          {bulkAction === 'status' && <select value={bulkStatus} onChange={(event) => setBulkStatus(event.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs">
+            {Object.entries(PRODUCT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>}
+          <button type="button" disabled={!bulkAction} onClick={handleBulkAction} className="rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white disabled:opacity-40">Apply</button>
+          <button type="button" onClick={() => setSelectedIds([])} className="text-xs text-orange-700 hover:underline">Clear selection</button>
+        </div>
+      )}
 
       {addError && <p className="text-xs font-medium text-red-600">{addError}</p>}
 
@@ -546,7 +540,7 @@ export default function CategoriesPage() {
         </div>
       ) : viewMode === 'list' ? (
         <div className="overflow-x-auto rounded-lg border border-gray-200">
-          <table className="w-full min-w-[720px] text-left text-xs">
+          <table className="w-full min-w-180 text-left text-xs">
             <thead className="border-b border-gray-200 bg-gray-50">
               <tr>
                 <th className="w-10 px-3 py-2.5" />
