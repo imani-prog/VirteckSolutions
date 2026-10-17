@@ -543,7 +543,7 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 cursor-pointer hover:text-orange-600"
           >
             <Download className="h-3.5 w-3.5" />
             Export
@@ -551,7 +551,7 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={handleBulkDelete}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-red-200 bg-white px-2.5 text-xs font-medium text-red-600"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-red-200 bg-white px-2.5 text-xs font-medium text-red-600 cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Delete
@@ -559,7 +559,7 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={() => setSelectedIds([])}
-            className="ml-auto text-xs font-medium text-gray-500 hover:text-gray-800"
+            className="ml-auto text-xs font-medium hover:text-orange-700 hover:underline cursor-pointer"
           >
             Clear selection
           </button>
