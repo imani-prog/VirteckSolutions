@@ -21,6 +21,7 @@ import { formatKes } from '../config'
 import Pagination, { usePagination } from '../admin/Pagination'
 import { getFallbackStock, getStockStatus } from './stock'
 import { useStatus } from '../components/status/StatusContext'
+import ConfirmDialog from '../components/ConfirmDialog'
 
 const STOCK_FILTERS = [
   { id: 'all', label: 'All stock' },
@@ -125,6 +126,8 @@ export default function ProductsPage() {
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
   const [editing, setEditing] = useState(null) // null | 'new' | product
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [undoState, setUndoState] = useState(null)
   const [selectedIds, setSelectedIds] = useState([])
   const [bulkCategory, setBulkCategory] = useState('')
   const [bulkStock, setBulkStock] = useState('')
@@ -149,6 +152,12 @@ export default function ProductsPage() {
     setCategories(getCategories())
   }, [])
 
+  useEffect(() => {
+    if (!undoState) return undefined
+    const timer = setTimeout(() => setUndoState(null), 5000)
+    return () => clearTimeout(timer)
+  }, [undoState])
+
   const persist = (list) => {
     setProducts(list)
     saveProducts(list)
@@ -168,9 +177,8 @@ export default function ProductsPage() {
   }
 
   const handleDelete = (id) => {
-    if (!confirm('Delete this product?')) return
-    persist(products.filter((p) => p.id !== id))
-    setSelectedIds((current) => current.filter((selectedId) => selectedId !== id))
+    const product = products.find((item) => item.id === id)
+    if (product) setDeleteTarget({ type: 'single', products: [product] })
   }
 
   const handleBulkUpdate = (field, value) => {
@@ -199,11 +207,29 @@ export default function ProductsPage() {
   }
 
   const handleBulkDelete = () => {
-    if (!selectedIds.length || !confirm(`Delete ${selectedIds.length} selected products?`)) return
+    const productsToDelete = products.filter((product) => selectedIds.includes(product.id))
+    if (productsToDelete.length) setDeleteTarget({ type: 'bulk', products: productsToDelete })
+  }
 
-    persist(products.filter((product) => !selectedIds.includes(product.id)))
-    setSelectedIds([])
-    showSuccess(`Deleted ${selectedIds.length} product${selectedIds.length === 1 ? '' : 's'}`)
+  const confirmDelete = () => {
+    if (!deleteTarget) return
+    const deletedIds = new Set(deleteTarget.products.map((product) => product.id))
+    persist(products.filter((product) => !deletedIds.has(product.id)))
+    setSelectedIds((current) => current.filter((id) => !deletedIds.has(id)))
+    setUndoState({ deletedProducts: deleteTarget.products })
+    showSuccess(`Deleted ${deleteTarget.products.length} product${deleteTarget.products.length === 1 ? '' : 's'}`)
+    setDeleteTarget(null)
+  }
+
+  const undoDelete = () => {
+    if (!undoState) return
+    const restoredIds = new Set(undoState.deletedProducts.map((product) => product.id))
+    persist([
+      ...undoState.deletedProducts,
+      ...products.filter((product) => !restoredIds.has(product.id)),
+    ])
+    setUndoState(null)
+    showSuccess('Product deletion undone')
   }
 
   const handleExport = () => {
@@ -780,6 +806,19 @@ export default function ProductsPage() {
         )}
       </div>
 
+      {undoState && (
+        <div className="mt-3 flex items-center justify-between gap-3 border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-800">
+          <span>Products deleted successfully.</span>
+          <button
+            type="button"
+            onClick={undoDelete}
+            className="font-semibold text-green-700 underline hover:text-green-900"
+          >
+            Undo
+          </button>
+        </div>
+      )}
+
       {selectedIds.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2 border border-gray-200 px-3 py-2">
           <span className="mr-1 text-xs font-bold ">
@@ -1008,6 +1047,19 @@ export default function ProductsPage() {
           onClose={() => setEditing(null)}
         />
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title={deleteTarget?.type === 'bulk' ? 'Delete selected products?' : 'Delete product?'}
+        message={
+          deleteTarget?.type === 'bulk'
+            ? `This will permanently remove ${deleteTarget.products.length} selected products from the catalog.`
+            : `This will remove "${deleteTarget?.products[0]?.name}" from the catalog.`
+        }
+        confirmText="Delete"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }
