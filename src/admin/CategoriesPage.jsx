@@ -17,18 +17,18 @@ import {
 
 function StatCard({ icon: Icon, iconClassName, value, label, detail }) {
   return (
-    <div className="flex min-w-0 items-start gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3">
-      <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-orange-50 ${iconClassName}`}>
-        <Icon className="h-4 w-4" />
+    <div className="flex min-w-0 items-start gap-3 border border-gray-200 bg-white px-4 py-3">
+      <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center ${iconClassName}`}>
+        <Icon className="h-7 w-7" />
       </span>
       <div className="min-w-0">
         <p className="text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>
           {value}
         </p>
-        <p className="mt-0.5 text-xs font-medium leading-tight" style={{ color: 'var(--color-text-soft)' }}>
+        <p className="mt-0.5 text-xs font-medium leading-tight">
           {label}
         </p>
-        {detail && <p className="mt-1 text-[11px] leading-tight text-gray-400">{detail}</p>}
+        {detail && <p className="mt-1 text-[11px] leading-tight text-gray-500">{detail}</p>}
       </div>
     </div>
   )
@@ -40,7 +40,7 @@ function Modal({ title, description, onClose, children }) {
       <button type="button" aria-label="Close modal" onClick={onClose} className="absolute inset-0 bg-black/40" />
 
       <div
-        className="relative z-10 w-full max-w-md overflow-hidden rounded-xl border border-gray-300 shadow-xl"
+        className="relative z-10 w-full max-w-md overflow-hidden border border-gray-300 shadow-xl"
         style={{ backgroundColor: 'var(--color-paper-raised)' }}
       >
         <div className="flex items-start justify-between gap-4 border-b border-gray-200 p-5">
@@ -415,7 +415,7 @@ export default function CategoriesPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
+        <h1 className="text-xl font-semibold sm:text-2xl">
           Categories
         </h1>
 
@@ -431,12 +431,21 @@ export default function CategoriesPage() {
         </div>
       </section>
 
-      <section className="rounded-lg border border-gray-200 bg-white p-4" aria-label="Category tools">
+      <section className=" bg-white p-4" aria-label="Category tools">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3 xl:flex-nowrap">
             <div className="mr-auto min-w-36">
-              <h2 className="text-sm font-semibold text-gray-700">Manage categories</h2>
-              <p className="mt-0.5 text-xs text-gray-400">Create and organize your catalog.</p>
+            </div>
+              <div className="relative w-56 shrink-0">
+              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search categories..."
+                className="h-9 w-full rounded-md border border-gray-300 pl-8 pr-3 text-sm outline-none transition-colors focus:border-orange-500"
+                style={{ color: 'var(--color-text)' }}
+              />
             </div>
             <form onSubmit={handleAdd} className="flex shrink-0 gap-2">
               <input
@@ -451,45 +460,35 @@ export default function CategoriesPage() {
               />
               <button
                 type="submit"
-                className="flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                className="flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-white transition-opacity hover:opacity-90 cursor-pointer"
                 style={{ backgroundColor: 'var(--color-signal)' }}
               >
                 <Plus className="h-4 w-4" />
                 Add
               </button>
             </form>
-            <div className="relative w-56 shrink-0">
-              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search categories..."
-                className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-sm outline-none transition-colors focus:border-orange-500"
-                style={{ color: 'var(--color-text)' }}
-              />
-            </div>
+
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="h-9 w-36 shrink-0 rounded-md border border-gray-200 bg-transparent px-2.5 text-sm outline-none focus:border-orange-500"
+              className="h-9 w-36 shrink-0 rounded-md border border-gray-200 bg-transparent px-2.5 text-sm outline-none focus:border-orange-500 cursor-pointer"
               style={{ color: 'var(--color-text)' }}
             >
               <option value="all">All categories</option>
               <option value="inUse">In use only</option>
               <option value="empty">Empty only</option>
             </select>
-            <button type="button" onClick={() => setMoreFiltersOpen((open) => !open)} className="h-9 shrink-0 rounded-md border border-gray-200 px-3 text-xs font-medium hover:bg-gray-50">
+            <button type="button" onClick={() => setMoreFiltersOpen((open) => !open)} className="h-9 shrink-0 rounded-md border border-gray-200 px-3 text-xs font-medium hover:bg-gray-50 cursor-pointer">
           {moreFiltersOpen ? 'Hide options' : 'More options'}
             </button>
-            <button type="button" onClick={handleExport} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-gray-200 px-3 text-xs font-medium hover:bg-gray-50">
+            <button type="button" onClick={handleExport} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-gray-200 px-3 text-xs font-medium hover:bg-gray-50 cursor-pointer">
           <Download className="h-3.5 w-3.5" /> Export CSV
             </button>
             <div className="inline-flex h-9 shrink-0 rounded-md border border-gray-200 p-0.5" aria-label="Category layout">
-          <button type="button" onClick={() => setViewMode('cards')} className={`inline-flex items-center gap-1 rounded px-2 py-1.5 text-xs ${viewMode === 'cards' ? 'bg-orange-50 text-orange-700' : 'text-gray-500 hover:bg-gray-50'}`} aria-pressed={viewMode === 'cards'}>
+          <button type="button" onClick={() => setViewMode('cards')} className={`inline-flex items-center gap-1 hover:cursor-pointer rounded px-2 py-1.5 text-xs ${viewMode === 'cards' ? ' text-orange-700 font-semibold' : 'text-gray-500 hover:bg-gray-50'}`} aria-pressed={viewMode === 'cards'}>
             <LayoutGrid className="h-3.5 w-3.5" /> Cards
           </button>
-          <button type="button" onClick={() => setViewMode('list')} className={`inline-flex items-center gap-1 rounded px-2 py-1.5 text-xs ${viewMode === 'list' ? 'bg-orange-50 text-orange-700' : 'text-gray-500 hover:bg-gray-50'}`} aria-pressed={viewMode === 'list'}>
+          <button type="button" onClick={() => setViewMode('list')} className={`inline-flex items-center gap-1 hover:cursor-pointer rounded px-2 py-1.5 text-xs ${viewMode === 'list' ? 'text-orange-700 font-semibold' : 'text-gray-500 hover:bg-gray-50'}`} aria-pressed={viewMode === 'list'}>
             <List className="h-3.5 w-3.5" /> List
           </button>
             </div>
