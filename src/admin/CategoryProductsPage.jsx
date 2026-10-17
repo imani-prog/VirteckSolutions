@@ -153,7 +153,7 @@ export default function CategoryProductsPage() {
       <div className="space-y-4">
         <button
           onClick={() => navigate('/admin/categories')}
-          className="flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900"
+          className="flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-orange-600"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Categories
@@ -186,8 +186,8 @@ export default function CategoryProductsPage() {
         
         <button
           onClick={() => navigate('/admin/categories')}
-          className="flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-gray-50"
-          style={{ color: 'var(--color-text)' }}
+          className="flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium transition-colors hover:text-orange-500 cursor-pointer"
+          
         >
           <ArrowLeft className="h-4 w-4" />
           Back
@@ -195,19 +195,19 @@ export default function CategoryProductsPage() {
       </div>
 
       {/* Category Header */}
-      <div className="rounded-lg border border-gray-200 p-5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+      <div className="p-5">
         <div className="flex items-start gap-4">
           <div
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg"
-            style={{ backgroundColor: 'var(--color-paper)', color: 'var(--color-signal)' }}
+            style={{ color: 'var(--color-signal)' }}
           >
             <CategoryIcon className="h-6 w-6" />
           </div>
           <div className="flex-1">
-            <h1 className="text-xl font-semibold" style={{ color: 'var(--color-text)' }}>
+            <h1 className="text-xl font-semibold">
               {category.name}
             </h1>
-            <p className="mt-1 text-xs" style={{ color: 'var(--color-text-soft)' }}>
+            <p className="mt-1 text-xs text-gray-500">
               Category ID: {category.id} • {stats.total} product{stats.total !== 1 ? 's' : ''}
             </p>
           </div>
@@ -215,28 +215,28 @@ export default function CategoryProductsPage() {
 
         {/* Stats */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="rounded-md border border-gray-200 px-3 py-2">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-gray-500">Total</p>
+          <div className="border border-gray-200 px-3 py-2">
+            <p className="v font-medium tracking-wide text-gray-500">Total</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{stats.total}</p>
           </div>
-          <div className="rounded-md border border-gray-200 px-3 py-2">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-gray-500">Units</p>
+          <div className="border border-gray-200 px-3 py-2">
+            <p className="text-sm font-medium tracking-wide text-gray-500">Units</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{stats.units}</p>
           </div>
-          <div className="rounded-md border border-gray-200 px-3 py-2">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-red-600">At risk</p>
+          <div className="border border-gray-200 px-3 py-2">
+            <p className="text-sm font-medium tracking-wide text-red-600">At risk</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{formatCompactKes(stats.atRiskValue)}</p>
           </div>
-          <div className="rounded-md border border-gray-200 px-3 py-2">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-green-600">In Stock</p>
+          <div className="border border-gray-200 px-3 py-2">
+            <p className="text-sm font-medium tracking-wide text-green-600">In Stock</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{stats.inStock}</p>
           </div>
-          <div className="rounded-md border border-gray-200 px-3 py-2">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-amber-600">Low Stock</p>
+          <div className="border border-gray-200 px-3 py-2">
+            <p className="text-sm font-medium tracking-wide text-amber-600">Low Stock</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{stats.lowStock}</p>
           </div>
-          <div className="rounded-md border border-gray-200 px-3 py-2">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-gray-500">Value</p>
+          <div className="border border-gray-200 px-3 py-2">
+            <p className="text-sm font-medium tracking-wide text-gray-500">Value</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{formatKes(stats.totalValue)}</p>
           </div>
         </div>
@@ -268,11 +268,11 @@ export default function CategoryProductsPage() {
             <option value="low-stock">Low stock</option>
             <option value="out-of-stock">Out of stock</option>
           </select>
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs" style={{ color: 'var(--color-text)' }}>
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs focus:outline-none focus:border-orange-500" style={{ color: 'var(--color-text)' }}>
             <option value="all">All visibility</option>
             {Object.entries(PRODUCT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
-          <select value={sort} onChange={(event) => setSort(event.target.value)} className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs" style={{ color: 'var(--color-text)' }}>
+          <select value={sort} onChange={(event) => setSort(event.target.value)} className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs focus:outline-none focus:border-orange-500" style={{ color: 'var(--color-text)' }}>
             <option value="name">Sort: Name</option>
             <option value="price">Sort: Price</option>
             <option value="stock">Sort: Stock</option>
@@ -301,7 +301,7 @@ export default function CategoryProductsPage() {
 
       {/* Products Table */}
       {filteredProducts.length === 0 ? (
-        <div className="rounded-lg border border-gray-200 px-4 py-10 text-center">
+        <div className="border border-gray-200 px-4 py-10 text-center">
           <Package className="mx-auto mb-2 h-6 w-6 text-gray-300" />
           <p className="text-xs font-medium text-gray-600">
             {categoryProducts.length === 0 ? 'No products in this category' : 'No products match your filters'}
@@ -313,7 +313,7 @@ export default function CategoryProductsPage() {
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200">
+        <div className="overflow-x-auto border border-gray-200">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-gray-200" style={{ backgroundColor: 'var(--color-gray-100)' }}>
