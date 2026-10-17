@@ -56,6 +56,20 @@ function isRecentlyAdded(product) {
   return Number.isFinite(createdAt) && Date.now() - createdAt <= 30 * 24 * 60 * 60 * 1000
 }
 
+function timestampFor(product, field) {
+  const timestamp = new Date(product[field] || 0).getTime()
+  return Number.isFinite(timestamp) ? timestamp : 0
+}
+
+function formatUpdatedDate(product) {
+  const timestamp = timestampFor(product, 'updatedAt')
+  if (!timestamp) return 'Unknown'
+
+  const date = new Date(timestamp)
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+}
+
 function StockBadge({ stock }) {
   const status = getStockStatus(stock)
 
@@ -142,7 +156,14 @@ export default function ProductsPage() {
 
   const handleSave = (product) => {
     const exists = products.some((p) => p.id === product.id)
-    persist(exists ? products.map((p) => (p.id === product.id ? product : p)) : [product, ...products])
+    const now = new Date().toISOString()
+    const productWithDates = {
+      ...product,
+      createdAt: product.createdAt || now,
+      updatedAt: now,
+      stockUpdatedAt: product.stockUpdatedAt || now,
+    }
+    persist(exists ? products.map((p) => (p.id === product.id ? productWithDates : p)) : [productWithDates, ...products])
     setEditing(null)
   }
 
@@ -163,6 +184,8 @@ export default function ProductsPage() {
       if (!selectedIds.includes(product.id)) return product
       return {
         ...product,
+        updatedAt: new Date().toISOString(),
+        ...(field === 'stock' ? { stockUpdatedAt: new Date().toISOString() } : {}),
         [field]: field === 'stock' ? Number(value) : field === 'badge' && value === '__none' ? undefined : value,
       }
     })
@@ -300,6 +323,9 @@ export default function ProductsPage() {
       } else if (sort.key === 'stock') {
         aVal = getFallbackStock(a)
         bVal = getFallbackStock(b)
+      } else if (sort.key === 'createdAt' || sort.key === 'updatedAt' || sort.key === 'stockUpdatedAt') {
+        aVal = timestampFor(a, sort.key)
+        bVal = timestampFor(b, sort.key)
       } else {
         aVal = String(a[sort.key] || '').toLowerCase()
         bVal = String(b[sort.key] || '').toLowerCase()
@@ -729,6 +755,20 @@ export default function ProductsPage() {
               <option value="recent">Added in the last 30 days</option>
             </select>
 
+            <select
+              value={sort.key}
+              onChange={(event) => setSort({ key: event.target.value, direction: 'desc' })}
+              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              aria-label="Sort products by"
+            >
+              <option value="name">Sort by name</option>
+              <option value="createdAt">Date added</option>
+              <option value="updatedAt">Last updated</option>
+              <option value="stockUpdatedAt">Stock updated</option>
+              <option value="price">Price</option>
+              <option value="stock">Stock quantity</option>
+            </select>
+
             <button
               type="button"
               onClick={clearFilters}
@@ -853,6 +893,7 @@ export default function ProductsPage() {
             <col className="w-[11%]" />
             <col className="w-[13%]" />
             <col className="w-[13%]" />
+            <col className="w-[12%]" />
           </colgroup>
           <thead>
             <tr className="border-b border-gray-200" style={{ backgroundColor: 'var(--color-gray-100)' }}>
@@ -872,6 +913,7 @@ export default function ProductsPage() {
               <SortHeader label="Stock" sortKey="stock" align="right" />
               <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Badge</th>
               <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Visibility</th>
+              <SortHeader label="Updated" sortKey="updatedAt" align="right" />
               <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Actions</th>
             </tr>
           </thead>
@@ -879,7 +921,7 @@ export default function ProductsPage() {
           <tbody>
             {pagination.pageItems.length === 0 ? (
               <tr>
-                <td colSpan={9} className="px-3 py-10 text-center">
+                <td colSpan={10} className="px-3 py-10 text-center">
                   <Package className="mx-auto mb-2 h-6 w-6 text-gray-300" />
                   <p className="text-xs font-medium text-gray-600">No products found</p>
                   <p className="mt-0.5 text-[11px] text-gray-400">
@@ -937,6 +979,7 @@ export default function ProductsPage() {
                     <td className="truncate px-3 py-2 text-right text-gray-500">
                       {STATUS_LABELS[p.status || 'active']}
                     </td>
+                    <td className="px-3 py-2 text-right text-gray-500">{formatUpdatedDate(p)}</td>
                     <td className="px-3 py-2">
                       <div className="flex justify-end gap-2.5">
                         <button type="button" onClick={() => setEditing(p)} aria-label="Edit">

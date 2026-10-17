@@ -28,7 +28,17 @@ function save(key, value) {
   } catch {}
 }
 
-export const getProducts = () => load(KEYS.products, seedProducts)
+function normalizeProduct(product) {
+  const createdAt = product.createdAt || product.updatedAt || new Date().toISOString()
+  return {
+    ...product,
+    createdAt,
+    updatedAt: product.updatedAt || createdAt,
+    stockUpdatedAt: product.stockUpdatedAt || product.updatedAt || createdAt,
+  }
+}
+
+export const getProducts = () => load(KEYS.products, seedProducts).map(normalizeProduct)
 export const saveProducts = (list) => save(KEYS.products, list)
 
 export const getCategories = () => load(KEYS.categories, seedCategories)
