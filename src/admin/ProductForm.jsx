@@ -7,7 +7,7 @@ import { getFallbackStock } from './stock'
 
 const BADGES = ['', 'Deal', 'New']
 
-const inputClass = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2.5 sm:py-1.5 sm:px-2.5 text-base sm:text-sm outline-none transition-colors focus:border-orange-500 focus:ring-orange-500'
+const inputClass = 'mt-1 w-full border border-gray-300 px-3 py-2.5 sm:py-1.5 sm:px-2.5 text-base sm:text-sm outline-none transition-colors focus:border-orange-500 focus:ring-orange-500'
 
 const CATEGORY_SPECS = {
   laptops: ['Processor', 'RAM', 'Storage', 'Display', 'Graphics', 'Battery', 'Ports', 'Operating System', 'Condition', 'Warranty'],
@@ -187,7 +187,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
           <Save className="h-4 w-4" /> {isEdit ? 'Save changes' : 'Add product'}
         </button>
       </div>
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden border border-gray-200 bg-white">
 
         {/* Header */}
         <div className="flex shrink-0 items-center border-b border-gray-200 bg-white px-4 py-4 sm:px-6">
