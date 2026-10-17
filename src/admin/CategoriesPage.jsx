@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Trash2, Pencil, X, Search, Tags, Package, AlertTriangle, Eraser, Download, Wallet, CheckSquare, Eye } from 'lucide-react'
+import { Plus, Trash2, Pencil, X, Search, Tags, Package, AlertTriangle, Eraser, Download, Wallet, CheckSquare, Eye, MoreHorizontal, LayoutGrid, List } from 'lucide-react'
 import { getCategories, saveCategories, getProducts, saveProducts } from './adminStore'
 import { useStatus } from '../components/status/StatusContext'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -79,6 +79,8 @@ export default function CategoriesPage() {
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false)
   const [sort, setSort] = useState({ key: 'name', direction: 'asc' })
   const [selectedIds, setSelectedIds] = useState([])
+  const [openMenuId, setOpenMenuId] = useState(null)
+  const [viewMode, setViewMode] = useState('cards')
   const [bulkAction, setBulkAction] = useState('')
   const [bulkStatus, setBulkStatus] = useState('active')
   const [undoState, setUndoState] = useState(null)
@@ -358,6 +360,56 @@ export default function CategoriesPage() {
       showSuccess(`Exported ${source.length} categor${source.length === 1 ? 'y' : 'ies'}`)
   }
 
+  const renderCategoryActions = (category, compact = false) => {
+    const categoryId = getCategoryId(category)
+    const count = productCounts[categoryId] || 0
+    return (
+      <div className={`flex items-center gap-2 ${compact ? 'justify-end' : 'mt-4'}`}>
+        <button
+          type="button"
+          onClick={() => navigate(`/admin/categories/${categoryId}`)}
+          className="inline-flex items-center justify-center gap-1.5 rounded-md border border-gray-300 px-3 py-2 text-xs font-medium transition-colors hover:bg-gray-50"
+          style={{ color: 'var(--color-text)' }}
+        >
+          <Eye className="h-3.5 w-3.5" />
+          View
+        </button>
+        <button
+          type="button"
+          onClick={() => openEdit(category)}
+          className="inline-flex items-center justify-center gap-1.5 rounded-md border border-gray-300 px-3 py-2 text-xs font-medium transition-colors hover:bg-gray-50"
+          style={{ color: 'var(--color-text)' }}
+        >
+          <Pencil className="h-3.5 w-3.5" />
+          Rename
+        </button>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setOpenMenuId((current) => current === categoryId ? null : categoryId)}
+            className="rounded-md border border-gray-300 p-2 text-gray-600 transition-colors hover:bg-gray-50"
+            aria-label={`More actions for ${getCategoryName(category)}`}
+            aria-expanded={openMenuId === categoryId}
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </button>
+          {openMenuId === categoryId && (
+            <div className="absolute right-0 top-full z-20 mt-1 w-36 rounded-md border border-gray-200 bg-white p-1 shadow-lg">
+              {count > 0 && (
+                <button type="button" onClick={() => { setOpenMenuId(null); requestClear(category) }} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-50">
+                  <Eraser className="h-3.5 w-3.5" /> Clear products
+                </button>
+              )}
+              <button type="button" onClick={() => { setOpenMenuId(null); requestDelete(category) }} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-xs text-red-600 hover:bg-red-50">
+                <Trash2 className="h-3.5 w-3.5" /> Delete category
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -366,7 +418,6 @@ export default function CategoriesPage() {
           <h1 className="text-xl font-semibold sm:text-2xl">
             Categories
           </h1>
-
         </div>
       </div>
 
@@ -431,6 +482,14 @@ export default function CategoriesPage() {
         <button type="button" onClick={handleExport} className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 px-3 py-2 text-xs font-medium hover:bg-gray-50">
           <Download className="h-3.5 w-3.5" /> Export CSV
         </button>
+        <div className="inline-flex rounded-md border border-gray-200 p-0.5" aria-label="Category layout">
+          <button type="button" onClick={() => setViewMode('cards')} className={`inline-flex items-center gap-1 rounded px-2 py-1.5 text-xs ${viewMode === 'cards' ? 'bg-orange-50 text-orange-700' : 'text-gray-500 hover:bg-gray-50'}`} aria-pressed={viewMode === 'cards'}>
+            <LayoutGrid className="h-3.5 w-3.5" /> Cards
+          </button>
+          <button type="button" onClick={() => setViewMode('list')} className={`inline-flex items-center gap-1 rounded px-2 py-1.5 text-xs ${viewMode === 'list' ? 'bg-orange-50 text-orange-700' : 'text-gray-500 hover:bg-gray-50'}`} aria-pressed={viewMode === 'list'}>
+            <List className="h-3.5 w-3.5" /> List
+          </button>
+        </div>
         </div>
       </div>
 
@@ -476,6 +535,50 @@ export default function CategoriesPage() {
             {categories.length === 0 ? 'Add your first category above' : 'Try a different search or filter'}
           </p>
         </div>
+      ) : viewMode === 'list' ? (
+        <div className="overflow-x-auto rounded-lg border border-gray-200">
+          <table className="w-full min-w-[720px] text-left text-xs">
+            <thead className="border-b border-gray-200 bg-gray-50">
+              <tr>
+                <th className="w-10 px-3 py-2.5" />
+                <th className="px-3 py-2.5 font-semibold text-gray-500">Category</th>
+                <th className="px-3 py-2.5 font-semibold text-gray-500">Products</th>
+                <th className="px-3 py-2.5 font-semibold text-gray-500">Inventory value</th>
+                <th className="px-3 py-2.5 font-semibold text-gray-500">Status</th>
+                <th className="px-3 py-2.5 font-semibold text-gray-500">Updated</th>
+                <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredCategories.map((category) => {
+                const categoryId = getCategoryId(category)
+                const count = productCounts[categoryId] || 0
+                const inventory = getInventoryStats(products.filter((product) => product.category === categoryId))
+                return (
+                  <tr key={categoryId} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60">
+                    <td className="px-3 py-3">
+                      <input type="checkbox" checked={selectedIds.includes(categoryId)} onChange={() => toggleSelection(categoryId)} aria-label={`Select ${getCategoryName(category)}`} className="accent-orange-600" />
+                    </td>
+                    <td className="px-3 py-3">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-orange-50 text-orange-600"><Tags className="h-4 w-4" /></span>
+                        <div>
+                          <p className="font-semibold" style={{ color: 'var(--color-text)' }}>{getCategoryName(category)}</p>
+                          <p className="text-[10px] text-gray-400">ID: {categoryId}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-3 py-3 font-medium" style={{ color: 'var(--color-text)' }}>{count}</td>
+                    <td className="px-3 py-3 font-medium" style={{ color: 'var(--color-text)' }}>{formatCompactKes(inventory.value)}</td>
+                    <td className="px-3 py-3"><span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-600">{count ? 'In use' : 'Empty'}</span></td>
+                    <td className="whitespace-nowrap px-3 py-3 text-[10px] text-gray-500">{formatProductTimestamp(category)}</td>
+                    <td className="px-3 py-3">{renderCategoryActions(category, true)}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredCategories.map((c) => {
@@ -489,7 +592,7 @@ export default function CategoriesPage() {
                 className="group relative rounded-lg border border-gray-200 p-4 transition-all hover:border-gray-300 hover:shadow-sm"
                 style={{ backgroundColor: 'var(--color-paper-raised)' }}
               >
-                <label className="absolute right-3 top-3 z-10 flex items-center gap-1 text-[10px] text-gray-500">
+                <label className="flex shrink-0 items-center" title={`Select ${categoryName}`}>
                   <input
                     type="checkbox"
                     checked={selectedIds.includes(categoryId)}
@@ -497,10 +600,9 @@ export default function CategoriesPage() {
                     aria-label={`Select ${categoryName}`}
                     className="accent-orange-600"
                   />
-                  Select
                 </label>
                 {/* Header */}
-                <div className="flex items-start justify-between gap-2 pr-16">
+                <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <span
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
@@ -518,7 +620,7 @@ export default function CategoriesPage() {
                     </div>
                   </div>
 
-                  {/* Status badge */}
+                    {/* Status badge */}
                   <span
                     className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
                     style={{
@@ -552,48 +654,7 @@ export default function CategoriesPage() {
                   <p>Updated: {formatProductTimestamp(c)}</p>
                 </div>
 
-{/* Actions */}
-<div className="mt-4 flex gap-2">
-  <button
-    type="button"
-    onClick={() => navigate(`/admin/categories/${categoryId}`)}
-    className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-gray-300 px-3 py-2 text-xs font-medium transition-colors hover:bg-gray-50"
-    style={{ color: 'var(--color-text)' }}
-  >
-    <Eye className="h-3.5 w-3.5" />
-    View
-  </button>
-  
-  <button
-    type="button"
-    onClick={() => openEdit(c)}
-    className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-gray-300 px-3 py-2 text-xs font-medium transition-colors hover:bg-gray-50"
-    style={{ color: 'var(--color-text)' }}
-  >
-    <Pencil className="h-3.5 w-3.5" />
-    Rename
-  </button>
-  
-  {count > 0 && (
-    <button
-      type="button"
-      onClick={() => requestClear(c)}
-      className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-gray-300 px-3 py-2 text-xs font-medium transition-colors hover:bg-gray-50"
-      style={{ color: 'var(--color-text)' }}
-    >
-      <Eraser className="h-3.5 w-3.5" />
-      Clear
-    </button>
-  )}
-  
-  <button
-    type="button"
-    onClick={() => requestDelete(c)}
-    className="flex items-center justify-center rounded-md border border-gray-300 px-3 py-2 text-xs font-medium transition-colors hover:bg-red-50 hover:border-red-300"
-  >
-    <Trash2 className="h-3.5 w-3.5 text-red-500" />
-  </button>
-</div>
+                {renderCategoryActions(c)}
               </div>
             )
           })}
