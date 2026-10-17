@@ -234,8 +234,9 @@ export default function InventoryPage() {
             <span className="ml-auto text-[11px] text-gray-400">{filtered.length} of {inventory.length} products</span>
           </div>
           <div className="mt-3 grid gap-3 border border-gray-200 bg-gray-50 p-3 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.42fr)]">
-            <div className="min-w-0 overflow-x-auto border border-gray-200 bg-white">
-              <table className="w-full min-w-[560px] table-fixed text-left text-[10px]">
+            <div className="min-w-0 border border-gray-200 bg-white">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[560px] table-fixed text-left text-[10px]">
                 <colgroup>
                   <col className="w-[4%]" />
                   <col className="w-[23%]" />
@@ -262,7 +263,11 @@ export default function InventoryPage() {
                     </tr>
                   })}
                 </tbody>
-              </table>
+                </table>
+              </div>
+              <div className="px-3 pb-3 pt-1">
+                <Pagination {...pagination} itemLabel="products" />
+              </div>
             </div>
             <aside className="border border-gray-200 bg-white p-3">
               <section>
@@ -291,7 +296,6 @@ export default function InventoryPage() {
               </section>
             </aside>
           </div>
-          <Pagination {...pagination} itemLabel="products" />
         </section>
 
         <aside className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
