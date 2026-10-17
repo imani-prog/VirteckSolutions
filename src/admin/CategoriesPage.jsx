@@ -530,7 +530,7 @@ export default function CategoriesPage() {
 
       {/* Category cards grid */}
       {filteredCategories.length === 0 ? (
-        <div className="rounded-lg border border-gray-200 px-4 py-10 text-center">
+        <div className="border border-gray-200 px-4 py-10 text-center">
           <Tags className="mx-auto mb-2 h-6 w-6 text-gray-300" />
           <p className="text-xs font-medium text-gray-600">No categories found</p>
           <p className="mt-0.5 text-[11px] text-gray-400">
@@ -591,7 +591,7 @@ export default function CategoriesPage() {
             return (
               <div
                 key={categoryId}
-                className="group relative rounded-lg border border-gray-200 p-4 transition-all hover:border-gray-300 hover:shadow-sm"
+                className="group relative border border-gray-200 p-4 transition-all hover:border-gray-300 hover:shadow-sm"
                 style={{ backgroundColor: 'var(--color-paper-raised)' }}
               >
                 {/* Header */}
@@ -607,16 +607,16 @@ export default function CategoriesPage() {
                       />
                     </label>
                     <span
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-                      style={{ backgroundColor: 'var(--color-paper)', color: 'var(--color-signal)' }}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center"
+                      style={{ color: 'var(--color-signal)' }}
                     >
-                      <Tags className="h-5 w-5" />
+                      <Tags className="h-6 w-6" />
                     </span>
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+                      <h3 className="truncate text-sm font-semibold">
                         {categoryName}
                       </h3>
-                      <p className="text-[11px]" style={{ color: 'var(--color-text-soft)' }}>
+                      <p className="text-[11px] text-gray-500">
                         ID: {categoryId}
                       </p>
                     </div>
@@ -626,7 +626,7 @@ export default function CategoriesPage() {
                   <span
                     className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
                     style={{
-                      backgroundColor: count > 0 ? '#DCFCE7' : '#F1F5F9',
+                      
                       color: count > 0 ? '#16A34A' : '#64748B',
                     }}
                   >
