@@ -60,7 +60,6 @@ export default function InventoryPage() {
   const [selectedIds, setSelectedIds] = useState([])
   const [adjustment, setAdjustment] = useState({ productId: '', type: 'restock', quantity: '', note: '' })
   const [bulkQuantity, setBulkQuantity] = useState('')
-  const [showHistory, setShowHistory] = useState(false)
 
   const inventory = useMemo(() => products.map((product) => ({
     ...product,
@@ -180,9 +179,6 @@ export default function InventoryPage() {
           <h1 className="text-xl font-semibold text-gray-800 sm:text-2xl">Inventory control</h1>
           <p className="mt-1 text-xs text-gray-500">Monitor stock health, record movements, and keep replenishment decisions visible.</p>
         </div>
-        <button type="button" onClick={() => setShowHistory((value) => !value)} className="inline-flex items-center gap-2 border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:border-orange-500 hover:text-orange-600">
-          <History className="h-3.5 w-3.5" /> {showHistory ? 'Hide audit history' : 'View audit history'}
-        </button>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -229,7 +225,7 @@ export default function InventoryPage() {
         </section>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
+      <div>
         <section>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 sm:max-w-xs"><Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search inventory..." className="h-9 w-full border border-gray-200 pl-8 pr-3 text-xs outline-none focus:border-orange-500" /></div>
@@ -237,30 +233,68 @@ export default function InventoryPage() {
             <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-9 border border-gray-200 px-2 text-xs">{STATUS_FILTERS.map((filter) => <option key={filter.id} value={filter.id}>{filter.label}</option>)}</select>
             <span className="ml-auto text-[11px] text-gray-400">{filtered.length} of {inventory.length} products</span>
           </div>
-          <div className="mt-3 overflow-x-auto border border-gray-200 bg-white">
-            <table className="w-full min-w-[850px] text-left text-xs">
-              <thead><tr className="border-b border-gray-200 bg-gray-50"><th className="w-10 px-3 py-2.5"><input type="checkbox" checked={pagination.pageItems.length > 0 && pagination.pageItems.every((product) => selectedIds.includes(product.id))} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...new Set([...current, ...pagination.pageItems.map((product) => product.id)])] : current.filter((id) => !pagination.pageItems.some((product) => product.id === id)))} /></th><SortHeader label="Product" sortKey="name" /><SortHeader label="Category" sortKey="category" /><SortHeader label="On hand" sortKey="stock" align="right" /><SortHeader label="Reorder at" sortKey="reorderThreshold" align="right" /><SortHeader label="Value" sortKey="value" align="right" /><th className="px-3 py-2.5 font-semibold text-gray-500">Status</th><th className="px-3 py-2.5 font-semibold text-gray-500">Last changed</th></tr></thead>
-              <tbody>
-                {pagination.pageItems.map((product) => {
-                  const status = statusFor(product.stock, product.reorderThreshold)
-                  return <tr key={product.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60">
-                    <td className="px-3 py-2"><input type="checkbox" checked={selectedIds.includes(product.id)} onChange={() => setSelectedIds((current) => current.includes(product.id) ? current.filter((id) => id !== product.id) : [...current, product.id])} /></td>
-                    <td className="px-3 py-2 font-medium text-gray-800">{product.name}</td>
-                    <td className="px-3 py-2 text-gray-600">{getProductCategoryName(product, categories)}</td>
-                    <td className="px-3 py-2 text-right text-gray-700">{product.stock}</td>
-                    <td className="px-3 py-2 text-right"><input type="number" min="0" value={product.reorderThreshold} onChange={(event) => updateThreshold(product.id, event.target.value)} className="w-14 border border-gray-200 px-1.5 py-1 text-right text-xs text-gray-600" aria-label={`Reorder threshold for ${product.name}`} /></td>
-                    <td className="px-3 py-2 text-right text-gray-700">{formatKes(product.stock * Number(product.price || 0))}</td>
-                    <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${status.className}`}>{status.label}</span></td>
-                    <td className="px-3 py-2 text-[10px] text-gray-500">{formatProductTimestamp(product, 'stockUpdatedAt')}</td>
-                  </tr>
-                })}
-              </tbody>
-            </table>
+          <div className="mt-3 grid gap-3 border border-gray-200 bg-gray-50 p-3 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.42fr)]">
+            <div className="min-w-0 overflow-x-auto border border-gray-200 bg-white">
+              <table className="w-full min-w-[560px] table-fixed text-left text-[10px]">
+                <colgroup>
+                  <col className="w-[4%]" />
+                  <col className="w-[23%]" />
+                  <col className="w-[15%]" />
+                  <col className="w-[9%]" />
+                  <col className="w-[10%]" />
+                  <col className="w-[14%]" />
+                  <col className="w-[11%]" />
+                  <col className="w-[14%]" />
+                </colgroup>
+                <thead><tr className="border-b border-gray-200 bg-gray-50"><th className="px-1.5 py-2"><input type="checkbox" checked={pagination.pageItems.length > 0 && pagination.pageItems.every((product) => selectedIds.includes(product.id))} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...new Set([...current, ...pagination.pageItems.map((product) => product.id)])] : current.filter((id) => !pagination.pageItems.some((product) => product.id === id)))} /></th><SortHeader label="Product" sortKey="name" /><SortHeader label="Category" sortKey="category" /><SortHeader label="On hand" sortKey="stock" align="right" /><SortHeader label="Reorder" sortKey="reorderThreshold" align="right" /><SortHeader label="Value" sortKey="value" align="right" /><th className="px-1.5 py-2 font-semibold text-gray-500">Status</th><th className="px-1.5 py-2 font-semibold text-gray-500">Changed</th></tr></thead>
+                <tbody>
+                  {pagination.pageItems.map((product) => {
+                    const status = statusFor(product.stock, product.reorderThreshold)
+                    return <tr key={product.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60">
+                      <td className="truncate px-1.5 py-1.5"><input type="checkbox" checked={selectedIds.includes(product.id)} onChange={() => setSelectedIds((current) => current.includes(product.id) ? current.filter((id) => id !== product.id) : [...current, product.id])} /></td>
+                      <td className="truncate px-1.5 py-1.5 font-medium text-gray-800">{product.name}</td>
+                      <td className="truncate px-1.5 py-1.5 text-gray-600">{getProductCategoryName(product, categories)}</td>
+                      <td className="px-1.5 py-1.5 text-right text-gray-700">{product.stock}</td>
+                      <td className="px-1.5 py-1.5 text-right"><input type="number" min="0" value={product.reorderThreshold} onChange={(event) => updateThreshold(product.id, event.target.value)} className="w-10 border border-gray-200 px-1 py-0.5 text-right text-[10px] text-gray-600" aria-label={`Reorder threshold for ${product.name}`} /></td>
+                      <td className="truncate px-1.5 py-1.5 text-right text-gray-700">{formatKes(product.stock * Number(product.price || 0))}</td>
+                      <td className="truncate px-1.5 py-1.5"><span className={`rounded-full px-1 py-0.5 text-[9px] font-medium ${status.className}`}>{status.label}</span></td>
+                      <td className="truncate px-1.5 py-1.5 text-[9px] text-gray-500">{formatProductTimestamp(product, 'stockUpdatedAt')}</td>
+                    </tr>
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <aside className="border border-gray-200 bg-white p-3">
+              <section>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Stock audit history</h2>
+              <History className="h-3.5 w-3.5 text-gray-400" />
+            </div>
+            <div className="mt-2 max-h-64 overflow-y-auto">
+              <table className="w-full table-fixed text-left text-[10px]">
+                <thead className="border-b border-gray-100 text-gray-400">
+                  <tr><th className="w-[34%] py-1.5 pr-2 font-medium">Product</th><th className="w-[22%] py-1.5 pr-2 font-medium">Action</th><th className="w-[14%] py-1.5 pr-2 text-right font-medium">Qty</th><th className="w-[30%] py-1.5 text-right font-medium">Time</th></tr>
+                </thead>
+                <tbody>
+                  {movements.slice(0, 8).map((movement) => (
+                    <tr key={movement.id} className="border-b border-gray-50 last:border-0">
+                      <td className="truncate py-1.5 pr-2 font-medium text-gray-700" title={movement.productName}>{movement.productName}</td>
+                      <td className="truncate py-1.5 pr-2 text-gray-500">{movement.type === 'restock' ? 'Restock' : 'Removed'}</td>
+                      <td className={`py-1.5 pr-2 text-right font-semibold ${movement.type === 'restock' ? 'text-emerald-600' : 'text-red-600'}`}>{movement.type === 'restock' ? '+' : '-'}{movement.quantity}</td>
+                      <td className="whitespace-nowrap py-1.5 text-right text-gray-400">{formatMovementDate(movement.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!movements.length && <p className="py-3 text-center text-[10px] text-gray-500">No stock movements recorded.</p>}
+            </div>
+              </section>
+            </aside>
           </div>
           <Pagination {...pagination} itemLabel="products" />
         </section>
 
-        <aside className="space-y-4">
+        <aside className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <section className="border border-gray-200 bg-white p-4">
             <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Valuation by category</h2>
             <div className="mt-3 space-y-2">{categoryValues.map(([name, value]) => <div key={name} className="flex items-center justify-between gap-2 text-xs"><span className="truncate text-gray-600">{name}</span><span className="font-medium text-gray-800">{formatKes(value)}</span></div>)}</div>
@@ -269,10 +303,29 @@ export default function InventoryPage() {
             <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Restock alerts</h2>
             <div className="mt-3 space-y-2">{[...outOfStock, ...lowStock].slice(0, 5).map((product) => <div key={product.id} className="flex items-start gap-2 text-xs"><TrendingDown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" /><div><p className="font-medium text-gray-700">{product.name}</p><p className="text-[10px] text-gray-500">{product.stock} on hand · threshold {product.reorderThreshold}</p></div></div>)}{!outOfStock.length && !lowStock.length && <p className="text-xs text-gray-500">All products are above their reorder thresholds.</p>}</div>
           </section>
+          <section className="border border-gray-200 bg-white p-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Recent stock activity</h2>
+              <History className="h-3.5 w-3.5 text-gray-400" />
+            </div>
+            <div className="mt-3 space-y-2">
+              {movements.slice(0, 4).map((movement) => (
+                <div key={movement.id} className="flex items-start justify-between gap-2 text-[11px]">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-gray-700">{movement.productName}</p>
+                    <p className="truncate text-[10px] text-gray-400">{movement.note}</p>
+                  </div>
+                  <span className={`shrink-0 font-semibold ${movement.type === 'restock' ? 'text-emerald-600' : 'text-red-600'}`}>
+                    {movement.type === 'restock' ? '+' : '-'}{movement.quantity}
+                  </span>
+                </div>
+              ))}
+              {!movements.length && <p className="text-xs text-gray-500">No stock movements recorded yet.</p>}
+            </div>
+          </section>
         </aside>
       </div>
 
-      {showHistory && <section className="border border-gray-200 bg-white p-4"><h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Stock audit history</h2><div className="mt-3 divide-y divide-gray-100">{movements.slice(0, 12).map((movement) => <div key={movement.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs"><div><p className="font-medium text-gray-700">{movement.productName} · {movement.type === 'restock' ? 'Restocked' : 'Stock removed'}</p><p className="text-[10px] text-gray-500">{movement.note} · {formatMovementDate(movement.createdAt)}</p></div><span className="text-gray-600">{movement.previousStock} → <strong className="text-gray-800">{movement.newStock}</strong></span></div>)}{!movements.length && <p className="py-3 text-xs text-gray-500">No stock movements recorded yet.</p>}</div></section>}
     </div>
   )
 }
