@@ -382,7 +382,16 @@ export default function ProductsPage() {
       </div>
       {/* Table */}
       <div className="mt-4 overflow-x-auto border border-gray-200">
-        <table className="w-full min-w-160 text-left text-xs">
+        <table className="w-full min-w-160 table-fixed text-left text-xs">
+          <colgroup>
+            <col className="w-[20%]" />
+            <col className="w-[14%]" />
+            <col className="w-[14%]" />
+            <col className="w-[13%]" />
+            <col className="w-[13%]" />
+            <col className="w-[13%]" />
+            <col className="w-[13%]" />
+          </colgroup>
           <thead>
             <tr className="border-b border-gray-200" style={{ backgroundColor: 'var(--color-gray-100)' }}>
               <SortHeader label="Product" sortKey="name" />
@@ -390,7 +399,7 @@ export default function ProductsPage() {
               <SortHeader label="Category" sortKey="category" />
               <SortHeader label="Price" sortKey="price" align="right" />
               <SortHeader label="Stock" sortKey="stock" align="right" />
-              <th className="px-3 py-2.5 font-semibold text-gray-500">Badge</th>
+              <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Badge</th>
               <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Actions</th>
             </tr>
           </thead>
@@ -435,15 +444,15 @@ export default function ProductsPage() {
                         </p>
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-gray-600">{p.brand || '—'}</td>
-                    <td className="px-3 py-2 capitalize text-gray-600">{p.category || '—'}</td>
+                    <td className="truncate px-3 py-2 text-gray-600">{p.brand || '—'}</td>
+                    <td className="truncate px-3 py-2 capitalize text-gray-600">{p.category || '—'}</td>
                     <td className="px-3 py-2 text-right font-medium" style={{ color: 'var(--color-text)' }}>
                       {formatKes(p.price)}
                     </td>
                     <td className="px-3 py-2 text-right">
                       <StockBadge stock={getStock(p)} />
                     </td>
-                    <td className="px-3 py-2 text-gray-500">{p.badge || '—'}</td>
+                    <td className="truncate px-3 py-2 text-right text-gray-500">{p.badge || '—'}</td>
                     <td className="px-3 py-2">
                       <div className="flex justify-end gap-2.5">
                         <button type="button" onClick={() => setEditing(p)} aria-label="Edit">
