@@ -14,6 +14,11 @@ import {
   Wallet,
   BadgeDollarSign,
   ClipboardList,
+  Eye,
+  X,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
 } from 'lucide-react'
 import { getProducts, saveProducts, getCategories } from './adminStore'
 import ProductForm from './ProductForm'
@@ -97,6 +102,91 @@ function StockBadge({ stock }) {
   )
 }
 
+function ProductDetailsModal({ product, categories, onClose }) {
+  const [zoom, setZoom] = useState(1)
+  const category = categories.find((item) => (typeof item === 'string' ? item : item.id) === product.category)
+  const categoryName = typeof category === 'string' ? category : category?.name || product.category || '—'
+  const image = product.image || product.images?.[0] || product.thumbnail
+  const specifications = Object.entries(product.fullSpecs || {})
+  const displayedSpecs = specifications.length
+    ? specifications
+    : (product.specs || []).map((spec) => ['Specification', spec])
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+
+  return (
+    <div
+      className="fixed inset-0 z-100 flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Details for ${product.name}`}
+    >
+      <div className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
+        <div className="flex shrink-0 items-center justify-between border-b border-gray-200 px-4 py-3 sm:px-5">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-gray-500">Product details</p>
+            <h2 className="truncate text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
+              {product.name}
+            </h2>
+          </div>
+          <button type="button" onClick={onClose} className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100" aria-label="Close details">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="grid min-h-0 overflow-y-auto lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
+          <div className="border-b border-gray-200 p-4 sm:p-6 lg:border-b-0 lg:border-r">
+            <div className="flex h-72 items-center justify-center overflow-auto rounded-lg border border-gray-200 bg-gray-50 sm:h-[28rem]">
+              {image ? (
+                <img src={image} alt={product.name} className="max-h-full max-w-full object-contain transition-transform duration-200" style={{ transform: `scale(${zoom})` }} />
+              ) : (
+                <Package className="h-20 w-20 text-gray-300" />
+              )}
+            </div>
+            <div className="mt-3 flex items-center justify-center gap-2">
+              <button type="button" onClick={() => setZoom((value) => Math.max(1, value - 0.25))} disabled={zoom <= 1} className="rounded-md border border-gray-200 p-2 text-gray-600 hover:border-orange-500 disabled:opacity-40" aria-label="Zoom out"><ZoomOut className="h-4 w-4" /></button>
+              <span className="min-w-14 text-center text-xs text-gray-500">{Math.round(zoom * 100)}%</span>
+              <button type="button" onClick={() => setZoom((value) => Math.min(3, value + 0.25))} disabled={zoom >= 3} className="rounded-md border border-gray-200 p-2 text-gray-600 hover:border-orange-500 disabled:opacity-40" aria-label="Zoom in"><ZoomIn className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setZoom(1)} disabled={zoom === 1} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-2 text-xs text-gray-600 hover:border-orange-500 disabled:opacity-40"><RotateCcw className="h-3.5 w-3.5" />Reset</button>
+            </div>
+          </div>
+
+          <div className="space-y-5 p-4 sm:p-6">
+            <div>
+              <p className="text-xs font-medium text-gray-500">{product.brand || '—'} · {categoryName}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span className="text-xl font-bold text-orange-600">{formatKes(product.price)}</span>
+                {product.oldPrice && <span className="text-sm text-gray-500 line-through">{formatKes(product.oldPrice)}</span>}
+                {product.badge && <span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-700">{product.badge}</span>}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-md border border-gray-200 p-2.5"><p className="text-[10px] uppercase text-gray-500">Stock</p><StockBadge stock={getFallbackStock(product)} /></div>
+              <div className="rounded-md border border-gray-200 p-2.5"><p className="text-[10px] uppercase text-gray-500">Status</p><p className="mt-1 text-xs font-medium text-gray-700">{STATUS_LABELS[product.status || 'active']}</p></div>
+            </div>
+            {product.specs?.length > 0 && <div><h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Highlights</h3><ul className="mt-2 list-inside list-disc space-y-1 text-sm text-gray-700">{product.specs.map((spec) => <li key={spec}>{spec}</li>)}</ul></div>}
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Specifications</h3>
+              {displayedSpecs.length ? <dl className="mt-2 divide-y divide-gray-100 border-y border-gray-100">{displayedSpecs.map(([label, value], index) => <div key={`${label}-${index}`} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-3 py-2 text-xs"><dt className="font-medium text-gray-500">{label}</dt><dd className="text-gray-700">{value}</dd></div>)}</dl> : <p className="mt-2 text-sm text-gray-500">No specifications added.</p>}
+            </div>
+            <div className="space-y-1 border-t border-gray-100 pt-3 text-[11px] text-gray-500">
+              <p>Added: {formatUpdatedDate({ updatedAt: product.createdAt })}</p>
+              <p>Last updated: {formatUpdatedDate(product)}</p>
+              <p>Stock updated: {formatUpdatedDate({ updatedAt: product.stockUpdatedAt })}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function StatCard({ icon: Icon, label, value, detail, tone = 'default' }) {
   const tones = {
     default: { bg: '', text: 'text-orange-600' },
@@ -126,6 +216,7 @@ export default function ProductsPage() {
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
   const [editing, setEditing] = useState(null) // null | 'new' | product
+  const [viewProduct, setViewProduct] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [undoState, setUndoState] = useState(null)
   const [selectedIds, setSelectedIds] = useState([])
@@ -1021,6 +1112,9 @@ export default function ProductsPage() {
                     <td className="px-3 py-2 text-right text-gray-500">{formatUpdatedDate(p)}</td>
                     <td className="px-3 py-2">
                       <div className="flex justify-end gap-2.5">
+                        <button type="button" onClick={() => setViewProduct(p)} aria-label={`View ${p.name}`}>
+                          <Eye className="h-3.5 w-3.5 text-gray-600" />
+                        </button>
                         <button type="button" onClick={() => setEditing(p)} aria-label="Edit">
                           <Pencil className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
                         </button>
@@ -1045,6 +1139,14 @@ export default function ProductsPage() {
           categories={categories}
           onSave={handleSave}
           onClose={() => setEditing(null)}
+        />
+      )}
+
+      {viewProduct && (
+        <ProductDetailsModal
+          product={viewProduct}
+          categories={categories}
+          onClose={() => setViewProduct(null)}
         />
       )}
 
