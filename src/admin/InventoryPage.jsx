@@ -81,6 +81,18 @@ export default function InventoryPage() {
     return Object.entries(values).sort(([, a], [, b]) => b - a)
   }, [inventory, categories])
 
+  const categoryHealth = useMemo(() => {
+    const health = inventory.reduce((result, product) => {
+      const name = getProductCategoryName(product, categories)
+      if (!result[name]) result[name] = { products: 0, units: 0, alerts: 0 }
+      result[name].products += 1
+      result[name].units += product.stock
+      if (statusFor(product.stock, product.reorderThreshold).id !== 'in') result[name].alerts += 1
+      return result
+    }, {})
+    return Object.entries(health).sort(([, a], [, b]) => b.alerts - a.alerts || b.units - a.units)
+  }, [inventory, categories])
+
   const filtered = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
     return inventory
@@ -305,26 +317,63 @@ export default function InventoryPage() {
           </section>
           <section className="border border-gray-200 bg-white p-4">
             <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Restock alerts</h2>
-            <div className="mt-3 space-y-2">{[...outOfStock, ...lowStock].slice(0, 5).map((product) => <div key={product.id} className="flex items-start gap-2 text-xs"><TrendingDown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" /><div><p className="font-medium text-gray-700">{product.name}</p><p className="text-[10px] text-gray-500">{product.stock} on hand · threshold {product.reorderThreshold}</p></div></div>)}{!outOfStock.length && !lowStock.length && <p className="text-xs text-gray-500">All products are above their reorder thresholds.</p>}</div>
+            <div className="mt-3 overflow-x-auto">
+              {[...outOfStock, ...lowStock].length > 0 ? (
+                <table className="w-full table-fixed text-left text-[10px]">
+                  <thead className="border-b border-gray-100 text-gray-400">
+                    <tr>
+                      <th className="w-[52%] py-1.5 pr-2 font-medium">Product</th>
+                      <th className="w-[24%] py-1.5 pr-2 text-right font-medium">On hand</th>
+                      <th className="w-[24%] py-1.5 text-right font-medium">Reorder at</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...outOfStock, ...lowStock].slice(0, 5).map((product) => (
+                      <tr key={product.id} className="border-b border-gray-50 last:border-0">
+                        <td className="truncate py-1.5 pr-2 font-medium text-gray-700" title={product.name}>
+                          <span className="inline-flex min-w-0 items-center gap-1.5">
+                            <TrendingDown className="h-3 w-3 shrink-0 text-amber-600" />
+                            <span className="truncate">{product.name}</span>
+                          </span>
+                        </td>
+                        <td className="py-1.5 pr-2 text-right text-gray-600">{product.stock}</td>
+                        <td className="py-1.5 text-right text-gray-600">{product.reorderThreshold}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="text-xs text-gray-500">All products are above their reorder thresholds.</p>
+              )}
+            </div>
           </section>
           <section className="border border-gray-200 bg-white p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Recent stock activity</h2>
-              <History className="h-3.5 w-3.5 text-gray-400" />
-            </div>
-            <div className="mt-3 space-y-2">
-              {movements.slice(0, 4).map((movement) => (
-                <div key={movement.id} className="flex items-start justify-between gap-2 text-[11px]">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-gray-700">{movement.productName}</p>
-                    <p className="truncate text-[10px] text-gray-400">{movement.note}</p>
-                  </div>
-                  <span className={`shrink-0 font-semibold ${movement.type === 'restock' ? 'text-emerald-600' : 'text-red-600'}`}>
-                    {movement.type === 'restock' ? '+' : '-'}{movement.quantity}
-                  </span>
-                </div>
-              ))}
-              {!movements.length && <p className="text-xs text-gray-500">No stock movements recorded yet.</p>}
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Stock health by category</h2>
+            <div className="mt-3 overflow-x-auto">
+              {categoryHealth.length > 0 ? (
+                <table className="w-full table-fixed text-left text-[10px]">
+                  <thead className="border-b border-gray-100 text-gray-400">
+                    <tr>
+                      <th className="w-[46%] py-1.5 pr-2 font-medium">Category</th>
+                      <th className="w-[18%] py-1.5 pr-2 text-right font-medium">Products</th>
+                      <th className="w-[18%] py-1.5 pr-2 text-right font-medium">Units</th>
+                      <th className="w-[18%] py-1.5 text-right font-medium">Alerts</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {categoryHealth.map(([name, summary]) => (
+                      <tr key={name} className="border-b border-gray-50 last:border-0">
+                        <td className="truncate py-1.5 pr-2 font-medium text-gray-700" title={name}>{name}</td>
+                        <td className="py-1.5 pr-2 text-right text-gray-600">{summary.products}</td>
+                        <td className="py-1.5 pr-2 text-right text-gray-600">{summary.units}</td>
+                        <td className={`py-1.5 text-right font-semibold ${summary.alerts ? 'text-amber-600' : 'text-emerald-600'}`}>{summary.alerts}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="text-xs text-gray-500">No category health data available.</p>
+              )}
             </div>
           </section>
         </aside>
