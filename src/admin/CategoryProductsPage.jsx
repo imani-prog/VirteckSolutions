@@ -394,7 +394,7 @@ export default function CategoryProductsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => navigate(`/admin/products?edit=${product.id}`)}
+                        onClick={() => navigate(`/admin/products/${product.id}/edit`)}
                         className="rounded-md p-1.5 transition-colors hover:bg-gray-100"
                         title="Edit product"
                       >

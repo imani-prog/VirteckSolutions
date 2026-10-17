@@ -67,7 +67,7 @@ export default function ProductDetailsPage() {
         <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-orange-600">
           <ArrowLeft className="h-4 w-4" /> Back to products
         </Link>
-        <button type="button" onClick={() => navigate(`/admin/products?edit=${product.id}`)} className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
+        <button type="button" onClick={() => navigate(`/admin/products/${product.id}/edit`)} className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
           <Edit className="h-4 w-4" /> Edit product
         </button>
       </div>

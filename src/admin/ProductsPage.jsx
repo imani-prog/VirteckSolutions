@@ -18,7 +18,6 @@ import {
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { getProducts, saveProducts, getCategories } from './adminStore'
-import ProductForm from './ProductForm'
 import { formatKes } from '../config'
 import Pagination, { usePagination } from '../admin/Pagination'
 import { getFallbackStock, getStockStatus } from './stock'
@@ -128,7 +127,6 @@ export default function ProductsPage() {
   const { showSuccess, showError } = useStatus()
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
-  const [editing, setEditing] = useState(null) // null | 'new' | product
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [undoState, setUndoState] = useState(null)
   const [selectedIds, setSelectedIds] = useState([])
@@ -164,19 +162,6 @@ export default function ProductsPage() {
   const persist = (list) => {
     setProducts(list)
     saveProducts(list)
-  }
-
-  const handleSave = (product) => {
-    const exists = products.some((p) => p.id === product.id)
-    const now = new Date().toISOString()
-    const productWithDates = {
-      ...product,
-      createdAt: product.createdAt || now,
-      updatedAt: now,
-      stockUpdatedAt: product.stockUpdatedAt || now,
-    }
-    persist(exists ? products.map((p) => (p.id === product.id ? productWithDates : p)) : [productWithDates, ...products])
-    setEditing(null)
   }
 
   const handleDelete = (id) => {
@@ -601,7 +586,7 @@ export default function ProductsPage() {
 
             <button
               type="button"
-              onClick={() => setEditing('new')}
+              onClick={() => navigate('/admin/products/new')}
               className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
               style={{ backgroundColor: 'var(--color-signal)' }}
             >
@@ -695,7 +680,7 @@ export default function ProductsPage() {
           </button>
           <button
             type="button"
-            onClick={() => setEditing('new')}
+            onClick={() => navigate('/admin/products/new')}
             className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 cursor-pointer"
             style={{ backgroundColor: 'var(--color-signal)' }}
           >
@@ -1027,7 +1012,7 @@ export default function ProductsPage() {
                         <button type="button" onClick={() => navigate(`/admin/products/${p.id}`)} aria-label={`View ${p.name}`}>
                           <Eye className="h-3.5 w-3.5 text-gray-600" />
                         </button>
-                        <button type="button" onClick={() => setEditing(p)} aria-label="Edit">
+                        <button type="button" onClick={() => navigate(`/admin/products/${p.id}/edit`)} aria-label="Edit">
                           <Pencil className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
                         </button>
                         <button type="button" onClick={() => handleDelete(p.id)} aria-label="Delete">
@@ -1044,15 +1029,6 @@ export default function ProductsPage() {
       </div>
 
       <Pagination {...pagination} itemLabel="products" />
-
-      {editing && (
-        <ProductForm
-          product={editing === 'new' ? null : editing}
-          categories={categories}
-          onSave={handleSave}
-          onClose={() => setEditing(null)}
-        />
-      )}
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

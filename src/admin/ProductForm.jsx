@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { X } from 'lucide-react'
+import { ArrowLeft, Save } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useStatus } from '../components/status/StatusContext'
+import { getCategories, getProducts, saveProducts } from './adminStore'
 import { getFallbackStock } from './stock'
 
 const BADGES = ['', 'Deal', 'New']
@@ -176,11 +178,19 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
   const currentCategoryName = categories.find(c => c.id === form.category)?.name || 'Category'
 
   return (
-    <div className="fixed inset-0 z-80 flex flex-col bg-black/40 backdrop-blur-sm sm:items-center sm:justify-center sm:p-4">
-      <div className="flex h-dvh w-full flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[94vh] sm:max-w-4xl sm:border sm:border-gray-200 sm:shadow-2xl">
+    <main className="w-full flex-1 px-4 py-5 sm:px-6">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-orange-600">
+          <ArrowLeft className="h-4 w-4" /> Back to products
+        </Link>
+        <button type="submit" form="product-form" className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
+          <Save className="h-4 w-4" /> {isEdit ? 'Save changes' : 'Add product'}
+        </button>
+      </div>
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
 
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4 py-3 sm:px-5">
+        <div className="flex shrink-0 items-center border-b border-gray-200 bg-white px-4 py-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <h2 className="truncate text-sm font-bold sm:text-base">
               {isEdit ? 'Edit product' : 'Add product'}
@@ -189,18 +199,10 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
               {currentCategoryName}
             </span>
           </div>
-          <button 
-            type="button" 
-            onClick={onClose} 
-            aria-label="Close" 
-            className="ml-2 shrink-0 p-1.5  sm:p-1"
-          >
-            <X className="h-6 w-6 cursor-pointer  hover:text-orange-600 sm:h-5 sm:w-5" />
-          </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+        <div className="px-4 py-5 sm:px-6 lg:px-8">
           <form onSubmit={handleSubmit} id="product-form" className="space-y-5 pb-2">
 
             {/* Basic Information */}
@@ -357,7 +359,53 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
           </div>
         </div>
       </div>
-    </div>
+    </main>
+  )
+}
+
+export function ProductFormPage({ isNew = false }) {
+  const { productId } = useParams()
+  const navigate = useNavigate()
+  const categories = getCategories()
+  const products = getProducts()
+  const product = !isNew && productId ? products.find((item) => item.id === productId) : null
+
+  if (!isNew && !product) {
+    return (
+      <main className="w-full flex-1 px-4 py-8 sm:px-6">
+        <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-orange-600">
+          <ArrowLeft className="h-4 w-4" /> Back to products
+        </Link>
+        <div className="mt-8 rounded-xl border border-gray-200 bg-white p-8 text-center">
+          <h1 className="text-lg font-semibold text-gray-800">Product not found</h1>
+          <p className="mt-2 text-sm text-gray-500">The product you are trying to edit is unavailable.</p>
+        </div>
+      </main>
+    )
+  }
+
+  const handleSave = (savedProduct) => {
+    const currentProducts = getProducts()
+    const now = new Date().toISOString()
+    const normalized = {
+      ...savedProduct,
+      createdAt: savedProduct.createdAt || now,
+      updatedAt: now,
+      stockUpdatedAt: savedProduct.stockUpdatedAt || now,
+    }
+    const exists = currentProducts.some((item) => item.id === normalized.id)
+    saveProducts(exists
+      ? currentProducts.map((item) => item.id === normalized.id ? normalized : item)
+      : [normalized, ...currentProducts])
+  }
+
+  return (
+    <ProductForm
+      product={product}
+      categories={categories}
+      onSave={handleSave}
+      onClose={() => navigate('/admin/products')}
+    />
   )
 }
 

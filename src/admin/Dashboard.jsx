@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Package,
   Tags,
@@ -62,8 +62,7 @@ import {
 } from 'recharts'
 
 
-import { getProducts, saveProducts, getCategories, getOrders } from './adminStore'
-import ProductForm from './ProductForm'
+import { getProducts, getCategories, getOrders } from './adminStore'
 import { formatKes } from '../config'
 
 const WEEKLY_REVENUE = [
@@ -160,10 +159,10 @@ return (
 
 
 export default function Dashboard() {
-  const [products, setProducts] = useState(getProducts())
+  const navigate = useNavigate()
+  const [products] = useState(getProducts())
   const [categories] = useState(getCategories())
   const [orders] = useState(getOrders())
-  const [showAddProduct, setShowAddProduct] = useState(false)
 
   const deals = products.filter((p) => p.badge === 'Deal').length
   const inventoryValue = products.reduce((sum, p) => sum + p.price, 0)
@@ -261,13 +260,6 @@ export default function Dashboard() {
     { label: 'Catalog Health', value: `${catalogCompletion}%`, icon: Boxes, delta: catalogCompletion >= 80 ? 'good' : 'needs work', trend: catalogCompletion >= 80 ? 'up' : 'down' },
   ]
 
-  const handleAddProduct = (product) => {
-    const updated = [product, ...products]
-    setProducts(updated)
-    saveProducts(updated)
-    setShowAddProduct(false)
-  }
-
   const topProductsScrollRef = useRef(null)
 
   return (
@@ -286,7 +278,7 @@ export default function Dashboard() {
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
-            onClick={() => setShowAddProduct(true)}
+            onClick={() => navigate('/admin/products/new')}
             className="flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-white cursor-pointer"
             style={{ backgroundColor: 'var(--color-signal)' }}
           >
@@ -833,14 +825,6 @@ export default function Dashboard() {
 
 
 
-      {showAddProduct && (
-        <ProductForm
-          product={null}
-          categories={categories}
-          onSave={handleAddProduct}
-          onClose={() => setShowAddProduct(false)}
-        />
-      )}
     </div>
   )
 }
