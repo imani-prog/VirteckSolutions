@@ -11,9 +11,15 @@ import {
   ClipboardList,
   Clock3,
   CheckCircle2,
+  BarChart3,
+  Wallet,
   XCircle,
 } from 'lucide-react'
 import { getOrders, saveOrders } from './adminStore'
+import { orders as seedOrders } from '../data/orders'
+import Pagination, { usePagination } from './Pagination'
+import ConfirmDialog from '../components/ConfirmDialog'
+import { useStatus } from '../components/status/StatusContext'
 
 import { products } from '../data/products'
 import { formatKes } from '../config'
@@ -31,19 +37,17 @@ const STATUS_STYLES = {
   Cancelled: { bg: '#FEE2E2', color: '#DC2626' },
 }
 
-function StatCard({ icon: Icon, iconClassName, value, label }) {
+function StatCard({ icon: Icon, iconClassName, value, label, detail }) {
   return (
-    <div
-      className="rounded-lg border border-gray-200 p-3.5"
-      style={{ backgroundColor: 'var(--color-paper-raised)' }}
-    >
-      <Icon className={`h-4.5 w-4.5 ${iconClassName}`} />
-      <p className="mt-2.5 text-xl font-semibold" style={{ color: 'var(--color-text)' }}>
-        {value}
-      </p>
-      <p className="mt-0.5 text-[11px]" style={{ color: 'var(--color-text-soft)' }}>
-        {label}
-      </p>
+    <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+      <Icon className={`h-4 w-4 shrink-0 ${iconClassName}`} />
+      <div className="min-w-0">
+        <div className="flex items-baseline gap-2">
+          <p className="truncate text-lg font-semibold leading-none" style={{ color: 'var(--color-text)' }}>{value}</p>
+          <p className="truncate text-[11px]" style={{ color: 'var(--color-text-soft)' }}>{label}</p>
+        </div>
+        {detail && <p className="mt-1 truncate text-[10px] text-gray-400">{detail}</p>}
+      </div>
     </div>
   )
 }
@@ -57,7 +61,7 @@ function StatusSelect({ value, onChange, compact = false }) {
       onChange={onChange}
       className={`rounded-full border-0 font-medium outline-none ${
         compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1.5 text-xs'
-      }`}
+        } focus:border-orange-500 focus:outline-none focus:ring-0`}
       style={{ backgroundColor: style.bg, color: style.color }}
     >
       {STATUSES.map((s) => (
@@ -70,6 +74,7 @@ function StatusSelect({ value, onChange, compact = false }) {
 }
 
 export default function OrdersPage() {
+  const { showSuccess, showError } = useStatus()
   const [orders, setOrders] = useState([])
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -87,14 +92,15 @@ export default function OrdersPage() {
   const [modal, setModal] = useState(null)
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [editingOrder, setEditingOrder] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   useEffect(() => {
     const existingOrders = getOrders()
 
     if (existingOrders.length === 0) {
       // Use mock orders from Orders.js if no orders exist in storage
-      saveOrders(mockOrders)
-      setOrders(mockOrders)
+      saveOrders(seedOrders)
+      setOrders(seedOrders)
     } else {
       setOrders(existingOrders)
     }
@@ -115,8 +121,11 @@ export default function OrdersPage() {
     const revenue = orders
       .filter((o) => o.status !== 'Cancelled')
       .reduce((sum, o) => sum + (Number(o.amount) || 0), 0)
+    const confirmed = orders.filter((o) => o.status === 'Confirmed').length
+    const revenueOrders = orders.filter((o) => o.status !== 'Cancelled').length
+    const averageValue = revenueOrders ? revenue / revenueOrders : 0
 
-    return { total: orders.length, pending, delivered, cancelled, revenue }
+    return { total: orders.length, pending, delivered, cancelled, confirmed, revenue, averageValue }
   }, [orders])
 
   /* ------------------------------------------------------------
@@ -153,6 +162,7 @@ export default function OrdersPage() {
 
     return list
   }, [orders, search, statusFilter, sort])
+  const pagination = usePagination(filteredOrders, 10)
 
   const toggleSort = (key) => {
     setSort((current) =>
@@ -194,12 +204,18 @@ export default function OrdersPage() {
   const handleAdd = (e) => {
     e.preventDefault()
 
-    if (!form.customer.trim() || !form.productId) return
+    if (!form.customer.trim() || !form.productId) {
+      showError('Customer name and product are required')
+      return
+    }
 
     // Find the product to get its name and price
     const selectedProduct = products.find((p) => p.id === form.productId)
     
-    if (!selectedProduct) return
+    if (!selectedProduct) {
+      showError('Select a valid product')
+      return
+    }
 
     persist([
       {
@@ -225,6 +241,7 @@ export default function OrdersPage() {
     })
 
     setModal(null)
+    showSuccess('Order logged successfully')
   }
 
   const openAddModal = () => {
@@ -253,13 +270,17 @@ export default function OrdersPage() {
     e.preventDefault()
 
     if (!editingOrder.customer.trim() || !editingOrder.productId) {
+      showError('Customer name and product are required')
       return
     }
 
     // Find the product to get its name
     const selectedProduct = products.find((p) => p.id === editingOrder.productId)
     
-    if (!selectedProduct) return
+    if (!selectedProduct) {
+      showError('Select a valid product')
+      return
+    }
 
     persist(
       orders.map((o) =>
@@ -278,12 +299,14 @@ export default function OrdersPage() {
 
     setEditingOrder(null)
     setModal(null)
+    showSuccess('Order updated successfully')
   }
 
   const updateStatus = (id, status) => {
     const updatedOrders = orders.map((o) => (o.id === id ? { ...o, status } : o))
 
     persist(updatedOrders)
+    showSuccess(`Order status changed to ${status}`)
 
     if (selectedOrder?.id === id) {
       setSelectedOrder({
@@ -293,15 +316,17 @@ export default function OrdersPage() {
     }
   }
 
-  const handleDelete = (id) => {
-    if (!confirm('Delete this order?')) return
-
+  const confirmDelete = () => {
+    if (!deleteTarget) return
+    const id = deleteTarget.id
     persist(orders.filter((o) => o.id !== id))
+    showSuccess('Order deleted successfully')
 
     if (selectedOrder?.id === id) {
       setSelectedOrder(null)
       setModal(null)
     }
+    setDeleteTarget(null)
   }
 
   const closeModal = () => {
@@ -332,19 +357,18 @@ export default function OrdersPage() {
   }
 
   return (
-    <div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
             Orders
           </h1>
-
         </div>
 
         <button
           type="button"
           onClick={openAddModal}
-          className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 sm:w-auto"
+          className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 sm:w-auto"
           style={{ backgroundColor: 'var(--color-signal)' }}
         >
           <Plus className="h-4 w-4" />
@@ -353,40 +377,30 @@ export default function OrdersPage() {
       </div>
 
       {/* Stat cards */}
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-6">
         <StatCard
           icon={ClipboardList}
           iconClassName="text-[color:var(--color-signal)]"
           value={stats.total}
           label="Total orders"
+          detail={`${stats.confirmed} confirmed`}
         />
-        <StatCard icon={Clock3} iconClassName="text-amber-600" value={stats.pending} label="Pending" />
-        <StatCard icon={CheckCircle2} iconClassName="text-green-600" value={stats.delivered} label="Delivered" />
-        <StatCard icon={XCircle} iconClassName="text-red-600" value={stats.cancelled} label="Cancelled" />
-      </div>
-
-      {/* Revenue strip */}
-      <div
-        className="mt-3 flex items-center justify-between rounded-lg border border-gray-200 px-4 py-2.5"
-        style={{ backgroundColor: 'var(--color-paper-raised)' }}
-      >
-        <p className="text-[11px]" style={{ color: 'var(--color-text-soft)' }}>
-          Total revenue (excluding cancelled)
-        </p>
-        <p className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
-          {formatKes(stats.revenue)}
-        </p>
+        <StatCard icon={Clock3} iconClassName="text-amber-600" value={stats.pending} label="Pending" detail="Awaiting action" />
+        <StatCard icon={CheckCircle2} iconClassName="text-green-600" value={stats.delivered} label="Delivered" detail="Completed orders" />
+        <StatCard icon={XCircle} iconClassName="text-red-600" value={stats.cancelled} label="Cancelled" detail="Excluded from revenue" />
+        <StatCard icon={BarChart3} iconClassName="text-blue-600" value={formatKes(Math.round(stats.averageValue || 0))} label="Avg. order value" detail="Non-cancelled orders" />
+        <StatCard icon={Wallet} iconClassName="text-emerald-600" value={formatKes(stats.revenue)} label="Revenue" detail="Excluding cancelled" />
       </div>
 
       {/* Filters */}
-      <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
         <div className="relative flex-1 sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search orders..."
-            className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+            className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500 focus:ring-0"
             style={{ color: 'var(--color-text)' }}
           />
         </div>
@@ -394,7 +408,7 @@ export default function OrdersPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500 focus:ring-0"
           style={{ color: 'var(--color-text)' }}
         >
           {STATUS_FILTERS.map((s) => (
@@ -416,8 +430,16 @@ export default function OrdersPage() {
       </div>
 
       {/* Table */}
-      <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
-        <table className="w-full min-w-212.5 text-left text-xs">
+      <div className="overflow-x-auto rounded-lg border border-gray-200">
+        <table className="w-full min-w-[760px] table-fixed text-left text-[11px]">
+          <colgroup>
+            <col className="w-[18%]" />
+            <col className="w-[28%]" />
+            <col className="w-[14%]" />
+            <col className="w-[13%]" />
+            <col className="w-[13%]" />
+            <col className="w-[14%]" />
+          </colgroup>
           <thead>
             <tr className="border-b border-gray-200" style={{ backgroundColor: 'var(--color-gray-100)' }}>
               <SortHeader label="Customer" sortKey="customer" />
@@ -443,12 +465,12 @@ export default function OrdersPage() {
                 </td>
               </tr>
             ) : (
-              filteredOrders.map((o) => (
+              pagination.pageItems.map((o) => (
                 <tr key={o.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60">
-                  <td className="px-3 py-2 font-medium" style={{ color: 'var(--color-text)' }}>
+                  <td className="truncate px-3 py-2 font-medium" style={{ color: 'var(--color-text)' }}>
                     {o.customer}
                   </td>
-                  <td className="px-3 py-2 text-gray-600">{o.product}</td>
+                  <td className="truncate px-3 py-2 text-gray-600">{o.product}</td>
                   <td className="px-3 py-2 text-right font-medium" style={{ color: 'var(--color-text)' }}>
                     {formatKes(o.amount)}
                   </td>
@@ -480,7 +502,7 @@ export default function OrdersPage() {
 
                       <button
                         type="button"
-                        onClick={() => handleDelete(o.id)}
+                        onClick={() => setDeleteTarget({ id: o.id, customer: o.customer })}
                         aria-label="Delete order"
                         title="Delete order"
                         className="rounded-md p-1.5 transition-colors hover:bg-red-50"
@@ -495,6 +517,7 @@ export default function OrdersPage() {
           </tbody>
         </table>
       </div>
+      <Pagination {...pagination} itemLabel="orders" />
 
       {/* Add Order Modal */}
       {modal === 'add' && (
@@ -507,7 +530,7 @@ export default function OrdersPage() {
                   value={form.customer}
                   onChange={(e) => setForm((f) => ({ ...f, customer: e.target.value }))}
                   placeholder="Customer name"
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
                 />
               </Field>
 
@@ -515,7 +538,7 @@ export default function OrdersPage() {
                 <select
                   value={form.productId}
                   onChange={(e) => handleProductSelect(e.target.value, 'add')}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
                 >
                   <option value="">Select a product</option>
                   {products.map((p) => (
@@ -533,7 +556,7 @@ export default function OrdersPage() {
                   value={form.amount}
                   onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
                   placeholder="Amount"
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
                 />
               </Field>
 
@@ -541,7 +564,7 @@ export default function OrdersPage() {
                 <select
                   value={form.status}
                   onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
                 >
                   {STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -557,7 +580,7 @@ export default function OrdersPage() {
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   placeholder="Any special instructions or notes..."
                   rows={3}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
                 />
               </Field>
             </div>
@@ -617,7 +640,7 @@ export default function OrdersPage() {
                   autoFocus
                   value={editingOrder.customer}
                   onChange={(e) => setEditingOrder((o) => ({ ...o, customer: e.target.value }))}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
                 />
               </Field>
 
@@ -625,7 +648,7 @@ export default function OrdersPage() {
                 <select
                   value={editingOrder.productId}
                   onChange={(e) => handleProductSelect(e.target.value, 'edit')}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
                 >
                   <option value="">Select a product</option>
                   {products.map((p) => (
@@ -642,7 +665,7 @@ export default function OrdersPage() {
                   min="0"
                   value={editingOrder.amount}
                   onChange={(e) => setEditingOrder((o) => ({ ...o, amount: e.target.value }))}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
                 />
               </Field>
 
@@ -650,7 +673,7 @@ export default function OrdersPage() {
                 <select
                   value={editingOrder.status}
                   onChange={(e) => setEditingOrder((o) => ({ ...o, status: e.target.value }))}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
                 >
                   {STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -666,7 +689,7 @@ export default function OrdersPage() {
                   onChange={(e) => setEditingOrder((o) => ({ ...o, notes: e.target.value }))}
                   placeholder="Any special instructions or notes..."
                   rows={3}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
+                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
                 />
               </Field>
             </div>
@@ -675,6 +698,15 @@ export default function OrdersPage() {
           </form>
         </Modal>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete order?"
+        message={`This will permanently remove the order for ${deleteTarget?.customer || 'this customer'}.`}
+        confirmText="Delete"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }
