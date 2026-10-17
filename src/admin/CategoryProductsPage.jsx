@@ -9,15 +9,13 @@ import {
   Eye,
   ChevronRight,
   X,
-  Download,
-  ZoomIn,
-  ZoomOut,
-  RotateCcw
+  Download
 } from 'lucide-react'
 import { getCategories, getProducts, saveProducts } from './adminStore'
 import { useStatus } from '../components/status/StatusContext'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { formatKes } from '../config'
+import ProductDetailsModal from './ProductDetailsModal'
 import { getFallbackStock, getStockStatus } from './stock'
 import {
   formatCompactKes,
@@ -42,7 +40,6 @@ export default function CategoryProductsPage() {
   const [sort, setSort] = useState('name')
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [viewProduct, setViewProduct] = useState(null)
-  const [viewZoom, setViewZoom] = useState(1)
 
   useEffect(() => {
     setCategories(getCategories())
@@ -391,10 +388,7 @@ export default function CategoryProductsPage() {
                     <div className="flex items-center justify-end gap-1">
                       <button
                         type="button"
-                        onClick={() => {
-                          setViewProduct(product)
-                          setViewZoom(1)
-                        }}
+                        onClick={() => setViewProduct(product)}
                         className="rounded-md p-1.5 transition-colors hover:bg-gray-100"
                         title="View details"
                       >
@@ -425,109 +419,16 @@ export default function CategoryProductsPage() {
         </div>
       )}
 
-      {/* View Product Modal */}
       {viewProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button 
-            type="button" 
-            onClick={() => setViewProduct(null)} 
-            className="absolute inset-0 bg-black/40" 
-          />
-          <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-gray-300 bg-white shadow-xl">
-            <div className="flex items-start justify-between gap-4 border-b border-gray-200 p-5">
-              <div className="min-w-0">
-                <h2 className="text-base font-semibold" style={{ color: 'var(--color-text)' }}>
-                  {viewProduct.name}
-                </h2>
-                <p className="mt-1 text-xs" style={{ color: 'var(--color-text-soft)' }}>
-                  {viewProduct.brand} • {formatKes(viewProduct.price)}
-                </p>
-              </div>
-              <button 
-                type="button" 
-                onClick={() => setViewProduct(null)} 
-                className="shrink-0 rounded-md p-1.5 hover:bg-gray-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="p-5 space-y-4">
-              {viewProduct.image ? (
-                <>
-                  <div className="flex max-h-90 items-center justify-center overflow-auto rounded-lg bg-gray-50 p-3">
-                    <img
-                      src={viewProduct.image}
-                      alt={viewProduct.name}
-                      className="max-h-82.5 max-w-full rounded-lg object-contain transition-transform"
-                      style={{ transform: `scale(${viewZoom})` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-center gap-2">
-                    <button type="button" onClick={() => setViewZoom((value) => Math.max(1, value - 0.25))} disabled={viewZoom <= 1} className="rounded-md border border-gray-200 p-2 disabled:opacity-40" aria-label="Zoom out"><ZoomOut className="h-4 w-4" /></button>
-                    <span className="min-w-12 text-center text-xs text-gray-500">{Math.round(viewZoom * 100)}%</span>
-                    <button type="button" onClick={() => setViewZoom((value) => Math.min(3, value + 0.25))} disabled={viewZoom >= 3} className="rounded-md border border-gray-200 p-2 disabled:opacity-40" aria-label="Zoom in"><ZoomIn className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => setViewZoom(1)} disabled={viewZoom === 1} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-2 text-xs disabled:opacity-40"><RotateCcw className="h-3.5 w-3.5" /> Reset</button>
-                  </div>
-                </>
-              ) : <div className="flex h-40 items-center justify-center rounded-lg bg-gray-50 text-xs text-gray-400">No product image available</div>}
-              
-              <div>
-                <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
-                  Quick Specs
-                </h3>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {viewProduct.specs?.map((spec, i) => (
-                    <span 
-                      key={i}
-                      className="rounded-md bg-gray-100 px-2.5 py-1 text-xs"
-                      style={{ color: 'var(--color-text)' }}
-                    >
-                      {spec}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {viewProduct.fullSpecs && (
-                <div>
-                  <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
-                    Full Specifications
-                  </h3>
-                  <dl className="mt-2 space-y-1.5">
-                    {Object.entries(viewProduct.fullSpecs).map(([key, value]) => (
-                      <div key={key} className="flex gap-2 text-xs">
-                        <dt className="w-32 shrink-0 font-medium text-gray-500">{key}:</dt>
-                        <dd style={{ color: 'var(--color-text)' }}>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              )}
-
-              <div className="flex gap-2 border-t border-gray-200 pt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setViewProduct(null)
-                    navigate(`/admin/products?edit=${viewProduct.id}`)
-                  }}
-                  className="flex-1 rounded-md px-4 py-2 text-sm font-medium text-white"
-                  style={{ backgroundColor: 'var(--color-signal)' }}
-                >
-                  Edit Product
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewProduct(null)}
-                  className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium"
-                  style={{ color: 'var(--color-text)' }}
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <ProductDetailsModal
+          product={viewProduct}
+          categories={categories}
+          onClose={() => setViewProduct(null)}
+          onEdit={(product) => {
+            setViewProduct(null)
+            navigate(`/admin/products?edit=${product.id}`)
+          }}
+        />
       )}
 
       {/* Delete Confirm Dialog */}

@@ -27,6 +27,7 @@ import Pagination, { usePagination } from '../admin/Pagination'
 import { getFallbackStock, getStockStatus } from './stock'
 import { useStatus } from '../components/status/StatusContext'
 import ConfirmDialog from '../components/ConfirmDialog'
+import SharedProductDetailsModal from './ProductDetailsModal'
 
 const STOCK_FILTERS = [
   { id: 'all', label: 'All stock' },
@@ -1143,10 +1144,14 @@ export default function ProductsPage() {
       )}
 
       {viewProduct && (
-        <ProductDetailsModal
+        <SharedProductDetailsModal
           product={viewProduct}
           categories={categories}
           onClose={() => setViewProduct(null)}
+          onEdit={(product) => {
+            setViewProduct(null)
+            setEditing(product)
+          }}
         />
       )}
 
