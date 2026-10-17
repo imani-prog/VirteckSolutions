@@ -1,14 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Boxes, AlertTriangle, XCircle, Search, ChevronUp, ChevronDown, Package } from 'lucide-react'
 import { getProducts, getCategories } from './adminStore'
-
-// Deterministic mock stock count, standing in until real inventory tracking
-// exists on the backend.
-function mockStock(id) {
-  let hash = 0
-  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) % 97
-  return hash % 25
-}
+import { getFallbackStock } from './stock'
 
 const STATUS_FILTERS = [
   { id: 'all', label: 'All stock' },
@@ -50,7 +43,7 @@ export default function InventoryPage() {
   const [sort, setSort] = useState({ key: 'name', direction: 'asc' })
 
   const stock = useMemo(
-    () => products.map((p) => ({ ...p, stock: mockStock(p.id) })),
+    () => products.map((p) => ({ ...p, stock: getFallbackStock(p) })),
     [products],
   )
 

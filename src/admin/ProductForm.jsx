@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { useStatus } from '../components/status/StatusContext'
+import { getFallbackStock } from './stock'
 
 const BADGES = ['', 'Deal', 'New']
 
@@ -71,6 +72,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
     name: product?.name ?? '',
     price: product?.price ?? '',
     oldPrice: product?.oldPrice ?? '',
+    stock: product ? getFallbackStock(product) : 0,
     badge: product?.badge ?? '',
     image: product?.image ?? '',
     specs: product?.specs?.join(', ') ?? '',
@@ -114,6 +116,15 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
       return
     }
 
+    if (
+      form.stock === '' ||
+      Number(form.stock) < 0 ||
+      !Number.isInteger(Number(form.stock))
+    ) {
+      showError('Please enter a valid stock quantity')
+      return
+    }
+
     try {
       const cleanFullSpecs = Object.fromEntries(
         Object.entries(form.fullSpecs).filter(([_, v]) => v && v.trim() !== '')
@@ -126,6 +137,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
         name: form.name.trim(),
         price: Number(form.price) || 0,
         oldPrice: form.oldPrice ? Number(form.oldPrice) : undefined,
+        stock: Number(form.stock),
         badge: form.badge || undefined,
         image: form.image.trim() || undefined,
         specs: form.specs.split(',').map((s) => s.trim()).filter(Boolean),
@@ -225,6 +237,19 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
                     className={inputClass} 
                     placeholder="e.g., 95000"
                     required 
+                  />
+                </Field>
+
+                <Field label="Stock quantity">
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={form.stock}
+                    onChange={update('stock')}
+                    className={inputClass}
+                    placeholder="e.g., 10"
+                    required
                   />
                 </Field>
 

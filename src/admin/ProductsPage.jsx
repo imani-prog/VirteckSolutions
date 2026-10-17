@@ -15,6 +15,7 @@ import { getProducts, saveProducts, getCategories } from './adminStore'
 import ProductForm from './ProductForm'
 import { formatKes } from '../config'
 import Pagination, { usePagination } from '../admin/Pagination'
+import { getFallbackStock, getStockStatus } from './stock'
 
 const STOCK_FILTERS = [
   { id: 'all', label: 'All stock' },
@@ -22,18 +23,6 @@ const STOCK_FILTERS = [
   { id: 'low', label: 'Low stock' },
   { id: 'out', label: 'Out of stock' },
 ]
-
-function getStock(product) {
-  const stock = product.stock ?? product.quantity ?? product.inventory
-  return typeof stock === 'number' ? stock : null
-}
-
-function getStockStatus(stock) {
-  if (stock === null) return null
-  if (stock <= 0) return 'out'
-  if (stock <= 5) return 'low'
-  return 'in'
-}
 
 function StockBadge({ stock }) {
   const status = getStockStatus(stock)
@@ -126,7 +115,7 @@ export default function ProductsPage() {
     let out = 0
 
     products.forEach((p) => {
-      const status = getStockStatus(getStock(p))
+      const status = getStockStatus(getFallbackStock(p))
       if (status === 'low') low += 1
       if (status === 'out') out += 1
     })
@@ -149,7 +138,7 @@ export default function ProductsPage() {
       if (categoryFilter !== 'all' && p.category !== categoryFilter) return false
 
       if (stockFilter !== 'all') {
-        const status = getStockStatus(getStock(p))
+        const status = getStockStatus(getFallbackStock(p))
         if (stockFilter !== status) return false
       }
 
@@ -167,8 +156,8 @@ export default function ProductsPage() {
         aVal = a.price ?? 0
         bVal = b.price ?? 0
       } else if (sort.key === 'stock') {
-        aVal = getStock(a) ?? -1
-        bVal = getStock(b) ?? -1
+        aVal = getFallbackStock(a)
+        bVal = getFallbackStock(b)
       } else {
         aVal = String(a[sort.key] || '').toLowerCase()
         bVal = String(b[sort.key] || '').toLowerCase()
@@ -269,8 +258,9 @@ export default function ProductsPage() {
               <option value="all">All categories</option>
               {categories.map((category) => {
                 const name = typeof category === 'string' ? category : category.name
+                const value = typeof category === 'string' ? category : category.id || category.name
                 return (
-                  <option key={name} value={name} className="capitalize">
+                  <option key={value} value={value} className="capitalize">
                     {name}
                   </option>
                 )
@@ -338,8 +328,9 @@ export default function ProductsPage() {
             <option value="all">All categories</option>
             {categories.map((category) => {
               const name = typeof category === 'string' ? category : category.name
+              const value = typeof category === 'string' ? category : category.id || category.name
               return (
-                <option key={name} value={name} className="capitalize">
+                <option key={value} value={value} className="capitalize">
                   {name}
                 </option>
               )
@@ -450,7 +441,7 @@ export default function ProductsPage() {
                       {formatKes(p.price)}
                     </td>
                     <td className="px-3 py-2 text-right">
-                      <StockBadge stock={getStock(p)} />
+                      <StockBadge stock={getFallbackStock(p)} />
                     </td>
                     <td className="truncate px-3 py-2 text-right text-gray-500">{p.badge || '—'}</td>
                     <td className="px-3 py-2">
