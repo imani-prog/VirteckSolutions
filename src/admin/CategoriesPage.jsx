@@ -9,6 +9,7 @@ import {
   formatCompactKes,
   formatProductTimestamp,
   getCategoryId,
+  getCategoryIcon,
   getCategoryName,
   getInventoryStats,
   getProductStatus,
@@ -554,6 +555,7 @@ export default function CategoriesPage() {
             <tbody>
               {filteredCategories.map((category) => {
                 const categoryId = getCategoryId(category)
+                const CategoryIcon = getCategoryIcon(category)
                 const count = productCounts[categoryId] || 0
                 const inventory = getInventoryStats(products.filter((product) => product.category === categoryId))
                 return (
@@ -563,7 +565,7 @@ export default function CategoriesPage() {
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-orange-50 text-orange-600"><Tags className="h-4 w-4" /></span>
+                        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-orange-50 text-orange-600"><CategoryIcon className="h-4 w-4" /></span>
                         <div>
                           <p className="font-semibold" style={{ color: 'var(--color-text)' }}>{getCategoryName(category)}</p>
                           <p className="text-[10px] text-gray-400">ID: {categoryId}</p>
@@ -587,6 +589,7 @@ export default function CategoriesPage() {
             const count = productCounts[getCategoryId(c)] || 0
             const categoryId = getCategoryId(c)
             const categoryName = getCategoryName(c)
+            const CategoryIcon = getCategoryIcon(c)
 
             return (
               <div
@@ -610,7 +613,7 @@ export default function CategoriesPage() {
                       className="flex h-10 w-10 shrink-0 items-center justify-center"
                       style={{ color: 'var(--color-signal)' }}
                     >
-                      <Tags className="h-6 w-6" />
+                      <CategoryIcon className="h-6 w-6" />
                     </span>
                     <div className="min-w-0">
                       <h3 className="truncate text-sm font-semibold">

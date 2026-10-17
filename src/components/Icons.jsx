@@ -63,8 +63,19 @@ export function TvIcon({ className }) {
 export function AccessoryIcon({ className }) {
   return (
     <svg viewBox="0 0 32 32" className={className} {...base}>
-      <circle cx="16" cy="16" r="5" />
-      <path d="M16 4v4M16 24v4M4 16h4M24 16h4M7.5 7.5l2.8 2.8M21.7 21.7l2.8 2.8M7.5 24.5l2.8-2.8M21.7 10.3l2.8-2.8" />
+      <rect x="5" y="8" width="14" height="16" rx="2" />
+      <path d="M19 13h4l4 4v5h-8M9 12h6M9 16h4M9 20h3" />
+      <circle cx="24" cy="24" r="2" />
+    </svg>
+  )
+}
+
+export function KitchenIcon({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} {...base}>
+      <path d="M5 13h22v13H5z" />
+      <path d="M8 13V9h16v4M10 17h4M18 17h4M10 21h12" />
+      <path d="M9 6v3M16 6v3M23 6v3" />
     </svg>
   )
 }
@@ -163,4 +174,5 @@ export const categoryIcon = {
   headphones: HeadphonesIcon,
   tv: TvIcon,
   accessory: AccessoryIcon,
+  kitchen: KitchenIcon,
 }

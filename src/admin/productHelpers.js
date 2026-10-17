@@ -1,5 +1,6 @@
 import { formatKes } from '../config'
 import { getFallbackStock, getStockStatus } from './stock'
+import { categoryIcon } from '../components/Icons'
 
 export const PRODUCT_STATUS_LABELS = {
   active: 'Active',
@@ -18,6 +19,14 @@ export function getCategoryName(category) {
 
 export function getCategoryId(category) {
   return typeof category === 'string' ? category : category?.id || category?.name
+}
+
+export function getCategoryIcon(category) {
+  const categoryId = getCategoryId(category)?.toLowerCase() || ''
+  const categoryName = getCategoryName(category).toLowerCase()
+  if (categoryId.includes('kitchen') || categoryName.includes('kitchen')) return categoryIcon.kitchen
+  if (typeof category === 'string') return categoryIcon.accessory
+  return categoryIcon[category?.icon] || categoryIcon.accessory
 }
 
 export function getProductCategoryName(product, categories) {
@@ -75,4 +84,3 @@ export function getInventoryStats(products) {
 export function escapeCsv(value) {
   return `"${String(value ?? '').replaceAll('"', '""')}"`
 }
-

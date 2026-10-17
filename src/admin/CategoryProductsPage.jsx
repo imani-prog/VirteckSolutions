@@ -7,7 +7,6 @@ import {
   Edit, 
   Trash2, 
   Eye,
-  Tags,
   ChevronRight,
   X,
   Download,
@@ -27,6 +26,7 @@ import {
   getProductStatus,
   PRODUCT_STATUS_LABELS,
   escapeCsv,
+  getCategoryIcon,
 } from './productHelpers'
 
 export default function CategoryProductsPage() {
@@ -50,6 +50,7 @@ export default function CategoryProductsPage() {
   }, [])
 
   const category = categories.find(c => c.id === categoryId)
+  const CategoryIcon = getCategoryIcon(category)
 
   const categoryProducts = useMemo(() => {
     return products.filter(p => p.category === categoryId)
@@ -200,7 +201,7 @@ export default function CategoryProductsPage() {
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg"
             style={{ backgroundColor: 'var(--color-paper)', color: 'var(--color-signal)' }}
           >
-            <Tags className="h-6 w-6" />
+            <CategoryIcon className="h-6 w-6" />
           </div>
           <div className="flex-1">
             <h1 className="text-xl font-semibold" style={{ color: 'var(--color-text)' }}>
