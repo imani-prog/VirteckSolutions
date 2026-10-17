@@ -10,12 +10,14 @@ import {
   AlertTriangle,
   XCircle,
   Filter,
+  Download,
 } from 'lucide-react'
 import { getProducts, saveProducts, getCategories } from './adminStore'
 import ProductForm from './ProductForm'
 import { formatKes } from '../config'
 import Pagination, { usePagination } from '../admin/Pagination'
 import { getFallbackStock, getStockStatus } from './stock'
+import { useStatus } from '../components/status/StatusContext'
 
 const STOCK_FILTERS = [
   { id: 'all', label: 'All stock' },
@@ -77,9 +79,14 @@ function StatCard({ icon: Icon, label, value, detail, tone = 'default' }) {
 }
 
 export default function ProductsPage() {
+  const { showSuccess, showError } = useStatus()
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
   const [editing, setEditing] = useState(null) // null | 'new' | product
+  const [selectedIds, setSelectedIds] = useState([])
+  const [bulkCategory, setBulkCategory] = useState('')
+  const [bulkStock, setBulkStock] = useState('')
+  const [bulkBadge, setBulkBadge] = useState('')
 
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
@@ -105,6 +112,62 @@ export default function ProductsPage() {
   const handleDelete = (id) => {
     if (!confirm('Delete this product?')) return
     persist(products.filter((p) => p.id !== id))
+    setSelectedIds((current) => current.filter((selectedId) => selectedId !== id))
+  }
+
+  const handleBulkUpdate = (field, value) => {
+    if (!selectedIds.length || value === '') return
+    if (field === 'stock' && (!Number.isInteger(Number(value)) || Number(value) < 0)) {
+      showError('Stock quantity must be a non-negative whole number')
+      return
+    }
+
+    const updatedProducts = products.map((product) => {
+      if (!selectedIds.includes(product.id)) return product
+      return {
+        ...product,
+        [field]: field === 'stock' ? Number(value) : field === 'badge' && value === '__none' ? undefined : value,
+      }
+    })
+
+    persist(updatedProducts)
+    showSuccess(`Updated ${selectedIds.length} product${selectedIds.length === 1 ? '' : 's'}`)
+    if (field === 'category') setBulkCategory('')
+    if (field === 'stock') setBulkStock('')
+    if (field === 'badge') setBulkBadge('')
+  }
+
+  const handleBulkDelete = () => {
+    if (!selectedIds.length || !confirm(`Delete ${selectedIds.length} selected products?`)) return
+
+    persist(products.filter((product) => !selectedIds.includes(product.id)))
+    setSelectedIds([])
+    showSuccess(`Deleted ${selectedIds.length} product${selectedIds.length === 1 ? '' : 's'}`)
+  }
+
+  const handleExport = () => {
+    const selectedProducts = products.filter((product) => selectedIds.includes(product.id))
+    if (!selectedProducts.length) return
+
+    const escapeCsv = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`
+    const rows = [
+      ['Product', 'Brand', 'Category', 'Price', 'Stock', 'Badge'],
+      ...selectedProducts.map((product) => [
+        product.name,
+        product.brand,
+        product.category,
+        product.price,
+        getFallbackStock(product),
+        product.badge || '',
+      ]),
+    ]
+    const csv = rows.map((row) => row.map(escapeCsv).join(',')).join('\n')
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))
+    link.download = 'products.csv'
+    link.click()
+    URL.revokeObjectURL(link.href)
+    showSuccess(`Exported ${selectedProducts.length} product${selectedProducts.length === 1 ? '' : 's'}`)
   }
 
   /* ------------------------------------------------------------
@@ -214,6 +277,22 @@ export default function ProductsPage() {
   }
 
   const pagination = usePagination(filteredProducts, 10)
+  const visibleIds = pagination.pageItems.map((product) => product.id)
+  const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedIds.includes(id))
+
+  const toggleSelection = (id) => {
+    setSelectedIds((current) =>
+      current.includes(id) ? current.filter((selectedId) => selectedId !== id) : [...current, id],
+    )
+  }
+
+  const toggleVisibleSelection = () => {
+    setSelectedIds((current) =>
+      allVisibleSelected
+        ? current.filter((id) => !visibleIds.includes(id))
+        : [...new Set([...current, ...visibleIds])],
+    )
+  }
 
   return (
     <div>
@@ -400,11 +479,99 @@ export default function ProductsPage() {
           </button>
         </div>
       </div>
+
+      {selectedIds.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2 border border-gray-200 px-3 py-2">
+          <span className="mr-1 text-xs font-bold ">
+            {selectedIds.length} selected
+          </span>
+          <select
+            value={bulkCategory}
+            onChange={(event) => {
+              setBulkCategory(event.target.value)
+              handleBulkUpdate('category', event.target.value)
+            }}
+            className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500"
+          >
+            <option value="">Change category</option>
+            {categories.map((category) => {
+              const name = typeof category === 'string' ? category : category.name
+              const value = typeof category === 'string' ? category : category.id || category.name
+              return (
+                <option key={value} value={value}>
+                  {name}
+                </option>
+              )
+            })}
+          </select>
+
+          <div className="flex items-center gap-1">
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value={bulkStock}
+              onChange={(event) => setBulkStock(event.target.value)}
+              placeholder="Stock"
+              aria-label="New stock quantity"
+              className="h-8 w-20 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500"
+            />
+            <button
+              type="button"
+              onClick={() => handleBulkUpdate('stock', bulkStock)}
+              disabled={bulkStock === ''}
+              className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs font-medium text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Set stock
+            </button>
+          </div>
+
+          <select
+            value={bulkBadge}
+            onChange={(event) => {
+              setBulkBadge(event.target.value)
+              handleBulkUpdate('badge', event.target.value)
+            }}
+            className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500"
+          >
+            <option value="">Apply/remove badge</option>
+            <option value="Deal">Deal</option>
+            <option value="New">New</option>
+            <option value="__none">Remove badge</option>
+          </select>
+
+          <button
+            type="button"
+            onClick={handleExport}
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export
+          </button>
+          <button
+            type="button"
+            onClick={handleBulkDelete}
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-red-200 bg-white px-2.5 text-xs font-medium text-red-600"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            Delete
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedIds([])}
+            className="ml-auto text-xs font-medium text-gray-500 hover:text-gray-800"
+          >
+            Clear selection
+          </button>
+        </div>
+      )}
+
       {/* Table */}
       <div className="mt-4 overflow-x-auto border border-gray-200">
         <table className="w-full min-w-160 table-fixed text-left text-xs">
           <colgroup>
-            <col className="w-[20%]" />
+            <col className="w-[4%]" />
+            <col className="w-[18%]" />
             <col className="w-[14%]" />
             <col className="w-[14%]" />
             <col className="w-[13%]" />
@@ -414,6 +581,15 @@ export default function ProductsPage() {
           </colgroup>
           <thead>
             <tr className="border-b border-gray-200" style={{ backgroundColor: 'var(--color-gray-100)' }}>
+              <th className="px-3 py-2.5">
+                <input
+                  type="checkbox"
+                  checked={allVisibleSelected}
+                  onChange={toggleVisibleSelection}
+                  aria-label="Select visible products"
+                  className="accent-orange-600"
+                />
+              </th>
               <SortHeader label="Product" sortKey="name" />
               <SortHeader label="Brand" sortKey="brand" />
               <SortHeader label="Category" sortKey="category" />
@@ -427,7 +603,7 @@ export default function ProductsPage() {
           <tbody>
             {pagination.pageItems.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-3 py-10 text-center">
+                <td colSpan={8} className="px-3 py-10 text-center">
                   <Package className="mx-auto mb-2 h-6 w-6 text-gray-300" />
                   <p className="text-xs font-medium text-gray-600">No products found</p>
                   <p className="mt-0.5 text-[11px] text-gray-400">
@@ -446,6 +622,15 @@ export default function ProductsPage() {
                     key={p.id}
                     className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60"
                   >
+                    <td className="px-3 py-2">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(p.id)}
+                        onChange={() => toggleSelection(p.id)}
+                        aria-label={`Select ${p.name}`}
+                        className="accent-orange-600"
+                      />
+                    </td>
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2.5">
                         {thumbnail ? (
