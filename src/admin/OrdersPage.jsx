@@ -14,7 +14,10 @@ import {
   BarChart3,
   Wallet,
   XCircle,
+  ArrowLeft,
+  Save,
 } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getOrders, saveOrders } from './adminStore'
 import { orders as seedOrders } from '../data/orders'
 import Pagination, { usePagination } from './Pagination'
@@ -36,6 +39,8 @@ const STATUS_STYLES = {
   Delivered: { bg: '#DCFCE7', color: '#16A34A' },
   Cancelled: { bg: '#FEE2E2', color: '#DC2626' },
 }
+
+const orderInputClass = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-orange-500 focus:ring-0'
 
 function StatCard({ icon: Icon, iconClassName, value, label, detail }) {
   return (
@@ -75,6 +80,7 @@ function StatusSelect({ value, onChange, compact = false }) {
 
 export default function OrdersPage() {
   const { showSuccess, showError } = useStatus()
+  const navigate = useNavigate()
   const [orders, setOrders] = useState([])
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -90,8 +96,6 @@ export default function OrdersPage() {
   })
 
   const [modal, setModal] = useState(null)
-  const [selectedOrder, setSelectedOrder] = useState(null)
-  const [editingOrder, setEditingOrder] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
 
   useEffect(() => {
@@ -172,9 +176,9 @@ export default function OrdersPage() {
     )
   }
 
-  const SortHeader = ({ label, sortKey, align = 'left' }) => (
+  const SortHeader = ({ label, sortKey, align = 'left', className = '' }) => (
     <th
-      className={`cursor-pointer select-none px-3 py-2.5 font-semibold text-gray-500 ${
+      className={`cursor-pointer select-none px-2 py-2 font-semibold text-gray-500 ${className} ${
         align === 'right' ? 'text-right' : 'text-left'
       }`}
       onClick={() => toggleSort(sortKey)}
@@ -257,49 +261,11 @@ export default function OrdersPage() {
   }
 
   const openViewModal = (order) => {
-    setSelectedOrder(order)
-    setModal('view')
+    navigate(`/admin/orders/${order.id}`)
   }
 
   const openEditModal = (order) => {
-    setEditingOrder({ ...order })
-    setModal('edit')
-  }
-
-  const handleEdit = (e) => {
-    e.preventDefault()
-
-    if (!editingOrder.customer.trim() || !editingOrder.productId) {
-      showError('Customer name and product are required')
-      return
-    }
-
-    // Find the product to get its name
-    const selectedProduct = products.find((p) => p.id === editingOrder.productId)
-    
-    if (!selectedProduct) {
-      showError('Select a valid product')
-      return
-    }
-
-    persist(
-      orders.map((o) =>
-        o.id === editingOrder.id
-          ? {
-              ...editingOrder,
-              customer: editingOrder.customer.trim(),
-              productId: editingOrder.productId,
-              product: selectedProduct.name,
-              amount: Number(editingOrder.amount) || 0,
-              notes: editingOrder.notes?.trim() || '',
-            }
-          : o,
-      ),
-    )
-
-    setEditingOrder(null)
-    setModal(null)
-    showSuccess('Order updated successfully')
+    navigate(`/admin/orders/${order.id}/edit`)
   }
 
   const updateStatus = (id, status) => {
@@ -308,12 +274,6 @@ export default function OrdersPage() {
     persist(updatedOrders)
     showSuccess(`Order status changed to ${status}`)
 
-    if (selectedOrder?.id === id) {
-      setSelectedOrder({
-        ...selectedOrder,
-        status,
-      })
-    }
   }
 
   const confirmDelete = () => {
@@ -322,17 +282,11 @@ export default function OrdersPage() {
     persist(orders.filter((o) => o.id !== id))
     showSuccess('Order deleted successfully')
 
-    if (selectedOrder?.id === id) {
-      setSelectedOrder(null)
-      setModal(null)
-    }
     setDeleteTarget(null)
   }
 
   const closeModal = () => {
     setModal(null)
-    setSelectedOrder(null)
-    setEditingOrder(null)
   }
 
   const handleProductSelect = (productId, formType) => {
@@ -342,13 +296,6 @@ export default function OrdersPage() {
     if (formType === 'add') {
       setForm((f) => ({
         ...f,
-        productId: productId,
-        product: product.name,
-        amount: product.price,
-      }))
-    } else if (formType === 'edit' && editingOrder) {
-      setEditingOrder((o) => ({
-        ...o,
         productId: productId,
         product: product.name,
         amount: product.price,
@@ -431,23 +378,23 @@ export default function OrdersPage() {
 
       {/* Table */}
       <div className="overflow-x-auto rounded-lg border border-gray-200">
-        <table className="w-full min-w-[760px] table-fixed text-left text-[11px]">
+        <table className="w-full min-w-[680px] table-fixed text-left text-[10px]">
           <colgroup>
-            <col className="w-[18%]" />
-            <col className="w-[28%]" />
-            <col className="w-[14%]" />
-            <col className="w-[13%]" />
-            <col className="w-[13%]" />
-            <col className="w-[14%]" />
+            <col className="w-1/6" />
+            <col className="w-1/6" />
+            <col className="w-1/6" />
+            <col className="w-1/6" />
+            <col className="w-1/6" />
+            <col className="w-1/6" />
           </colgroup>
           <thead>
             <tr className="border-b border-gray-200" style={{ backgroundColor: 'var(--color-gray-100)' }}>
               <SortHeader label="Customer" sortKey="customer" />
               <SortHeader label="Product" sortKey="product" />
               <SortHeader label="Amount" sortKey="amount" align="right" />
-              <SortHeader label="Date" sortKey="date" />
-              <th className="px-3 py-2.5 font-semibold text-gray-500">Status</th>
-              <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Actions</th>
+              <SortHeader label="Date" sortKey="date" className="pl-8" />
+              <th className="px-2 py-2 font-semibold text-gray-500">Status</th>
+              <th className="px-2 py-2 text-right font-semibold text-gray-500">Actions</th>
             </tr>
           </thead>
 
@@ -467,18 +414,18 @@ export default function OrdersPage() {
             ) : (
               pagination.pageItems.map((o) => (
                 <tr key={o.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60">
-                  <td className="truncate px-3 py-2 font-medium" style={{ color: 'var(--color-text)' }}>
+                  <td className="truncate px-2 py-1.5 font-medium" style={{ color: 'var(--color-text)' }}>
                     {o.customer}
                   </td>
-                  <td className="truncate px-3 py-2 text-gray-600">{o.product}</td>
-                  <td className="px-3 py-2 text-right font-medium" style={{ color: 'var(--color-text)' }}>
+                  <td className="truncate px-2 py-1.5 text-gray-600">{o.product}</td>
+                  <td className="px-2 py-1.5 text-right font-medium" style={{ color: 'var(--color-text)' }}>
                     {formatKes(o.amount)}
                   </td>
-                  <td className="px-3 py-2 text-gray-500">{o.date}</td>
-                  <td className="px-3 py-2">
+                  <td className="px-2 py-1.5 pl-8 text-gray-500">{o.date}</td>
+                  <td className="px-2 py-1.5">
                     <StatusSelect value={o.status} onChange={(e) => updateStatus(o.id, e.target.value)} compact />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-2 py-1.5">
                     <div className="flex items-center justify-end gap-1">
                       <button
                         type="button"
@@ -590,115 +537,6 @@ export default function OrdersPage() {
         </Modal>
       )}
 
-      {/* View Order Modal */}
-      {modal === 'view' && selectedOrder && (
-        <Modal title="Order details" description={`Order ${selectedOrder.id}`} onClose={closeModal}>
-          <div className="space-y-4">
-            <DetailRow label="Order ID" value={selectedOrder.id} />
-            <DetailRow label="Customer" value={selectedOrder.customer} />
-            <DetailRow label="Product" value={selectedOrder.product} />
-            <DetailRow label="Amount" value={formatKes(selectedOrder.amount)} />
-            <DetailRow label="Date" value={selectedOrder.date} />
-            {selectedOrder.notes && (
-              <DetailRow label="Notes" value={selectedOrder.notes} />
-            )}
-
-            <div>
-              <p className="text-xs font-semibold" style={{ color: 'var(--color-text-soft)' }}>
-                Status
-              </p>
-
-              <div className="mt-1.5">
-                <StatusSelect
-                  value={selectedOrder.status}
-                  onChange={(e) => updateStatus(selectedOrder.id, e.target.value)}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-5 flex justify-end">
-            <button
-              type="button"
-              onClick={closeModal}
-              className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium"
-              style={{ color: 'var(--color-text)' }}
-            >
-              Close
-            </button>
-          </div>
-        </Modal>
-      )}
-
-      {/* Edit Order Modal */}
-      {modal === 'edit' && editingOrder && (
-        <Modal title="Edit order" description={`Update order ${editingOrder.id}`} onClose={closeModal}>
-          <form onSubmit={handleEdit}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Customer name">
-                <input
-                  autoFocus
-                  value={editingOrder.customer}
-                  onChange={(e) => setEditingOrder((o) => ({ ...o, customer: e.target.value }))}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
-                />
-              </Field>
-
-              <Field label="Product">
-                <select
-                  value={editingOrder.productId}
-                  onChange={(e) => handleProductSelect(e.target.value, 'edit')}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
-                >
-                  <option value="">Select a product</option>
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} - {formatKes(p.price)}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-
-              <Field label="Amount (KSh)">
-                <input
-                  type="number"
-                  min="0"
-                  value={editingOrder.amount}
-                  onChange={(e) => setEditingOrder((o) => ({ ...o, amount: e.target.value }))}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
-                />
-              </Field>
-
-              <Field label="Status">
-                <select
-                  value={editingOrder.status}
-                  onChange={(e) => setEditingOrder((o) => ({ ...o, status: e.target.value }))}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
-                >
-                  {STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-
-              <Field label="Notes (optional)" className="sm:col-span-2">
-                <textarea
-                  value={editingOrder.notes || ''}
-                  onChange={(e) => setEditingOrder((o) => ({ ...o, notes: e.target.value }))}
-                  placeholder="Any special instructions or notes..."
-                  rows={3}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-orange-500 focus:ring-0"
-                />
-              </Field>
-            </div>
-
-            <ModalActions onCancel={closeModal} submitText="Save changes" />
-          </form>
-        </Modal>
-      )}
-
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Delete order?"
@@ -709,6 +547,143 @@ export default function OrdersPage() {
       />
     </div>
   )
+}
+
+export function OrderDetailsPage() {
+  const { orderId } = useParams()
+  const navigate = useNavigate()
+  const { showSuccess } = useStatus()
+  const [orders, setOrders] = useState(getOrders())
+  const order = orders.find((item) => item.id === orderId)
+  const product = products.find((item) => item.id === order?.productId)
+
+  if (!order) {
+    return <OrderPageFrame><EmptyOrderPage onBack={() => navigate('/admin/orders')} /></OrderPageFrame>
+  }
+
+  const updateStatus = (event) => {
+    const status = event.target.value
+    const updated = orders.map((item) => item.id === order.id ? { ...item, status } : item)
+    setOrders(updated)
+    saveOrders(updated)
+    showSuccess(`Order status changed to ${status}`)
+  }
+
+  return (
+    <OrderPageFrame>
+      <OrderPageHeader
+        eyebrow="Order management"
+        title={`Order ${order.id}`}
+        description="Review customer, product, payment, and fulfilment information."
+        backLabel="Back to orders"
+        onBack={() => navigate('/admin/orders')}
+        action={<Link to={`/admin/orders/${order.id}/edit`} className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white hover:bg-orange-700"><Pencil className="h-3.5 w-3.5" /> Edit order</Link>}
+      />
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.6fr)]">
+        <section className="border border-gray-200 bg-white p-4 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4">
+            <div><p className="text-[11px] uppercase tracking-wide text-gray-400">Order value</p><p className="mt-1 text-2xl font-semibold text-gray-800">{formatKes(order.amount)}</p><p className="mt-1 text-xs text-gray-500">Recorded on {order.date}</p></div>
+            <StatusSelect value={order.status} onChange={updateStatus} />
+          </div>
+          <div className="grid gap-4 py-5 sm:grid-cols-2">
+            <DetailBlock label="Customer" value={order.customer} />
+            <DetailBlock label="Order ID" value={order.id} />
+            <DetailBlock label="Product" value={order.product} />
+            <DetailBlock label="Catalog price" value={product ? formatKes(product.price) : 'Not available'} />
+            <DetailBlock label="Payment status" value={order.status === 'Cancelled' ? 'Cancelled' : order.status === 'Pending' ? 'Awaiting confirmation' : 'Recorded'} />
+            <DetailBlock label="Fulfilment status" value={order.status === 'Delivered' ? 'Delivered' : order.status} />
+          </div>
+          <div className="border-t border-gray-100 pt-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Order notes</h2>
+            <p className="mt-2 text-sm leading-6 text-gray-600">{order.notes || 'No notes were added to this order.'}</p>
+          </div>
+        </section>
+        <aside className="space-y-4">
+          <section className="border border-gray-200 bg-white p-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Order progress</h2>
+            <div className="mt-4 space-y-3">
+              {STATUSES.filter((status) => status !== 'Cancelled').map((status, index) => {
+                const active = order.status === status
+                const complete = ['Confirmed', 'Delivered'].indexOf(order.status) >= index
+                return <div key={status} className="flex items-center gap-2 text-xs"><span className={`h-2.5 w-2.5 rounded-full ${active || complete ? 'bg-orange-500' : 'bg-gray-200'}`} /><span className={active || complete ? 'font-medium text-gray-700' : 'text-gray-400'}>{status}</span></div>
+              })}
+            </div>
+          </section>
+          <section className="border border-gray-200 bg-white p-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Product snapshot</h2>
+            <div className="mt-3 space-y-2 text-xs"><DetailLine label="Brand" value={product?.brand || '—'} /><DetailLine label="Stock now" value={product?.stock ?? '—'} /><DetailLine label="Category" value={product?.category || '—'} /></div>
+          </section>
+        </aside>
+      </div>
+    </OrderPageFrame>
+  )
+}
+
+export function OrderFormPage() {
+  const { orderId } = useParams()
+  const navigate = useNavigate()
+  const { showSuccess, showError } = useStatus()
+  const existing = getOrders().find((item) => item.id === orderId)
+  const [form, setForm] = useState(() => existing ? { ...existing } : { customer: '', productId: '', amount: '', status: 'Pending', notes: '' })
+  const selectedProduct = products.find((product) => product.id === form.productId)
+
+  if (!existing) return <OrderPageFrame><EmptyOrderPage onBack={() => navigate('/admin/orders')} /></OrderPageFrame>
+
+  const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }))
+  const handleProduct = (event) => {
+    const product = products.find((item) => item.id === event.target.value)
+    setForm((current) => ({ ...current, productId: event.target.value, product: product?.name || '', amount: product?.price || '' }))
+  }
+  const save = (event) => {
+    event.preventDefault()
+    if (!form.customer.trim() || !form.productId) return showError('Customer name and product are required')
+    const product = products.find((item) => item.id === form.productId)
+    if (!product) return showError('Select a valid product')
+    const updated = getOrders().map((item) => item.id === orderId ? { ...item, ...form, customer: form.customer.trim(), product: product.name, amount: Number(form.amount) || 0, notes: form.notes.trim() } : item)
+    saveOrders(updated)
+    showSuccess('Order updated successfully')
+    navigate(`/admin/orders/${orderId}`)
+  }
+
+  return (
+    <OrderPageFrame>
+      <OrderPageHeader eyebrow="Order management" title={`Edit ${orderId}`} description="Update the order details, pricing, status, and fulfilment notes." backLabel="Back to order" onBack={() => navigate(`/admin/orders/${orderId}`)} action={<button type="submit" form="order-form" className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white hover:bg-orange-700"><Save className="h-3.5 w-3.5" /> Save changes</button>} />
+      <form id="order-form" onSubmit={save} className="border border-gray-200 bg-white p-4 sm:p-6">
+        <div className="grid gap-5 lg:grid-cols-2">
+          <FormField label="Customer name"><input value={form.customer} onChange={update('customer')} className={orderInputClass} /></FormField>
+          <FormField label="Product"><select value={form.productId} onChange={handleProduct} className={orderInputClass}><option value="">Select a product</option>{products.map((item) => <option key={item.id} value={item.id}>{item.name} - {formatKes(item.price)}</option>)}</select></FormField>
+          <FormField label="Amount (KSh)"><input type="number" min="0" value={form.amount} onChange={update('amount')} className={orderInputClass} /></FormField>
+          <FormField label="Status"><select value={form.status} onChange={update('status')} className={orderInputClass}>{STATUSES.map((status) => <option key={status}>{status}</option>)}</select></FormField>
+          <FormField label="Notes" className="lg:col-span-2"><textarea rows={5} value={form.notes || ''} onChange={update('notes')} placeholder="Add payment, delivery, or customer notes..." className={orderInputClass} /></FormField>
+        </div>
+        <div className="mt-6 grid gap-3 border-t border-gray-100 pt-5 sm:grid-cols-3"><DetailLine label="Selected product" value={selectedProduct?.name || 'None'} /><DetailLine label="Catalog price" value={selectedProduct ? formatKes(selectedProduct.price) : '—'} /><DetailLine label="Current stock" value={selectedProduct?.stock ?? '—'} /></div>
+      </form>
+    </OrderPageFrame>
+  )
+}
+
+function OrderPageFrame({ children }) {
+  return <main className="w-full flex-1 px-4 py-5 sm:px-6">{children}</main>
+}
+
+function OrderPageHeader({ eyebrow, title, description, backLabel, onBack, action }) {
+  return <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><button type="button" onClick={onBack} className="mb-3 inline-flex items-center gap-2 text-xs text-gray-500 hover:text-orange-600"><ArrowLeft className="h-3.5 w-3.5" /> {backLabel}</button><p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">{eyebrow}</p><h1 className="text-xl font-semibold text-gray-800 sm:text-2xl">{title}</h1><p className="mt-1 text-xs text-gray-500">{description}</p></div>{action}</div>
+}
+
+function EmptyOrderPage({ onBack }) {
+  return <div className="border border-gray-200 bg-white p-8 text-center"><ClipboardList className="mx-auto h-8 w-8 text-gray-300" /><h1 className="mt-3 text-base font-semibold text-gray-700">Order not found</h1><button type="button" onClick={onBack} className="mt-4 text-xs font-medium text-orange-600 hover:underline">Return to orders</button></div>
+}
+
+function DetailBlock({ label, value }) {
+  return <div><p className="text-[11px] uppercase tracking-wide text-gray-400">{label}</p><p className="mt-1 text-sm font-medium text-gray-700">{value}</p></div>
+}
+
+function DetailLine({ label, value }) {
+  return <div className="flex items-center justify-between gap-3 border-b border-gray-50 pb-2 last:border-0"><span className="text-gray-400">{label}</span><span className="truncate font-medium text-gray-700">{value}</span></div>
+}
+
+function FormField({ label, children, className = '' }) {
+  return <label className={`block ${className}`}><span className="text-xs font-semibold text-gray-600">{label}</span>{children}</label>
 }
 
 function Modal({ title, description, onClose, children }) {

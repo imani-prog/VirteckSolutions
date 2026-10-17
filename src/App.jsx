@@ -16,7 +16,7 @@ import AdminLayout from './admin/AdminLayout'
 import Dashboard from './admin/Dashboard'
 import ProductsPage from './admin/ProductsPage'
 import CategoriesPage from './admin/CategoriesPage'
-import OrdersPage from './admin/OrdersPage'
+import OrdersPage, { OrderDetailsPage, OrderFormPage } from './admin/OrdersPage'
 import FinancePage from './admin/FinancePage'
 import CustomersPage from './admin/CustomersPage'
 import MarketingPage from './admin/MarketingPage'
@@ -118,6 +118,8 @@ export default function App() {
             <Route path="products/:productId" element={<ProductDetailsPage />} />
             <Route path="categories" element={<CategoriesPage />} />
             <Route path="orders" element={<OrdersPage />} />
+            <Route path="orders/:orderId/edit" element={<OrderFormPage />} />
+            <Route path="orders/:orderId" element={<OrderDetailsPage />} />
             <Route path="categories/:categoryId" element={<CategoryProductsPage />} /> {/* NEW */}
             <Route path="finance" element={<FinancePage />} />
             <Route path="customers" element={<CustomersPage />} />
