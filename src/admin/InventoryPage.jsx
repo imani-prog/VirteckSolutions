@@ -96,8 +96,16 @@ export default function InventoryPage() {
           .includes(normalizedQuery)
       })
       .sort((a, b) => {
-        const first = sort.key === 'stock' ? a.stock : sort.key === 'value' ? a.stock * a.price : String(a[sort.key] || '').toLowerCase()
-        const second = sort.key === 'stock' ? b.stock : sort.key === 'value' ? b.stock * b.price : String(b[sort.key] || '').toLowerCase()
+        const first = sort.key === 'stock' || sort.key === 'reorderThreshold'
+          ? a[sort.key]
+          : sort.key === 'value'
+            ? a.stock * a.price
+            : String(a[sort.key] || '').toLowerCase()
+        const second = sort.key === 'stock' || sort.key === 'reorderThreshold'
+          ? b[sort.key]
+          : sort.key === 'value'
+            ? b.stock * b.price
+            : String(b[sort.key] || '').toLowerCase()
         if (first === second) return 0
         return (first < second ? -1 : 1) * (sort.direction === 'asc' ? 1 : -1)
       })
@@ -230,16 +238,17 @@ export default function InventoryPage() {
             <span className="ml-auto text-[11px] text-gray-400">{filtered.length} of {inventory.length} products</span>
           </div>
           <div className="mt-3 overflow-x-auto border border-gray-200 bg-white">
-            <table className="w-full min-w-[760px] text-left text-xs">
-              <thead><tr className="border-b border-gray-200 bg-gray-50"><th className="w-10 px-3 py-2.5"><input type="checkbox" checked={pagination.pageItems.length > 0 && pagination.pageItems.every((product) => selectedIds.includes(product.id))} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...new Set([...current, ...pagination.pageItems.map((product) => product.id)])] : current.filter((id) => !pagination.pageItems.some((product) => product.id === id)))} /></th><SortHeader label="Product" sortKey="name" /><SortHeader label="Category" sortKey="category" /><SortHeader label="On hand" sortKey="stock" align="right" /><SortHeader label="Value" sortKey="value" align="right" /><th className="px-3 py-2.5 font-semibold text-gray-500">Status</th><th className="px-3 py-2.5 font-semibold text-gray-500">Last changed</th></tr></thead>
+            <table className="w-full min-w-[850px] text-left text-xs">
+              <thead><tr className="border-b border-gray-200 bg-gray-50"><th className="w-10 px-3 py-2.5"><input type="checkbox" checked={pagination.pageItems.length > 0 && pagination.pageItems.every((product) => selectedIds.includes(product.id))} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...new Set([...current, ...pagination.pageItems.map((product) => product.id)])] : current.filter((id) => !pagination.pageItems.some((product) => product.id === id)))} /></th><SortHeader label="Product" sortKey="name" /><SortHeader label="Category" sortKey="category" /><SortHeader label="On hand" sortKey="stock" align="right" /><SortHeader label="Reorder at" sortKey="reorderThreshold" align="right" /><SortHeader label="Value" sortKey="value" align="right" /><th className="px-3 py-2.5 font-semibold text-gray-500">Status</th><th className="px-3 py-2.5 font-semibold text-gray-500">Last changed</th></tr></thead>
               <tbody>
                 {pagination.pageItems.map((product) => {
                   const status = statusFor(product.stock, product.reorderThreshold)
                   return <tr key={product.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60">
                     <td className="px-3 py-2"><input type="checkbox" checked={selectedIds.includes(product.id)} onChange={() => setSelectedIds((current) => current.includes(product.id) ? current.filter((id) => id !== product.id) : [...current, product.id])} /></td>
-                    <td className="px-3 py-2 font-medium text-gray-800">{product.name}<label className="mt-1 flex items-center gap-1 text-[10px] font-normal text-gray-400">Reorder at <input type="number" min="0" value={product.reorderThreshold} onChange={(event) => updateThreshold(product.id, event.target.value)} className="w-10 border border-gray-200 px-1 py-0.5 text-[10px] text-gray-600" aria-label={`Reorder threshold for ${product.name}`} /></label></td>
+                    <td className="px-3 py-2 font-medium text-gray-800">{product.name}</td>
                     <td className="px-3 py-2 text-gray-600">{getProductCategoryName(product, categories)}</td>
                     <td className="px-3 py-2 text-right text-gray-700">{product.stock}</td>
+                    <td className="px-3 py-2 text-right"><input type="number" min="0" value={product.reorderThreshold} onChange={(event) => updateThreshold(product.id, event.target.value)} className="w-14 border border-gray-200 px-1.5 py-1 text-right text-xs text-gray-600" aria-label={`Reorder threshold for ${product.name}`} /></td>
                     <td className="px-3 py-2 text-right text-gray-700">{formatKes(product.stock * Number(product.price || 0))}</td>
                     <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${status.className}`}>{status.label}</span></td>
                     <td className="px-3 py-2 text-[10px] text-gray-500">{formatProductTimestamp(product, 'stockUpdatedAt')}</td>
