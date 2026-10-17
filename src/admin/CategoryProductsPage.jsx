@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { 
+import {
   ArrowLeft, 
   Search, 
   Package, 
@@ -9,13 +9,25 @@ import {
   Eye,
   Tags,
   ChevronRight,
-  Filter,
-  X
+  X,
+  Download,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw
 } from 'lucide-react'
 import { getCategories, getProducts, saveProducts } from './adminStore'
 import { useStatus } from '../components/status/StatusContext'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { formatKes } from '../config'
+import { getFallbackStock, getStockStatus } from './stock'
+import {
+  formatCompactKes,
+  formatProductTimestamp,
+  getInventoryStats,
+  getProductStatus,
+  PRODUCT_STATUS_LABELS,
+  escapeCsv,
+} from './productHelpers'
 
 export default function CategoryProductsPage() {
   const { categoryId } = useParams()
@@ -26,8 +38,11 @@ export default function CategoryProductsPage() {
   const [products, setProducts] = useState([])
   const [search, setSearch] = useState('')
   const [stockFilter, setStockFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [sort, setSort] = useState('name')
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [viewProduct, setViewProduct] = useState(null)
+  const [viewZoom, setViewZoom] = useState(1)
 
   useEffect(() => {
     setCategories(getCategories())
@@ -47,12 +62,14 @@ export default function CategoryProductsPage() {
     
     // Stock filter
     if (stockFilter === 'in-stock') {
-      list = list.filter(p => !p.availability || p.availability === 'in-stock')
+      list = list.filter(p => getStockStatus(getFallbackStock(p)) === 'in')
     } else if (stockFilter === 'low-stock') {
-      list = list.filter(p => p.availability === 'low-stock')
+      list = list.filter(p => getStockStatus(getFallbackStock(p)) === 'low')
     } else if (stockFilter === 'out-of-stock') {
-      list = list.filter(p => p.availability === 'out-of-stock')
+      list = list.filter(p => getStockStatus(getFallbackStock(p)) === 'out')
     }
+
+    if (statusFilter !== 'all') list = list.filter((product) => getProductStatus(product) === statusFilter)
     
     // Search
     if (q) {
@@ -63,21 +80,24 @@ export default function CategoryProductsPage() {
       )
     }
     
-    return list
-  }, [categoryProducts, search, stockFilter])
+    return [...list].sort((a, b) => {
+      const aValue = sort === 'stock' ? getFallbackStock(a) : sort === 'price' ? Number(a.price) || 0 : String(a.name || '').toLowerCase()
+      const bValue = sort === 'stock' ? getFallbackStock(b) : sort === 'price' ? Number(b.price) || 0 : String(b.name || '').toLowerCase()
+      return aValue < bValue ? -1 : aValue > bValue ? 1 : 0
+    })
+  }, [categoryProducts, search, stockFilter, statusFilter, sort])
 
   const stats = useMemo(() => {
-    const inStock = categoryProducts.filter(p => !p.availability || p.availability === 'in-stock').length
-    const lowStock = categoryProducts.filter(p => p.availability === 'low-stock').length
-    const outOfStock = categoryProducts.filter(p => p.availability === 'out-of-stock').length
-    const totalValue = categoryProducts.reduce((sum, p) => sum + (Number(p.price) || 0), 0)
+    const inventory = getInventoryStats(categoryProducts)
     
     return {
       total: categoryProducts.length,
-      inStock,
-      lowStock,
-      outOfStock,
-      totalValue
+      inStock: inventory.inStock,
+      lowStock: inventory.lowStock,
+      outOfStock: inventory.outOfStock,
+      units: inventory.units,
+      totalValue: inventory.value,
+      atRiskValue: inventory.atRiskValue,
     }
   }, [categoryProducts])
 
@@ -97,6 +117,34 @@ export default function CategoryProductsPage() {
     } catch (error) {
       showError('Failed to delete product')
     }
+
+  }
+
+  const handleExport = () => {
+    if (!filteredProducts.length) {
+      showError('There are no products to export')
+      return
+    }
+    const rows = [
+      ['Product name', 'Brand', 'Category', 'Price', 'Stock', 'Status', 'Badge', 'Updated'],
+      ...filteredProducts.map((product) => [
+        product.name,
+        product.brand,
+        category.name,
+        product.price,
+        getFallbackStock(product),
+        PRODUCT_STATUS_LABELS[getProductStatus(product)],
+        product.badge || '',
+        formatProductTimestamp(product),
+      ]),
+    ]
+    const csv = `\uFEFF${rows.map((row) => row.map(escapeCsv).join(',')).join('\n')}`
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))
+    link.download = `${category.id}-products-${new Date().toISOString().slice(0, 10)}.csv`
+    link.click()
+    URL.revokeObjectURL(link.href)
+    showSuccess(`Exported ${filteredProducts.length} product${filteredProducts.length === 1 ? '' : 's'}`)
   }
 
   if (!category) {
@@ -165,10 +213,18 @@ export default function CategoryProductsPage() {
         </div>
 
         {/* Stats */}
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <div className="rounded-md border border-gray-200 px-3 py-2">
             <p className="text-[10px] font-medium uppercase tracking-wide text-gray-500">Total</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{stats.total}</p>
+          </div>
+          <div className="rounded-md border border-gray-200 px-3 py-2">
+            <p className="text-[10px] font-medium uppercase tracking-wide text-gray-500">Units</p>
+            <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{stats.units}</p>
+          </div>
+          <div className="rounded-md border border-gray-200 px-3 py-2">
+            <p className="text-[10px] font-medium uppercase tracking-wide text-red-600">At risk</p>
+            <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{formatCompactKes(stats.atRiskValue)}</p>
           </div>
           <div className="rounded-md border border-gray-200 px-3 py-2">
             <p className="text-[10px] font-medium uppercase tracking-wide text-green-600">In Stock</p>
@@ -211,12 +267,23 @@ export default function CategoryProductsPage() {
             <option value="low-stock">Low stock</option>
             <option value="out-of-stock">Out of stock</option>
           </select>
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs" style={{ color: 'var(--color-text)' }}>
+            <option value="all">All visibility</option>
+            {Object.entries(PRODUCT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+          <select value={sort} onChange={(event) => setSort(event.target.value)} className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs" style={{ color: 'var(--color-text)' }}>
+            <option value="name">Sort: Name</option>
+            <option value="price">Sort: Price</option>
+            <option value="stock">Sort: Stock</option>
+          </select>
+          <button type="button" onClick={handleExport} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-gray-200 px-3 text-xs font-medium hover:bg-gray-50"><Download className="h-3.5 w-3.5" /> Export CSV</button>
 
-          {(search || stockFilter !== 'all') && (
+          {(search || stockFilter !== 'all' || statusFilter !== 'all') && (
             <button
               onClick={() => {
                 setSearch('')
                 setStockFilter('all')
+                setStatusFilter('all')
               }}
               className="flex items-center gap-1 text-xs font-medium text-orange-600 hover:underline"
             >
@@ -253,6 +320,8 @@ export default function CategoryProductsPage() {
                 <th className="px-3 py-2.5 font-semibold text-gray-500">Brand</th>
                 <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Price</th>
                 <th className="px-3 py-2.5 font-semibold text-gray-500">Stock</th>
+                <th className="px-3 py-2.5 font-semibold text-gray-500">Visibility</th>
+                <th className="px-3 py-2.5 font-semibold text-gray-500">Updated</th>
                 <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Actions</th>
               </tr>
             </thead>
@@ -291,31 +360,40 @@ export default function CategoryProductsPage() {
                       className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium"
                       style={{
                         backgroundColor: 
-                          !product.availability || product.availability === 'in-stock' 
+                          getStockStatus(getFallbackStock(product)) === 'in'
                             ? '#DCFCE7' 
-                            : product.availability === 'low-stock'
+                            : getStockStatus(getFallbackStock(product)) === 'low'
                             ? '#FEF3C7'
                             : '#FEE2E2',
                         color:
-                          !product.availability || product.availability === 'in-stock'
+                          getStockStatus(getFallbackStock(product)) === 'in'
                             ? '#16A34A'
-                            : product.availability === 'low-stock'
+                            : getStockStatus(getFallbackStock(product)) === 'low'
                             ? '#B45309'
                             : '#DC2626',
                       }}
                     >
-                      {!product.availability || product.availability === 'in-stock'
+                      {getStockStatus(getFallbackStock(product)) === 'in'
                         ? 'In stock'
-                        : product.availability === 'low-stock'
+                        : getStockStatus(getFallbackStock(product)) === 'low'
                         ? 'Low stock'
                         : 'Out of stock'}
                     </span>
                   </td>
                   <td className="px-3 py-2.5">
+                    <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-700">
+                      {PRODUCT_STATUS_LABELS[getProductStatus(product)]}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-2.5 text-[10px] text-gray-500">{formatProductTimestamp(product)}</td>
+                  <td className="px-3 py-2.5">
                     <div className="flex items-center justify-end gap-1">
                       <button
                         type="button"
-                        onClick={() => setViewProduct(product)}
+                        onClick={() => {
+                          setViewProduct(product)
+                          setViewZoom(1)
+                        }}
                         className="rounded-md p-1.5 transition-colors hover:bg-gray-100"
                         title="View details"
                       >
@@ -373,14 +451,24 @@ export default function CategoryProductsPage() {
               </button>
             </div>
             <div className="p-5 space-y-4">
-              {viewProduct.image && (
-                <img 
-                  src={viewProduct.image} 
-                  alt={viewProduct.name}
-                  className="w-full rounded-lg object-cover"
-                  style={{ maxHeight: '300px' }}
-                />
-              )}
+              {viewProduct.image ? (
+                <>
+                  <div className="flex max-h-[360px] items-center justify-center overflow-auto rounded-lg bg-gray-50 p-3">
+                    <img
+                      src={viewProduct.image}
+                      alt={viewProduct.name}
+                      className="max-h-[330px] max-w-full rounded-lg object-contain transition-transform"
+                      style={{ transform: `scale(${viewZoom})` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-center gap-2">
+                    <button type="button" onClick={() => setViewZoom((value) => Math.max(1, value - 0.25))} disabled={viewZoom <= 1} className="rounded-md border border-gray-200 p-2 disabled:opacity-40" aria-label="Zoom out"><ZoomOut className="h-4 w-4" /></button>
+                    <span className="min-w-12 text-center text-xs text-gray-500">{Math.round(viewZoom * 100)}%</span>
+                    <button type="button" onClick={() => setViewZoom((value) => Math.min(3, value + 0.25))} disabled={viewZoom >= 3} className="rounded-md border border-gray-200 p-2 disabled:opacity-40" aria-label="Zoom in"><ZoomIn className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => setViewZoom(1)} disabled={viewZoom === 1} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-2 text-xs disabled:opacity-40"><RotateCcw className="h-3.5 w-3.5" /> Reset</button>
+                  </div>
+                </>
+              ) : <div className="flex h-40 items-center justify-center rounded-lg bg-gray-50 text-xs text-gray-400">No product image available</div>}
               
               <div>
                 <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>

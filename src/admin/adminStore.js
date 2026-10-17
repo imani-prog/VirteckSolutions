@@ -38,10 +38,25 @@ function normalizeProduct(product) {
   }
 }
 
+function normalizeCategory(category) {
+  if (typeof category === 'string') {
+    const now = new Date().toISOString()
+    return { id: category, name: category, status: 'active', createdAt: now, updatedAt: now }
+  }
+
+  const createdAt = category.createdAt || category.updatedAt || new Date().toISOString()
+  return {
+    ...category,
+    createdAt,
+    updatedAt: category.updatedAt || createdAt,
+    status: category.status || 'active',
+  }
+}
+
 export const getProducts = () => load(KEYS.products, seedProducts).map(normalizeProduct)
 export const saveProducts = (list) => save(KEYS.products, list)
 
-export const getCategories = () => load(KEYS.categories, seedCategories)
+export const getCategories = () => load(KEYS.categories, seedCategories).map(normalizeCategory)
 export const saveCategories = (list) => save(KEYS.categories, list)
 
 export const getOrders = () => load(KEYS.orders, seedOrders)

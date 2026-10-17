@@ -1,12 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Trash2, Pencil, X, Search, Tags, Package, AlertTriangle, Eraser, MoreVertical } from 'lucide-react'
+import { Plus, Trash2, Pencil, X, Search, Tags, Package, AlertTriangle, Eraser, Download, Wallet, CheckSquare, Eye } from 'lucide-react'
 import { getCategories, saveCategories, getProducts, saveProducts } from './adminStore'
 import { useStatus } from '../components/status/StatusContext'
 import ConfirmDialog from '../components/ConfirmDialog'
-import { Eye } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import {
+  escapeCsv,
+  formatCompactKes,
+  formatProductTimestamp,
+  getCategoryId,
+  getCategoryName,
+  getInventoryStats,
+  getProductStatus,
+  PRODUCT_STATUS_LABELS,
+} from './productHelpers'
 
-function StatCard({ icon: Icon, iconClassName, value, label }) {
+function StatCard({ icon: Icon, iconClassName, value, label, detail }) {
   return (
     <div className="inline-flex  gap-2.5 rounded-lg border border-gray-200 px-17 py-4">
       <Icon className={`h-4 w-4 ${iconClassName}`} />
@@ -17,6 +26,7 @@ function StatCard({ icon: Icon, iconClassName, value, label }) {
         <p className="text-[10px] leading-tight" style={{ color: 'var(--color-text-soft)' }}>
           {label}
         </p>
+        {detail && <p className="mt-1 text-[10px] leading-tight text-gray-400">{detail}</p>}
       </div>
     </div>
   )
@@ -54,15 +64,6 @@ function Modal({ title, description, onClose, children }) {
   )
 }
 
-function getCategoryName(category) {
-  return typeof category === 'string' ? category : category.name
-}
-
-function getCategoryId(category) {
-  return typeof category === 'string' ? category : category.id || category.name
-}
-
-
 export default function CategoriesPage() {
   const { showSuccess, showError, showWarning } = useStatus()
 
@@ -75,6 +76,12 @@ export default function CategoriesPage() {
 
   const [query, setQuery] = useState('')
   const [filterStatus, setFilterStatus] = useState('all') // all | inUse | empty
+  const [moreFiltersOpen, setMoreFiltersOpen] = useState(false)
+  const [sort, setSort] = useState({ key: 'name', direction: 'asc' })
+  const [selectedIds, setSelectedIds] = useState([])
+  const [bulkAction, setBulkAction] = useState('')
+  const [bulkStatus, setBulkStatus] = useState('active')
+  const [undoState, setUndoState] = useState(null)
 
   const [editModal, setEditModal] = useState(null)
   const [editName, setEditName] = useState('')
@@ -88,6 +95,12 @@ export default function CategoriesPage() {
     setCategories(getCategories())
     setProducts(getProducts())
   }, [])
+
+  useEffect(() => {
+    if (!undoState) return undefined
+    const timer = setTimeout(() => setUndoState(null), 5000)
+    return () => clearTimeout(timer)
+  }, [undoState])
 
   const persistCategories = (list) => {
     setCategories(list)
@@ -112,8 +125,17 @@ export default function CategoriesPage() {
     const inUse = categories.filter((c) => (productCounts[getCategoryId(c)] || 0) > 0).length
     const empty = categories.length - inUse
 
-    return { total: categories.length, inUse, empty }
-  }, [categories, productCounts])
+    const inventory = getInventoryStats(products)
+    const active = products.filter((product) => getProductStatus(product) === 'active').length
+    return {
+      total: categories.length,
+      inUse,
+      empty,
+      units: inventory.units,
+      value: inventory.value,
+      active,
+    }
+  }, [categories, productCounts, products])
 
   const filteredCategories = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -132,8 +154,19 @@ export default function CategoriesPage() {
       list = list.filter((c) => getCategoryName(c).toLowerCase().includes(q))
     }
     
-    return list
-  }, [categories, query, filterStatus, productCounts])
+    return [...list].sort((a, b) => {
+      const aId = getCategoryId(a)
+      const bId = getCategoryId(b)
+      const aValue = sort.key === 'products'
+        ? productCounts[aId] || 0
+        : getCategoryName(a).toLowerCase()
+      const bValue = sort.key === 'products'
+        ? productCounts[bId] || 0
+        : getCategoryName(b).toLowerCase()
+      if (aValue === bValue) return 0
+      return (aValue < bValue ? -1 : 1) * (sort.direction === 'asc' ? 1 : -1)
+    })
+  }, [categories, query, filterStatus, productCounts, sort])
 
   const nameExists = (value, excludeId = null) => {
     const normalized = value.trim().toLowerCase()
@@ -154,7 +187,8 @@ export default function CategoriesPage() {
     }
 
     const id = trimmed.toLowerCase().replace(/\s+/g, '-')
-    persistCategories([...categories, { id, name: trimmed, icon: 'accessory' }])
+    const now = new Date().toISOString()
+    persistCategories([...categories, { id, name: trimmed, icon: 'accessory', status: 'active', createdAt: now, updatedAt: now }])
     setName('')
     setAddError('')
     showSuccess(`"${trimmed}" category added successfully!`)
@@ -189,7 +223,7 @@ export default function CategoriesPage() {
         getCategoryId(c) === categoryId
           ? typeof c === 'string'
             ? trimmed
-            : { ...c, name: trimmed }
+            : { ...c, name: trimmed, updatedAt: new Date().toISOString() }
           : c,
       ),
     )
@@ -206,20 +240,35 @@ export default function CategoriesPage() {
   const handleDeleteConfirm = () => {
     if (!deleteTarget) return
 
-    const count = productCounts[getCategoryId(deleteTarget)] || 0
+    const targets = deleteTarget.bulk ? deleteTarget.categories : [deleteTarget]
+    const targetIds = new Set(targets.map(getCategoryId))
 
     try {
-      persistCategories(categories.filter((c) => getCategoryId(c) !== getCategoryId(deleteTarget)))
-      showSuccess(`"${getCategoryName(deleteTarget)}" category deleted`)
-      
-      if (count > 0) {
-        showWarning(`${count} product(s) are now uncategorized`, { duration: 5000 })
+      persistCategories(categories.filter((c) => !targetIds.has(getCategoryId(c))))
+      setUndoState({ categories: targets })
+      setSelectedIds((current) => current.filter((id) => !targetIds.has(id)))
+      showSuccess(`Deleted ${targets.length} categor${targets.length === 1 ? 'y' : 'ies'}`)
+
+      const productCount = targets.reduce((sum, category) => sum + (productCounts[getCategoryId(category)] || 0), 0)
+      if (productCount > 0) {
+        showWarning(`${productCount} product(s) are now uncategorized`, { duration: 5000 })
       }
-      
       setDeleteTarget(null)
     } catch (error) {
       showError('Failed to delete category')
     }
+
+  }
+
+  const undoDelete = () => {
+    if (!undoState) return
+    const restoredIds = new Set(undoState.categories.map(getCategoryId))
+    persistCategories([
+      ...undoState.categories,
+      ...categories.filter((category) => !restoredIds.has(getCategoryId(category))),
+    ])
+    setUndoState(null)
+    showSuccess('Category deletion undone')
   }
 
   // Clear products from category
@@ -244,6 +293,71 @@ export default function CategoriesPage() {
     }
   }
 
+  const toggleSelection = (categoryId) => {
+      setSelectedIds((current) =>
+        current.includes(categoryId)
+          ? current.filter((id) => id !== categoryId)
+          : [...current, categoryId],
+      )
+    }
+
+  const clearFilters = () => {
+      setQuery('')
+      setFilterStatus('all')
+      setSort({ key: 'name', direction: 'asc' })
+    }
+
+  const handleBulkAction = () => {
+      if (!selectedIds.length || !bulkAction) return
+      if (bulkAction === 'delete') {
+        setDeleteTarget({ bulk: true, categories: categories.filter((category) => selectedIds.includes(getCategoryId(category))) })
+      } else if (bulkAction === 'status') {
+        const now = new Date().toISOString()
+        persistCategories(categories.map((category) =>
+          selectedIds.includes(getCategoryId(category))
+            ? { ...category, status: bulkStatus, updatedAt: now }
+            : category,
+        ))
+        showSuccess(`Updated ${selectedIds.length} categor${selectedIds.length === 1 ? 'y' : 'ies'}`)
+        setSelectedIds([])
+      }
+      setBulkAction('')
+    }
+
+  const handleExport = () => {
+      const selected = categories.filter((category) => selectedIds.includes(getCategoryId(category)))
+      const source = selected.length ? selected : filteredCategories
+      if (!source.length) {
+        showError('There are no categories to export')
+        return
+      }
+      const rows = [
+        ['Category name', 'Category ID', 'Products', 'Inventory units', 'Inventory value', 'Status', 'Created', 'Updated'],
+        ...source.map((category) => {
+          const categoryId = getCategoryId(category)
+          const categoryProducts = products.filter((product) => product.category === categoryId)
+          const inventory = getInventoryStats(categoryProducts)
+          return [
+            getCategoryName(category),
+            categoryId,
+            categoryProducts.length,
+            inventory.units,
+            inventory.value,
+            category.status ? PRODUCT_STATUS_LABELS[getProductStatus(category)] : categoryProducts.length ? 'In use' : 'Empty',
+            formatProductTimestamp(category, 'createdAt'),
+            formatProductTimestamp(category),
+          ]
+        }),
+      ]
+      const csv = `\uFEFF${rows.map((row) => row.map(escapeCsv).join(',')).join('\n')}`
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))
+      link.download = `categories-${new Date().toISOString().slice(0, 10)}.csv`
+      link.click()
+      URL.revokeObjectURL(link.href)
+      showSuccess(`Exported ${source.length} categor${source.length === 1 ? 'y' : 'ies'}`)
+  }
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -258,13 +372,14 @@ export default function CategoriesPage() {
 
       {/* Compact stats - inline, not full width */}
       <div className="flex flex-wrap gap-4">
-        <StatCard icon={Tags} iconClassName="text-[color:var(--color-signal)]" value={stats.total} label="Total" />
-        <StatCard icon={Package} iconClassName="text-orange-600" value={stats.inUse} label="In use" />
-        <StatCard icon={AlertTriangle} iconClassName="text-orange-600" value={stats.empty} label="Empty" />
+        <StatCard icon={Tags} iconClassName="text-[color:var(--color-signal)]" value={stats.total} label="Total categories" detail={`${stats.inUse} currently in use`} />
+        <StatCard icon={Package} iconClassName="text-orange-600" value={stats.units} label="Inventory units" detail={`${stats.active} active products`} />
+        <StatCard icon={Wallet} iconClassName="text-orange-600" value={formatCompactKes(stats.value)} label="Inventory value" detail="Estimated retail value" />
+        <StatCard icon={AlertTriangle} iconClassName="text-orange-600" value={stats.empty} label="Empty categories" detail="Ready for products" />
       </div>
 
       {/* Controls - right aligned */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {/* Add form */}
         <form onSubmit={handleAdd} className="flex gap-2 sm:max-w-md">
           <input
@@ -286,8 +401,9 @@ export default function CategoriesPage() {
           </button>
         </form>
 
+        <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
         {/* Search */}
-        <div className="relative sm:max-w-xs">
+        <div className="relative w-full sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
           <input
             type="search"
@@ -299,7 +415,6 @@ export default function CategoriesPage() {
           />
         </div>
 
-        {/* Filter */}
         <select
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
@@ -310,6 +425,44 @@ export default function CategoriesPage() {
           <option value="inUse">In use only</option>
           <option value="empty">Empty only</option>
         </select>
+        <button type="button" onClick={() => setMoreFiltersOpen((open) => !open)} className="rounded-md border border-gray-200 px-3 py-2 text-xs font-medium hover:bg-gray-50">
+          {moreFiltersOpen ? 'Hide options' : 'More options'}
+        </button>
+        <button type="button" onClick={handleExport} className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 px-3 py-2 text-xs font-medium hover:bg-gray-50">
+          <Download className="h-3.5 w-3.5" /> Export CSV
+        </button>
+        </div>
+      </div>
+
+      {moreFiltersOpen && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 p-3">
+          <span className="text-xs text-gray-500">Sort by</span>
+          <select value={sort.key} onChange={(event) => setSort((current) => ({ ...current, key: event.target.value }))} className="h-8 rounded-md border border-gray-200 px-2 text-xs">
+            <option value="name">Name</option>
+            <option value="products">Product count</option>
+          </select>
+          <button type="button" onClick={() => setSort((current) => ({ ...current, direction: current.direction === 'asc' ? 'desc' : 'asc' }))} className="h-8 rounded-md border border-gray-200 px-2 text-xs">
+            {sort.direction === 'asc' ? 'Ascending' : 'Descending'}
+          </button>
+          {(query || filterStatus !== 'all') && <button type="button" onClick={clearFilters} className="text-xs font-medium text-orange-600 hover:underline">Clear filters</button>}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 p-3">
+        <button type="button" onClick={() => setSelectedIds(selectedIds.length === filteredCategories.length ? [] : filteredCategories.map(getCategoryId))} className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-orange-600">
+          <CheckSquare className="h-3.5 w-3.5" /> {selectedIds.length === filteredCategories.length && filteredCategories.length ? 'Deselect all' : 'Select all'}
+        </button>
+        <span className="text-xs font-medium text-gray-600">{selectedIds.length} selected</span>
+        <select value={bulkAction} onChange={(event) => setBulkAction(event.target.value)} className="h-8 rounded-md border border-gray-200 px-2 text-xs">
+          <option value="">Bulk action</option>
+          <option value="status">Change status</option>
+          <option value="delete">Delete selected</option>
+        </select>
+        {bulkAction === 'status' && <select value={bulkStatus} onChange={(event) => setBulkStatus(event.target.value)} className="h-8 rounded-md border border-gray-200 px-2 text-xs">
+          {Object.entries(PRODUCT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>}
+        <button type="button" disabled={!selectedIds.length || !bulkAction} onClick={handleBulkAction} className="rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white disabled:opacity-40">Apply</button>
+        {selectedIds.length > 0 && <button type="button" onClick={() => setSelectedIds([])} className="text-xs text-orange-600 hover:underline">Clear selection</button>}
       </div>
 
       {addError && <p className="text-xs font-medium text-red-600">{addError}</p>}
@@ -336,8 +489,18 @@ export default function CategoriesPage() {
                 className="group relative rounded-lg border border-gray-200 p-4 transition-all hover:border-gray-300 hover:shadow-sm"
                 style={{ backgroundColor: 'var(--color-paper-raised)' }}
               >
+                <label className="absolute right-3 top-3 z-10 flex items-center gap-1 text-[10px] text-gray-500">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.includes(categoryId)}
+                    onChange={() => toggleSelection(categoryId)}
+                    aria-label={`Select ${categoryName}`}
+                    className="accent-orange-600"
+                  />
+                  Select
+                </label>
                 {/* Header */}
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-2 pr-16">
                   <div className="flex items-center gap-2.5">
                     <span
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
@@ -363,12 +526,12 @@ export default function CategoriesPage() {
                       color: count > 0 ? '#16A34A' : '#64748B',
                     }}
                   >
-                    {count > 0 ? 'Active' : 'Empty'}
+                    {c.status && c.status !== 'active' ? PRODUCT_STATUS_LABELS[c.status] : count > 0 ? 'In use' : 'Empty'}
                   </span>
                 </div>
 
                 {/* Stats */}
-                <div className="mt-4 flex items-center justify-between rounded-md bg-gray-50 px-3 py-2">
+                <div className="mt-4 grid grid-cols-2 gap-2 rounded-md bg-gray-50 px-3 py-2">
                   <div>
                     <p className="text-[10px] font-medium uppercase tracking-wide text-gray-500">
                       Products
@@ -377,7 +540,16 @@ export default function CategoriesPage() {
                       {count}
                     </p>
                   </div>
-                  <Package className="h-8 w-8 text-gray-300" />
+                  <div className="text-right">
+                    <p className="text-[10px] font-medium uppercase tracking-wide text-gray-500">Value</p>
+                    <p className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+                      {formatCompactKes(getInventoryStats(products.filter((product) => product.category === categoryId)).value)}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-2 space-y-0.5 text-[10px] text-gray-400">
+                  <p>Created: {formatProductTimestamp(c, 'createdAt')}</p>
+                  <p>Updated: {formatProductTimestamp(c)}</p>
                 </div>
 
 {/* Actions */}
@@ -470,17 +642,26 @@ export default function CategoriesPage() {
         </Modal>
       )}
 
+      {undoState && (
+        <div className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-lg bg-gray-900 px-4 py-3 text-xs text-white shadow-xl">
+          <span>Category deletion completed.</span>
+          <button type="button" onClick={undoDelete} className="font-semibold text-orange-300 hover:text-orange-200">Undo</button>
+        </div>
+      )}
+
       {/* Delete Confirm Dialog */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Delete category?"
         message={
           deleteTarget
-            ? `Are you sure you want to delete "${getCategoryName(deleteTarget)}"? ${
-                (productCounts[getCategoryId(deleteTarget)] || 0) > 0
-                  ? `${productCounts[getCategoryId(deleteTarget)]} product(s) will become uncategorized.`
-                  : 'This action cannot be undone.'
-              }`
+            ? deleteTarget.bulk
+              ? `Are you sure you want to delete ${deleteTarget.categories.length} selected categories? Products assigned to them will become uncategorized.`
+              : `Are you sure you want to delete "${getCategoryName(deleteTarget)}"? ${
+                  (productCounts[getCategoryId(deleteTarget)] || 0) > 0
+                    ? `${productCounts[getCategoryId(deleteTarget)]} product(s) will become uncategorized.`
+                    : 'This action cannot be undone.'
+                }`
             : ''
         }
         confirmText="Delete category"
