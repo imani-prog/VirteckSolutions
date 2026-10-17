@@ -169,10 +169,18 @@ export function WalletIcon({ className }) {
 }
 
 export const categoryIcon = {
-  laptop: LaptopIcon,
-  phone: PhoneIcon,
-  headphones: HeadphonesIcon,
-  tv: TvIcon,
-  accessory: AccessoryIcon,
-  kitchen: KitchenIcon,
+  laptop: Laptop,
+  phone: Smartphone,
+  headphones: Headphones,
+  tv: Tv,
+  accessory: Cable,
+  kitchen: CookingPot,
 }
+import {
+  Cable,
+  CookingPot,
+  Headphones,
+  Laptop,
+  Smartphone,
+  Tv,
+} from 'lucide-react'
