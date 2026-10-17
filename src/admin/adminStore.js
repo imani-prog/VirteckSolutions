@@ -6,6 +6,7 @@ const KEYS = {
   categories: 'Virteck-admin-categories',
   orders: 'Virteck-admin-orders',
   promotions: 'verteck-admin-promotions',
+  inventoryMovements: 'Virteck-admin-inventory-movements',
 }
 
 const seedPromotions = [
@@ -64,3 +65,5 @@ export const saveOrders = (list) => save(KEYS.orders, list)
 
 export const getPromotions = () => load(KEYS.promotions, seedPromotions)
 export const savePromotions = (list) => save(KEYS.promotions, list)
+export const getInventoryMovements = () => load(KEYS.inventoryMovements, [])
+export const saveInventoryMovements = (list) => save(KEYS.inventoryMovements, list)
