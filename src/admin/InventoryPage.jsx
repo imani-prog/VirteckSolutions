@@ -81,17 +81,18 @@ export default function InventoryPage() {
     return Object.entries(values).sort(([, a], [, b]) => b - a)
   }, [inventory, categories])
 
-  const categoryHealth = useMemo(() => {
-    const health = inventory.reduce((result, product) => {
-      const name = getProductCategoryName(product, categories)
-      if (!result[name]) result[name] = { products: 0, units: 0, alerts: 0 }
-      result[name].products += 1
-      result[name].units += product.stock
-      if (statusFor(product.stock, product.reorderThreshold).id !== 'in') result[name].alerts += 1
-      return result
-    }, {})
-    return Object.entries(health).sort(([, a], [, b]) => b.alerts - a.alerts || b.units - a.units)
-  }, [inventory, categories])
+  const replenishmentPlan = useMemo(() => inventory
+    .filter((product) => product.stock <= product.reorderThreshold)
+    .map((product) => {
+      const targetStock = product.reorderThreshold + 1
+      const unitsToAdd = Math.max(targetStock - product.stock, 1)
+      return {
+        ...product,
+        unitsToAdd,
+        estimatedCost: unitsToAdd * Number(product.price || 0),
+      }
+    })
+    .sort((a, b) => b.estimatedCost - a.estimatedCost), [inventory])
 
   const filtered = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
@@ -348,31 +349,31 @@ export default function InventoryPage() {
             </div>
           </section>
           <section className="border border-gray-200 bg-white p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Stock health by category</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Replenishment plan</h2>
             <div className="mt-3 overflow-x-auto">
-              {categoryHealth.length > 0 ? (
+              {replenishmentPlan.length > 0 ? (
                 <table className="w-full table-fixed text-left text-[10px]">
                   <thead className="border-b border-gray-100 text-gray-400">
                     <tr>
-                      <th className="w-[46%] py-1.5 pr-2 font-medium">Category</th>
-                      <th className="w-[18%] py-1.5 pr-2 text-right font-medium">Products</th>
-                      <th className="w-[18%] py-1.5 pr-2 text-right font-medium">Units</th>
-                      <th className="w-[18%] py-1.5 text-right font-medium">Alerts</th>
+                      <th className="w-[40%] py-1.5 pr-2 font-medium">Product</th>
+                      <th className="w-[18%] py-1.5 pr-2 text-right font-medium">Current stock</th>
+                      <th className="w-[18%] py-1.5 pr-2 text-right font-medium">Reorder at</th>
+                      <th className="w-[24%] py-1.5 text-right font-medium">Suggested action</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {categoryHealth.map(([name, summary]) => (
-                      <tr key={name} className="border-b border-gray-50 last:border-0">
-                        <td className="truncate py-1.5 pr-2 font-medium text-gray-700" title={name}>{name}</td>
-                        <td className="py-1.5 pr-2 text-right text-gray-600">{summary.products}</td>
-                        <td className="py-1.5 pr-2 text-right text-gray-600">{summary.units}</td>
-                        <td className={`py-1.5 text-right font-semibold ${summary.alerts ? 'text-amber-600' : 'text-emerald-600'}`}>{summary.alerts}</td>
+                    {replenishmentPlan.slice(0, 5).map((product) => (
+                      <tr key={product.id} className="border-b border-gray-50 last:border-0">
+                        <td className="truncate py-1.5 pr-2 font-medium text-gray-700" title={product.name}>{product.name}</td>
+                        <td className="py-1.5 pr-2 text-right text-gray-600">{product.stock}</td>
+                        <td className="py-1.5 pr-2 text-right text-gray-600">{product.reorderThreshold}</td>
+                        <td className="whitespace-nowrap py-1.5 text-right font-semibold text-orange-600">Add {product.unitsToAdd} units</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               ) : (
-                <p className="text-xs text-gray-500">No category health data available.</p>
+                <p className="text-xs text-gray-500">No products currently need replenishment.</p>
               )}
             </div>
           </section>
