@@ -1,9 +1,9 @@
-import { useEffect, useMemo } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import InnerImageZoom from 'react-inner-image-zoom'
 import 'react-inner-image-zoom/lib/styles.min.css'
-import { BarChart3, CalendarDays, CheckCircle2, Package, Tag, TrendingUp, X } from 'lucide-react'
+import { ArrowLeft, BarChart3, CalendarDays, CheckCircle2, Edit, Package, Tag, TrendingUp } from 'lucide-react'
 import { formatKes } from '../config'
-import { getOrders } from './adminStore'
+import { getCategories, getOrders, getProducts } from './adminStore'
 import { getFallbackStock, getStockStatus } from './stock'
 import {
   formatProductTimestamp,
@@ -27,7 +27,27 @@ function Metric({ icon: Icon, label, value, detail }) {
   )
 }
 
-export default function ProductDetailsModal({ product, categories, onClose, onEdit }) {
+export default function ProductDetailsPage() {
+  const { productId } = useParams()
+  const navigate = useNavigate()
+  const products = getProducts()
+  const categories = getCategories()
+  const product = products.find((item) => item.id === productId)
+
+  if (!product) {
+    return (
+      <main className="w-full flex-1 px-4 py-8 sm:px-6">
+        <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-orange-600">
+          <ArrowLeft className="h-4 w-4" /> Back to products
+        </Link>
+        <div className="mt-8 rounded-xl border border-gray-200 bg-white p-8 text-center">
+          <h1 className="text-lg font-semibold text-gray-800">Product not found</h1>
+          <p className="mt-2 text-sm text-gray-500">This product may have been removed or is no longer available.</p>
+        </div>
+      </main>
+    )
+  }
+
   const categoryName = getProductCategoryName(product, categories)
   const image = product.image || product.images?.[0] || product.thumbnail
   const stock = getFallbackStock(product)
@@ -35,56 +55,45 @@ export default function ProductDetailsModal({ product, categories, onClose, onEd
   const displayedSpecs = specifications.length
     ? specifications
     : (product.specs || []).map((spec) => ['Specification', spec])
-  const sales = useMemo(() => {
-    const orders = getOrders().filter((order) => order.productId === product.id)
-    const completed = orders.filter((order) => COMPLETED_STATUSES.has(order.status))
-    const revenue = completed.reduce((sum, order) => sum + (Number(order.amount) || 0), 0)
-    return {
-      orders,
-      completed,
-      revenue,
-      average: completed.length ? revenue / completed.length : 0,
-      sellThrough: stock + completed.length ? (completed.length / (stock + completed.length)) * 100 : 0,
-    }
-  }, [product.id, stock])
-
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  const orders = getOrders().filter((order) => order.productId === product.id)
+  const completed = orders.filter((order) => COMPLETED_STATUSES.has(order.status))
+  const revenue = completed.reduce((sum, order) => sum + (Number(order.amount) || 0), 0)
+  const average = completed.length ? revenue / completed.length : 0
+  const sellThrough = stock + completed.length ? (completed.length / (stock + completed.length)) * 100 : 0
 
   return (
-    <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-label={`Details for ${product.name}`}>
-      <div className="flex max-h-[95vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
-        <header className="flex shrink-0 items-center justify-between border-b border-gray-200 px-4 py-3 sm:px-6">
-          <div className="min-w-0">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">Product performance</p>
-            <h2 className="truncate text-base font-semibold text-gray-800 sm:text-lg">{product.name}</h2>
-            <p className="text-xs text-gray-500">{product.brand || '—'} · {categoryName}</p>
-          </div>
-          <button type="button" onClick={onClose} className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100" aria-label="Close details"><X className="h-5 w-5" /></button>
-        </header>
-
-        <div className="grid min-h-0 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_minmax(390px,1fr)]">
-          <div className="border-b border-gray-200 p-4 sm:p-6 lg:border-b-0 lg:border-r">
-            <div className="flex min-h-[300px] items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50 p-3 sm:min-h-[430px]">
+    <main className="-mx-4 w-[calc(100%+2rem)] flex-1 px-4 py-5 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-orange-600">
+          <ArrowLeft className="h-4 w-4" /> Back to products
+        </Link>
+        <button type="button" onClick={() => navigate(`/admin/products?edit=${product.id}`)} className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
+          <Edit className="h-4 w-4" /> Edit product
+        </button>
+      </div>
+      <div className="mb-5">
+        <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Product performance</p>
+        <h1 className="mt-1 text-2xl font-semibold text-gray-800">{product.name}</h1>
+        <p className="mt-1 text-sm text-gray-500">{product.brand || '—'} · {categoryName}</p>
+      </div>
+      <div className="min-h-[calc(100vh-11rem)] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="grid min-h-[calc(100vh-11rem)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="flex flex-col border-b border-gray-200 p-4 sm:p-6 lg:border-b-0 lg:border-r lg:p-8">
+            <div className="flex min-h-[360px] flex-1 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50 p-4 sm:min-h-[480px] lg:min-h-0">
               {image ? (
                 <InnerImageZoom src={image} zoomSrc={image} alt={product.name} hideHint={false} hasSpacer className="max-h-full max-w-full" />
               ) : <Package className="h-24 w-24 text-gray-300" />}
             </div>
             <p className="mt-2 text-center text-[11px] text-gray-400">Hover over the image to zoom and inspect product details.</p>
-            <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-2 xl:grid-cols-4">
               <Metric icon={Package} label="Current stock" value={stock} detail={getStockStatus(stock) === 'out' ? 'Out of stock' : `${getStockStatus(stock)} stock`} />
-              <Metric icon={TrendingUp} label="Units sold" value={sales.completed.length} detail={`${sales.orders.length} total orders`} />
-              <Metric icon={BarChart3} label="Revenue" value={formatKes(sales.revenue)} detail="Completed orders" />
-              <Metric icon={CheckCircle2} label="Sell-through" value={`${sales.sellThrough.toFixed(1)}%`} detail="Sold vs available" />
+              <Metric icon={TrendingUp} label="Units sold" value={completed.length} detail={`${orders.length} total orders`} />
+              <Metric icon={BarChart3} label="Revenue" value={formatKes(revenue)} detail="Completed orders" />
+              <Metric icon={CheckCircle2} label="Sell-through" value={`${sellThrough.toFixed(1)}%`} detail="Sold vs available" />
             </div>
           </div>
 
-          <div className="space-y-5 p-4 sm:p-6">
+          <div className="space-y-6 p-4 sm:p-6 lg:p-8">
             <section>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-2xl font-bold text-orange-600">{formatKes(product.price)}</span>
@@ -92,14 +101,14 @@ export default function ProductDetailsModal({ product, categories, onClose, onEd
                 {product.badge && <span className="rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-700">{product.badge}</span>}
                 <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">{PRODUCT_STATUS_LABELS[getProductStatus(product)]}</span>
               </div>
-              <p className="mt-1 text-xs text-gray-500">Catalog price · {sales.completed.length ? `Average completed sale ${formatKes(sales.average)}` : 'No completed sales yet'}</p>
+              <p className="mt-1 text-xs text-gray-500">Catalog price · {completed.length ? `Average completed sale ${formatKes(average)}` : 'No completed sales yet'}</p>
             </section>
 
             <section>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Product health</h3>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <Metric icon={Tag} label="Price position" value={product.oldPrice && product.price < product.oldPrice ? 'Discounted' : 'Standard'} detail={product.oldPrice ? `${formatKes(product.oldPrice)} previous price` : 'No previous price'} />
-                <Metric icon={CalendarDays} label="Order activity" value={sales.orders.length ? `${sales.orders.length} orders` : 'No orders'} detail={sales.orders.length ? `Latest ${sales.orders.at(-1).date}` : 'Awaiting first sale'} />
+                <Metric icon={CalendarDays} label="Order activity" value={orders.length ? `${orders.length} orders` : 'No orders'} detail={orders.length ? `Latest ${orders.at(-1).date}` : 'Awaiting first sale'} />
               </div>
             </section>
 
@@ -116,13 +125,9 @@ export default function ProductDetailsModal({ product, categories, onClose, onEd
               <p>Stock updated: {formatProductTimestamp(product, 'stockUpdatedAt')}</p>
             </section>
 
-            <div className="flex gap-2 border-t border-gray-100 pt-4">
-              {onEdit && <button type="button" onClick={() => onEdit(product)} className="flex-1 rounded-md bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700">Edit product</button>}
-              <button type="button" onClick={onClose} className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700">Close</button>
-            </div>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

@@ -25,6 +25,7 @@ import SettingsPage from './admin/SettingsPage'
 import { StatusProvider } from './components/status/StatusContext'
 import StatusContainer from './components/status/StatusContainer'
 import CategoryProductsPage from './admin/CategoryProductsPage'
+import ProductDetailsPage from './admin/ProductDetailsModal'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 
@@ -111,6 +112,7 @@ export default function App() {
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="products" element={<ProductsPage />} />
+            <Route path="products/:productId" element={<ProductDetailsPage />} />
             <Route path="categories" element={<CategoriesPage />} />
             <Route path="orders" element={<OrdersPage />} />
             <Route path="categories/:categoryId" element={<CategoryProductsPage />} /> {/* NEW */}

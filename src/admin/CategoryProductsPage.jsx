@@ -15,7 +15,6 @@ import { getCategories, getProducts, saveProducts } from './adminStore'
 import { useStatus } from '../components/status/StatusContext'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { formatKes } from '../config'
-import ProductDetailsModal from './ProductDetailsModal'
 import { getFallbackStock, getStockStatus } from './stock'
 import {
   formatCompactKes,
@@ -39,7 +38,6 @@ export default function CategoryProductsPage() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [sort, setSort] = useState('name')
   const [deleteTarget, setDeleteTarget] = useState(null)
-  const [viewProduct, setViewProduct] = useState(null)
 
   useEffect(() => {
     setCategories(getCategories())
@@ -388,7 +386,7 @@ export default function CategoryProductsPage() {
                     <div className="flex items-center justify-end gap-1">
                       <button
                         type="button"
-                        onClick={() => setViewProduct(product)}
+                        onClick={() => navigate(`/admin/products/${product.id}`)}
                         className="rounded-md p-1.5 transition-colors hover:bg-gray-100"
                         title="View details"
                       >
@@ -419,17 +417,6 @@ export default function CategoryProductsPage() {
         </div>
       )}
 
-      {viewProduct && (
-        <ProductDetailsModal
-          product={viewProduct}
-          categories={categories}
-          onClose={() => setViewProduct(null)}
-          onEdit={(product) => {
-            setViewProduct(null)
-            navigate(`/admin/products?edit=${product.id}`)
-          }}
-        />
-      )}
 
       {/* Delete Confirm Dialog */}
       <ConfirmDialog
