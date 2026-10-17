@@ -11,6 +11,9 @@ import {
   XCircle,
   Filter,
   Download,
+  Wallet,
+  BadgeDollarSign,
+  ClipboardList,
 } from 'lucide-react'
 import { getProducts, saveProducts, getCategories } from './adminStore'
 import ProductForm from './ProductForm'
@@ -39,6 +42,12 @@ const STATUS_LABELS = {
   draft: 'Draft',
   archived: 'Archived',
   hidden: 'Hidden',
+}
+
+function formatCompactKes(value) {
+  if (value >= 1000000) return `KSh ${(value / 1000000).toFixed(1)}M`
+  if (value >= 1000) return `KSh ${(value / 1000).toFixed(1)}K`
+  return formatKes(value)
 }
 
 function StockBadge({ stock }) {
@@ -76,18 +85,16 @@ function StatCard({ icon: Icon, label, value, detail, tone = 'default' }) {
   const t = tones[tone]
 
   return (
-    <div className="flex min-w-0 items-center gap-3 border border-gray-200 px-3 py-2.5">
+    <div className="flex min-w-0 items-start gap-3 border border-gray-200 px-3 py-2.5">
       <span className={`flex h-8 w-8 shrink-0 items-center justify-center ${t.bg} ${t.text}`}>
         <Icon className="h-4 w-4" />
       </span>
-      <div className="min-w-0">
-        <div className="flex items-baseline gap-1.5">
-          <p className="text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>
-            {value}
-          </p>
-          <p className="truncate text-xs font-medium text-gray-600">{label}</p>
-        </div>
-        <p className="mt-0.5 truncate text-[11px] text-gray-400">{detail}</p>
+      <div className="min-w-0 flex-1">
+        <p className="text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>
+          {value}
+        </p>
+        <p className="mt-0.5 text-xs font-medium leading-tight text-gray-600">{label}</p>
+        <p className="mt-1 text-[11px] leading-tight text-gray-400">{detail}</p>
       </div>
     </div>
   )
@@ -197,14 +204,23 @@ export default function ProductsPage() {
     let out = 0
     let inStock = 0
     let units = 0
+    let inventoryValue = 0
+    let totalPrice = 0
+    let atRiskValue = 0
 
     products.forEach((p) => {
       const stock = getFallbackStock(p)
       const status = getStockStatus(stock)
+      const price = Number(p.price) || 0
       units += stock
+      totalPrice += price
+      inventoryValue += price * stock
       if (status === 'in') inStock += 1
       if (status === 'low') low += 1
-      if (status === 'out') out += 1
+      if (status === 'out') {
+        out += 1
+        atRiskValue += price
+      }
     })
 
     return {
@@ -212,6 +228,10 @@ export default function ProductsPage() {
       categories: categories.length,
       inStock,
       units,
+      inventoryValue,
+      averagePrice: products.length ? totalPrice / products.length : 0,
+      restocking: low + out,
+      atRiskValue,
       low,
       out,
     }
@@ -330,12 +350,24 @@ export default function ProductsPage() {
       </div>
 
       {/* Stat cards */}
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-8">
         <StatCard
           icon={Package}
           label="products"
           value={stats.total}
           detail={`${stats.units} total units in inventory`}
+        />
+        <StatCard
+          icon={Wallet}
+          label="inventory value"
+          value={formatCompactKes(stats.inventoryValue)}
+          detail="Estimated retail value"
+        />
+        <StatCard
+          icon={BadgeDollarSign}
+          label="average price"
+          value={formatCompactKes(stats.averagePrice)}
+          detail="Per product"
         />
         <StatCard
           icon={Filter}
@@ -357,6 +389,21 @@ export default function ProductsPage() {
           detail={stats.out ? 'Requires immediate restocking' : 'All products have stock'}
           tone="danger"
         />
+        <StatCard
+          icon={ClipboardList}
+          label="restocking"
+          value={stats.restocking}
+          detail="Low or out of stock"
+          tone="warning"
+        />
+        <StatCard
+          icon={XCircle}
+          label="at-risk value"
+          value={formatCompactKes(stats.atRiskValue)}
+          detail="Potential sales value"
+          tone="danger"
+        />
+
       </div>
 
       {/* Filters */}
