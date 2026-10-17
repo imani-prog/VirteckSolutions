@@ -184,29 +184,38 @@ export default function ProductsPage() {
   }
 
   const handleExport = () => {
-    const selectedProducts = products.filter((product) => selectedIds.includes(product.id))
-    if (!selectedProducts.length) return
+    const productsToExport = selectedIds.length
+      ? products.filter((product) => selectedIds.includes(product.id))
+      : filteredProducts
+    if (!productsToExport.length) {
+      showError('There are no products to export')
+      return
+    }
 
     const escapeCsv = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`
+    const categoryName = (categoryId) => {
+      const category = categories.find((item) => (typeof item === 'string' ? item : item.id) === categoryId)
+      return typeof category === 'string' ? category : category?.name || categoryId
+    }
     const rows = [
-      ['Product', 'Brand', 'Category', 'Price', 'Stock', 'Badge', 'Visibility'],
-      ...selectedProducts.map((product) => [
+      ['Product name', 'Brand', 'Category', 'Price', 'Stock', 'Status', 'Badge'],
+      ...productsToExport.map((product) => [
         product.name,
         product.brand,
-        product.category,
+        categoryName(product.category),
         product.price,
         getFallbackStock(product),
-        product.badge || '',
         STATUS_LABELS[product.status || 'active'],
+        product.badge || '',
       ]),
     ]
-    const csv = rows.map((row) => row.map(escapeCsv).join(',')).join('\n')
+    const csv = `\uFEFF${rows.map((row) => row.map(escapeCsv).join(',')).join('\n')}`
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))
-    link.download = 'products.csv'
+    link.download = `products-${new Date().toISOString().slice(0, 10)}.csv`
     link.click()
     URL.revokeObjectURL(link.href)
-    showSuccess(`Exported ${selectedProducts.length} product${selectedProducts.length === 1 ? '' : 's'}`)
+    showSuccess(`Exported ${productsToExport.length} product${productsToExport.length === 1 ? '' : 's'}`)
   }
 
   /* ------------------------------------------------------------
@@ -538,11 +547,19 @@ export default function ProductsPage() {
             <button
               type="button"
               onClick={() => setEditing('new')}
-              className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 sm:w-auto"
+              className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
               style={{ backgroundColor: 'var(--color-signal)' }}
             >
               <Plus className="h-4 w-4" />
               Add product
+            </button>
+            <button
+              type="button"
+              onClick={handleExport}
+              className="flex w-full items-center justify-center gap-1.5 rounded-md border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:border-orange-500 hover:text-orange-600"
+            >
+              <Download className="h-4 w-4" />
+              Export CSV
             </button>
           </div>
         </div>
@@ -615,8 +632,16 @@ export default function ProductsPage() {
 
           <button
             type="button"
+            onClick={handleExport}
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:border-orange-500 hover:text-orange-600 cursor-pointer"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV
+          </button>
+          <button
+            type="button"
             onClick={() => setEditing('new')}
-            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 cursor-pointer"
             style={{ backgroundColor: 'var(--color-signal)' }}
           >
             <Plus className="h-4 w-4" />
@@ -795,7 +820,7 @@ export default function ProductsPage() {
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 cursor-pointer hover:text-orange-600"
           >
             <Download className="h-3.5 w-3.5" />
-            Export
+            Export selected
           </button>
           <button
             type="button"
