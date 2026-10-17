@@ -77,7 +77,7 @@ export default function Header() {
 
   return (
     <header
-      className="sticky top-0 z-[70] bg-white shadow-md transition-colors"
+      className="sticky top-0 z-70 bg-white shadow-md transition-colors"
       style={{
         backgroundColor: 'var(--color-paper-raised)',
         borderColor: 'var(--color-line-soft)',
@@ -97,13 +97,6 @@ export default function Header() {
                 key={item.href}
                 to={item.href}
                 className="font-semibold transition-colors hover:text-orange-400"
-                isActive={(match, location) => {
-                  const currentPath = location.pathname
-                  if (item.href === '/') {
-                    return currentPath === '/'
-                  }
-                  return currentPath.startsWith(item.href)
-                }}
                 style={{
                   color: location.pathname === item.href || (item.href !== '/' && location.pathname.startsWith(item.href))
                     ? 'var(--color-signal)'
@@ -266,7 +259,7 @@ function SearchBox({ products, query, setQuery, recentSearches, setRecentSearche
       />
 
       {(showRecent || showSuggestions) && (
-        <div className="absolute left-0 right-0 top-[calc(100%+0.75rem)] z-[90] overflow-hidden rounded-xl border bg-white p-1.5 shadow-xl md:min-w-72" style={{ borderColor: 'var(--color-line-soft)' }}>
+        <div className="absolute left-0 right-0 top-[calc(100%+0.75rem)] z-90 overflow-hidden rounded-xl border bg-white p-1.5 shadow-xl md:min-w-72" style={{ borderColor: 'var(--color-line-soft)' }}>
           {showSuggestions && suggestions.map((product) => (
             <button
               key={product.id}

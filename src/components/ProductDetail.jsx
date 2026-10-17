@@ -33,7 +33,8 @@ import { PERSONALIZATION_KEYS, readLocalStorage, writeLocalStorage } from '../ut
 
 export default function ProductDetail() {
   const { id } = useParams()
-  const product = getProducts().find((item) => item.id === id && isPublicProduct(item))
+  const products = getProducts()
+  const product = products.find((item) => item.id === id && isPublicProduct(item))
   const [specsOpen, setSpecsOpen] = useState(false)
   const [favoriteIds, setFavoriteIds] = useState(() => readLocalStorage(PERSONALIZATION_KEYS.favoriteProducts, []))
 
