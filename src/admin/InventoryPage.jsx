@@ -27,9 +27,9 @@ const STATUS_FILTERS = [
 ]
 
 function statusFor(count, threshold = 5) {
-  if (count === 0) return { id: 'out', label: 'Out of stock', className: 'bg-red-100 text-red-700' }
-  if (count <= threshold) return { id: 'low', label: 'Low stock', className: 'bg-amber-100 text-amber-700' }
-  return { id: 'in', label: 'In stock', className: 'bg-emerald-100 text-emerald-700' }
+  if (count === 0) return { id: 'out', label: 'Out of stock', className: 'text-red-700' }
+  if (count <= threshold) return { id: 'low', label: 'Low stock', className: 'text-amber-700' }
+  return { id: 'in', label: 'In stock', className: 'text-emerald-700' }
 }
 
 function StatCard({ icon: Icon, value, label, detail, tone = 'text-orange-600' }) {
@@ -213,9 +213,7 @@ export default function InventoryPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">Operations</p>
           <h1 className="text-xl font-semibold leading-tight text-gray-800 sm:text-2xl">Inventory control</h1>
-          <p className="mt-1 text-[11px] text-gray-500">Monitor stock health, record movements, and keep replenishment decisions visible.</p>
         </div>
       </div>
 
@@ -226,7 +224,7 @@ export default function InventoryPage() {
         <StatCard icon={Warehouse} value={formatKes(inventoryValue)} label="Inventory value" detail="At current catalog price" tone="text-blue-600" />
       </div>
 
-      <div className="grid gap-3 border border-gray-200 bg-gray-50 p-2.5 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
+      <div className="grid gap-3 p-2.5 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
         <section className="min-w-0 bg-white px-3 py-2.5">
           <div className="flex items-center gap-2">
             <RefreshCw className="h-4 w-4 text-orange-600" />
@@ -236,16 +234,16 @@ export default function InventoryPage() {
             </div>
           </div>
           <div className="mt-2.5 grid gap-2 sm:grid-cols-4">
-            <select value={adjustment.productId} onChange={(event) => setAdjustment({ ...adjustment, productId: event.target.value })} className="h-9 rounded-md border border-gray-300 px-2 text-xs sm:col-span-2">
+            <select value={adjustment.productId} onChange={(event) => setAdjustment({ ...adjustment, productId: event.target.value })} className="h-9 rounded-md border border-gray-300 px-2 text-xs outline-none focus:outline-none focus:border-orange-500 sm:col-span-2">
               <option value="">Select product</option>
               {inventory.map((product) => <option key={product.id} value={product.id}>{product.name} ({product.stock} on hand)</option>)}
             </select>
-            <select value={adjustment.type} onChange={(event) => setAdjustment({ ...adjustment, type: event.target.value })} className="h-9 rounded-md border border-gray-300 px-2 text-xs">
+            <select value={adjustment.type} onChange={(event) => setAdjustment({ ...adjustment, type: event.target.value })} className="h-9 rounded-md border border-gray-300 px-2 text-xs outline-none focus:outline-none focus:border-orange-500">
               <option value="restock">Restock</option>
               <option value="remove">Remove stock</option>
             </select>
-            <input type="number" min="1" step="1" value={adjustment.quantity} onChange={(event) => setAdjustment({ ...adjustment, quantity: event.target.value })} placeholder="Quantity" className="h-9 rounded-md border border-gray-300 px-2 text-xs" />
-            <input value={adjustment.note} onChange={(event) => setAdjustment({ ...adjustment, note: event.target.value })} placeholder="Reason or supplier note" className="h-9 rounded-md border border-gray-300 px-2 text-xs sm:col-span-3" />
+            <input type="number" min="1" step="1" value={adjustment.quantity} onChange={(event) => setAdjustment({ ...adjustment, quantity: event.target.value })} placeholder="Quantity" className="h-9 rounded-md border border-gray-300 px-2 text-xs outline-none focus:outline-none focus:border-orange-500" />
+            <input value={adjustment.note} onChange={(event) => setAdjustment({ ...adjustment, note: event.target.value })} placeholder="Reason or supplier note" className="h-9 rounded-md border border-gray-300 px-2 text-xs outline-none focus:outline-none focus:border-orange-500 sm:col-span-3" />
             <button type="button" onClick={() => updateStock([adjustment.productId], adjustment.type, adjustment.quantity, adjustment.note)} className="inline-flex h-9 items-center justify-center gap-1 rounded-md bg-orange-600 px-3 text-xs font-medium text-white hover:bg-orange-700"><Plus className="h-3.5 w-3.5" /> Apply movement</button>
           </div>
         </section>
@@ -256,7 +254,7 @@ export default function InventoryPage() {
             <div><h2 className="text-xs font-semibold text-gray-800">Bulk stock update</h2><p className="text-[11px] text-gray-500">{selectedIds.length} products selected</p></div>
           </div>
           <div className="mt-2.5 flex gap-2">
-            <input type="number" min="1" step="1" value={bulkQuantity} onChange={(event) => setBulkQuantity(event.target.value)} placeholder="Units" className="h-9 min-w-0 flex-1 rounded-md border border-gray-300 px-2 text-xs" />
+            <input type="number" min="1" step="1" value={bulkQuantity} onChange={(event) => setBulkQuantity(event.target.value)} placeholder="Units" className="h-9 min-w-0 flex-1 rounded-md border border-gray-300 px-2 text-xs outline-none focus:outline-none focus:border-orange-500" />
             <button type="button" disabled={!selectedIds.length} onClick={() => updateStock(selectedIds, 'restock', bulkQuantity, 'Bulk restock')} className="h-9 rounded-md border border-orange-600 px-2.5 text-xs font-medium text-orange-600 disabled:cursor-not-allowed disabled:opacity-40">Add units</button>
             <button type="button" disabled={!selectedIds.length} onClick={() => updateStock(selectedIds, 'remove', bulkQuantity, 'Bulk stock adjustment')} className="h-9 rounded-md border border-gray-300 px-2.5 text-xs font-medium text-gray-700 disabled:cursor-not-allowed disabled:opacity-40">Remove</button>
           </div>
@@ -267,11 +265,11 @@ export default function InventoryPage() {
         <section>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 sm:max-w-xs"><Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search inventory..." className="h-9 w-full rounded-md border border-gray-200 pl-8 pr-3 text-xs outline-none focus:border-orange-500" /></div>
-            <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="h-9 rounded-md border border-gray-200 px-2 text-xs"><option value="all">All categories</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-9 rounded-md border border-gray-200 px-2 text-xs">{STATUS_FILTERS.map((filter) => <option key={filter.id} value={filter.id}>{filter.label}</option>)}</select>
-            <span className="ml-auto text-[11px] text-gray-400">{filtered.length} of {inventory.length} products</span>
+            <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="h-9 rounded-md border border-gray-200 px-2 text-xs outline-none focus:outline-none focus:border-orange-500"><option value="all">All categories</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
+            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-9 rounded-md border border-gray-200 px-2 text-xs outline-none focus:outline-none focus:border-orange-500">{STATUS_FILTERS.map((filter) => <option key={filter.id} value={filter.id}>{filter.label}</option>)}</select>
+       
           </div>
-          <div className="mt-3 grid gap-3 border border-gray-200 bg-gray-50 p-3 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.42fr)]">
+          <div className="mt-3 grid gap-3 p-3 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.42fr)]">
             <div className="min-w-0 border border-gray-200 bg-white">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-140 table-fixed text-left text-[10px]">
@@ -294,7 +292,7 @@ export default function InventoryPage() {
                       <td className="truncate px-1.5 py-1.5 font-medium text-gray-800">{product.name}</td>
                       <td className="truncate px-1.5 py-1.5 text-gray-600">{getProductCategoryName(product, categories)}</td>
                       <td className="px-1.5 py-1.5 text-right text-gray-700">{product.stock}</td>
-                      <td className="px-1.5 py-1.5 text-right"><input type="number" min="0" value={product.reorderThreshold} onChange={(event) => updateThreshold(product.id, event.target.value)} className="w-10 rounded-sm border border-gray-200 px-1 py-0.5 text-right text-[10px] text-gray-600" aria-label={`Reorder threshold for ${product.name}`} /></td>
+                      <td className="px-1.5 py-1.5 text-right"><input type="number" min="0" value={product.reorderThreshold} onChange={(event) => updateThreshold(product.id, event.target.value)} className="w-10 rounded-sm border border-gray-200 px-1 py-0.5 text-right text-[10px] text-gray-600 outline-none focus:outline-none focus:border-orange-500" aria-label={`Reorder threshold for ${product.name}`} /></td>
                       <td className="truncate px-1.5 py-1.5 text-right text-gray-700">{formatKes(product.stock * Number(product.price || 0))}</td>
                       <td className="truncate px-1.5 py-1.5"><span className={`rounded-full px-1 py-0.5 text-[9px] font-medium ${status.className}`}>{status.label}</span></td>
                       <td className="truncate px-1.5 py-1.5 text-[9px] text-gray-500">{formatProductTimestamp(product, 'stockUpdatedAt')}</td>
@@ -310,12 +308,12 @@ export default function InventoryPage() {
             <aside className="border border-gray-200 bg-white p-3">
               <section>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Stock audit history</h2>
+              <h2 className="text-xs font-semibold tracking-wide ">Stock audit history</h2>
               <History className="h-3.5 w-3.5 text-gray-400" />
             </div>
             <div className="mt-2 max-h-64 overflow-y-auto">
               <table className="w-full table-fixed text-left text-[10px]">
-                <thead className="border-b border-gray-100 text-gray-400">
+                <thead className="border-b border-gray-100 text-gray-500 bg-gray-100">
                   <tr><th className="w-[34%] py-1.5 pr-2 font-medium">Product</th><th className="w-[22%] py-1.5 pr-2 font-medium">Action</th><th className="w-[14%] py-1.5 pr-2 text-right font-medium">Qty</th><th className="w-[30%] py-1.5 text-right font-medium">Time</th></tr>
                 </thead>
                 <tbody>
@@ -338,14 +336,14 @@ export default function InventoryPage() {
 
         <aside className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <section className="border border-gray-200 bg-white p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Valuation by category</h2>
+            <h2 className="text-xs font-semibold tracking-wide ">Valuation by category</h2>
             <div className="mt-3 space-y-2">{categoryValues.map(([name, value]) => <div key={name} className="flex items-center justify-between gap-2 text-xs"><span className="truncate text-gray-600">{name}</span><span className="font-medium text-gray-800">{formatKes(value)}</span></div>)}</div>
           </section>
           <section className="border border-gray-200 bg-white p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Movement summary</h2>
+            <h2 className="text-xs font-semibold tracking-wide ">Movement summary</h2>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full table-fixed text-left text-[10px]">
-                <thead className="border-b border-gray-100 text-gray-400">
+                <thead className="border-b border-gray-100 text-gray-500 bg-gray-100">
                   <tr>
                     <th className="w-[42%] py-1.5 pr-2 font-medium">Movement</th>
                     <th className="w-[28%] py-1.5 pr-2 text-right font-medium">Events</th>
@@ -365,11 +363,11 @@ export default function InventoryPage() {
             </div>
           </section>
           <section className="border border-gray-200 bg-white p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Replenishment plan</h2>
+            <h2 className="text-xs font-semibold tracking-wide">Replenishment plan</h2>
             <div className="mt-3 overflow-x-auto">
               {replenishmentPlan.length > 0 ? (
                 <table className="w-full table-fixed text-left text-[10px]">
-                  <thead className="border-b border-gray-100 text-gray-400">
+                  <thead className="border-b border-gray-100 text-gray-500 bg-gray-100">
                     <tr>
                       <th className="w-[40%] py-1.5 pr-2 font-medium">Product</th>
                       <th className="w-[18%] py-1.5 pr-2 text-right font-medium">Current stock</th>
