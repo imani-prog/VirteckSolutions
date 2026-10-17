@@ -24,7 +24,8 @@ import {
   Volume2,
   Wifi,
 } from 'lucide-react'
-import { products } from '../data/products'
+import { isPublicProduct } from '../data/products'
+import { getProducts } from '../admin/adminStore'
 import { categoryIcon, WhatsAppIcon } from './Icons'
 import { formatKes, productOrderMessage, waLink } from '../config'
 import ProductCard from './ProductCard'
@@ -32,7 +33,7 @@ import { PERSONALIZATION_KEYS, readLocalStorage, writeLocalStorage } from '../ut
 
 export default function ProductDetail() {
   const { id } = useParams()
-  const product = products.find((p) => p.id === id)
+  const product = getProducts().find((item) => item.id === id && isPublicProduct(item))
   const [specsOpen, setSpecsOpen] = useState(false)
   const [favoriteIds, setFavoriteIds] = useState(() => readLocalStorage(PERSONALIZATION_KEYS.favoriteProducts, []))
 

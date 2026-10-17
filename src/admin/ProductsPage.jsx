@@ -26,6 +26,21 @@ const STOCK_FILTERS = [
   { id: 'out', label: 'Out of stock' },
 ]
 
+const STATUS_FILTERS = [
+  { id: 'all', label: 'All visibility' },
+  { id: 'active', label: 'Active' },
+  { id: 'draft', label: 'Draft' },
+  { id: 'archived', label: 'Archived' },
+  { id: 'hidden', label: 'Hidden' },
+]
+
+const STATUS_LABELS = {
+  active: 'Active',
+  draft: 'Draft',
+  archived: 'Archived',
+  hidden: 'Hidden',
+}
+
 function StockBadge({ stock }) {
   const status = getStockStatus(stock)
 
@@ -87,10 +102,12 @@ export default function ProductsPage() {
   const [bulkCategory, setBulkCategory] = useState('')
   const [bulkStock, setBulkStock] = useState('')
   const [bulkBadge, setBulkBadge] = useState('')
+  const [bulkStatus, setBulkStatus] = useState('')
 
   const [query, setQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [stockFilter, setStockFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState('all')
   const [sort, setSort] = useState({ key: 'name', direction: 'asc' })
 
   useEffect(() => {
@@ -135,6 +152,7 @@ export default function ProductsPage() {
     if (field === 'category') setBulkCategory('')
     if (field === 'stock') setBulkStock('')
     if (field === 'badge') setBulkBadge('')
+    if (field === 'status') setBulkStatus('')
   }
 
   const handleBulkDelete = () => {
@@ -151,7 +169,7 @@ export default function ProductsPage() {
 
     const escapeCsv = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`
     const rows = [
-      ['Product', 'Brand', 'Category', 'Price', 'Stock', 'Badge'],
+      ['Product', 'Brand', 'Category', 'Price', 'Stock', 'Badge', 'Visibility'],
       ...selectedProducts.map((product) => [
         product.name,
         product.brand,
@@ -159,6 +177,7 @@ export default function ProductsPage() {
         product.price,
         getFallbackStock(product),
         product.badge || '',
+        STATUS_LABELS[product.status || 'active'],
       ]),
     ]
     const csv = rows.map((row) => row.map(escapeCsv).join(',')).join('\n')
@@ -206,6 +225,7 @@ export default function ProductsPage() {
 
     let list = products.filter((p) => {
       if (categoryFilter !== 'all' && p.category !== categoryFilter) return false
+      if (statusFilter !== 'all' && (p.status || 'active') !== statusFilter) return false
 
       if (stockFilter !== 'all') {
         const status = getStockStatus(getFallbackStock(p))
@@ -239,7 +259,7 @@ export default function ProductsPage() {
     })
 
     return list
-  }, [products, query, categoryFilter, stockFilter, sort])
+  }, [products, query, categoryFilter, stockFilter, statusFilter, sort])
 
   const toggleSort = (key) => {
     setSort((current) =>
@@ -268,12 +288,13 @@ export default function ProductsPage() {
     </th>
   )
 
-  const hasActiveFilters = query.trim() || categoryFilter !== 'all' || stockFilter !== 'all'
+  const hasActiveFilters = query.trim() || categoryFilter !== 'all' || stockFilter !== 'all' || statusFilter !== 'all'
 
   const clearFilters = () => {
     setQuery('')
     setCategoryFilter('all')
     setStockFilter('all')
+    setStatusFilter('all')
   }
 
   const pagination = usePagination(filteredProducts, 10)
@@ -387,6 +408,16 @@ export default function ProductsPage() {
                 </option>
               ))}
             </select>
+            <select
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              style={{ color: 'var(--color-text)' }}
+            >
+              {STATUS_FILTERS.map((filter) => (
+                <option key={filter.id} value={filter.id}>{filter.label}</option>
+              ))}
+            </select>
           </div>
 
           {/* Actions row */}
@@ -455,6 +486,17 @@ export default function ProductsPage() {
               <option key={filter.id} value={filter.id}>
                 {filter.label}
               </option>
+            ))}
+          </select>
+
+          <select
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+            style={{ color: 'var(--color-text)' }}
+          >
+            {STATUS_FILTERS.map((filter) => (
+              <option key={filter.id} value={filter.id}>{filter.label}</option>
             ))}
           </select>
 
@@ -540,6 +582,20 @@ export default function ProductsPage() {
             <option value="__none">Remove badge</option>
           </select>
 
+          <select
+            value={bulkStatus}
+            onChange={(event) => {
+              setBulkStatus(event.target.value)
+              handleBulkUpdate('status', event.target.value)
+            }}
+            className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500"
+          >
+            <option value="">Set visibility</option>
+            {STATUS_FILTERS.filter((filter) => filter.id !== 'all').map((filter) => (
+              <option key={filter.id} value={filter.id}>{filter.label}</option>
+            ))}
+          </select>
+
           <button
             type="button"
             onClick={handleExport}
@@ -576,6 +632,7 @@ export default function ProductsPage() {
             <col className="w-[14%]" />
             <col className="w-[13%]" />
             <col className="w-[13%]" />
+            <col className="w-[11%]" />
             <col className="w-[13%]" />
             <col className="w-[13%]" />
           </colgroup>
@@ -596,6 +653,7 @@ export default function ProductsPage() {
               <SortHeader label="Price" sortKey="price" align="right" />
               <SortHeader label="Stock" sortKey="stock" align="right" />
               <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Badge</th>
+              <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Visibility</th>
               <th className="px-3 py-2.5 text-right font-semibold text-gray-500">Actions</th>
             </tr>
           </thead>
@@ -603,7 +661,7 @@ export default function ProductsPage() {
           <tbody>
             {pagination.pageItems.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-3 py-10 text-center">
+                <td colSpan={9} className="px-3 py-10 text-center">
                   <Package className="mx-auto mb-2 h-6 w-6 text-gray-300" />
                   <p className="text-xs font-medium text-gray-600">No products found</p>
                   <p className="mt-0.5 text-[11px] text-gray-400">
@@ -658,6 +716,9 @@ export default function ProductsPage() {
                       <StockBadge stock={getFallbackStock(p)} />
                     </td>
                     <td className="truncate px-3 py-2 text-right text-gray-500">{p.badge || '—'}</td>
+                    <td className="truncate px-3 py-2 text-right text-gray-500">
+                      {STATUS_LABELS[p.status || 'active']}
+                    </td>
                     <td className="px-3 py-2">
                       <div className="flex justify-end gap-2.5">
                         <button type="button" onClick={() => setEditing(p)} aria-label="Edit">

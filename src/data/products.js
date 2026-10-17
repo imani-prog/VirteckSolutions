@@ -362,3 +362,6 @@ export const products = [
 
 export const getProductsByCategory = (categoryId) =>
   products.filter((p) => p.category === categoryId)
+
+export const isPublicProduct = (product) =>
+  !product.status || product.status === 'active'

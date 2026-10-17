@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Grid2X2, List, SlidersHorizontal, X } from 'lucide-react'
 import { categories } from '../data/products'
 import ProductCard from './ProductCard'
-import { products } from '../data/products'
+import { isPublicProduct } from '../data/products'
+import { getProducts } from '../admin/adminStore'
 import SortMenu from './SortMenu'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { formatKes } from '../config'
@@ -12,6 +13,7 @@ import { PERSONALIZATION_KEYS, readLocalStorage, writeLocalStorage } from '../ut
 export default function ProductGrid({ horizontalFilters = false, catalogMode = 'shop' }) {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  const products = useMemo(() => getProducts().filter(isPublicProduct), [])
   const catalogProducts = catalogMode === 'deals'
     ? products.filter((product) => product.badge === 'Deal')
     : products

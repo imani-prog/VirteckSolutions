@@ -73,6 +73,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
     price: product?.price ?? '',
     oldPrice: product?.oldPrice ?? '',
     stock: product ? getFallbackStock(product) : 0,
+    status: product?.status ?? 'active',
     badge: product?.badge ?? '',
     image: product?.image ?? '',
     specs: product?.specs?.join(', ') ?? '',
@@ -138,6 +139,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
         price: Number(form.price) || 0,
         oldPrice: form.oldPrice ? Number(form.oldPrice) : undefined,
         stock: Number(form.stock),
+        status: form.status,
         badge: form.badge || undefined,
         image: form.image.trim() || undefined,
         specs: form.specs.split(',').map((s) => s.trim()).filter(Boolean),
@@ -251,6 +253,15 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
                     placeholder="e.g., 10"
                     required
                   />
+                </Field>
+
+                <Field label="Visibility">
+                  <select value={form.status} onChange={update('status')} className={inputClass}>
+                    <option value="active">Active</option>
+                    <option value="draft">Draft</option>
+                    <option value="archived">Archived</option>
+                    <option value="hidden">Hidden</option>
+                  </select>
                 </Field>
 
                 <Field label="Old price (optional)">

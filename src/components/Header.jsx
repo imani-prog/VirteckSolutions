@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Menu, Search, ShoppingCart, User, X } from 'lucide-react'
 import Logo from '../assets/Logo.png'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { products } from '../data/products'
+import { isPublicProduct } from '../data/products'
+import { getProducts } from '../admin/adminStore'
 
 const NAV = [
   { label: 'Home', href: '/' },
@@ -20,12 +21,17 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [recentSearches, setRecentSearches] = useState([])
+  const [products, setProducts] = useState(() => getProducts().filter(isPublicProduct))
   const location = useLocation()
   const navigate = useNavigate()
 
   useEffect(() => {
     setOpen(false)
     setSearchOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    setProducts(getProducts().filter(isPublicProduct))
   }, [location.pathname])
 
   useEffect(() => {
@@ -116,6 +122,7 @@ export default function Header() {
               
             >
               <SearchBox
+                products={products}
                 query={query}
                 setQuery={setQuery}
                 recentSearches={recentSearches}
@@ -179,6 +186,7 @@ export default function Header() {
             style={{ borderColor: 'var(--color-line-soft)' }}
           >
             <SearchBox
+              products={products}
               query={query}
               setQuery={setQuery}
               recentSearches={recentSearches}
@@ -216,7 +224,7 @@ export default function Header() {
   )
 }
 
-function SearchBox({ query, setQuery, recentSearches, setRecentSearches, onSelectSearch, className = '', autoFocus = false }) {
+function SearchBox({ products, query, setQuery, recentSearches, setRecentSearches, onSelectSearch, className = '', autoFocus = false }) {
   const [focused, setFocused] = useState(false)
   const boxRef = useRef(null)
   const normalizedQuery = query.trim().toLowerCase()
@@ -225,7 +233,7 @@ function SearchBox({ query, setQuery, recentSearches, setRecentSearches, onSelec
     return products
       .filter((product) => `${product.brand} ${product.name} ${product.category}`.toLowerCase().includes(normalizedQuery))
       .slice(0, 5)
-  }, [normalizedQuery])
+  }, [normalizedQuery, products])
   const showRecent = focused && !normalizedQuery && recentSearches.length > 0
   const showSuggestions = focused && suggestions.length > 0
 
