@@ -16,7 +16,7 @@ const COMPLETED_STATUSES = new Set(['Delivered', 'Confirmed', 'Processing', 'Shi
 
 function Metric({ icon: Icon, label, value, detail }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-gray-50/70 p-3">
+    <div className="border border-gray-200 p-3">
       <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500">
         <Icon className="h-3.5 w-3.5 text-orange-600" />
         {label}
@@ -76,10 +76,10 @@ export default function ProductDetailsPage() {
         <h1 className="mt-1 text-2xl font-semibold text-gray-800">{product.name}</h1>
         <p className="mt-1 text-sm text-gray-500">{product.brand || '—'} · {categoryName}</p>
       </div>
-      <div className="min-h-[calc(100vh-11rem)] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="min-h-[calc(100vh-11rem)] overflow-hidden border  border-gray-200 bg-white">
         <div className="grid min-h-[calc(100vh-11rem)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div className="flex flex-col border-b border-gray-200 p-4 sm:p-6 lg:border-b-0 lg:border-r lg:p-8">
-            <div className="flex min-h-[360px] flex-1 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50 p-4 sm:min-h-[480px] lg:min-h-0">
+            <div className="flex min-h-90 flex-1 items-center justify-center overflow-hidden border border-gray-200 p-4 sm:min-h-120 lg:min-h-0">
               {image ? (
                 <InnerImageZoom src={image} zoomSrc={image} alt={product.name} hideHint={false} hasSpacer className="max-h-full max-w-full" />
               ) : <Package className="h-24 w-24 text-gray-300" />}
