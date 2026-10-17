@@ -512,18 +512,18 @@ export default function CategoriesPage() {
       )}
 
       {selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-orange-200 bg-orange-50/50 p-3">
-          <span className="text-xs font-semibold text-orange-800">{selectedIds.length} selected</span>
-          <select value={bulkAction} onChange={(event) => setBulkAction(event.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 p-3">
+          <span className="text-xs font-semibold text-orange-600">{selectedIds.length} selected</span>
+          <select value={bulkAction} onChange={(event) => setBulkAction(event.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500 focus:ring-none focus:ring-orange-500">
             <option value="">Bulk action</option>
             <option value="status">Change status</option>
             <option value="delete">Delete selected</option>
           </select>
-          {bulkAction === 'status' && <select value={bulkStatus} onChange={(event) => setBulkStatus(event.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs">
+          {bulkAction === 'status' && <select value={bulkStatus} onChange={(event) => setBulkStatus(event.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500 focus:ring-none focus:ring-orange-500">
             {Object.entries(PRODUCT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>}
           <button type="button" disabled={!bulkAction} onClick={handleBulkAction} className="rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white disabled:opacity-40">Apply</button>
-          <button type="button" onClick={() => setSelectedIds([])} className="text-xs text-orange-700 hover:underline">Clear selection</button>
+          <button type="button" onClick={() => setSelectedIds([])} className="text-sm text-orange-700 hover:underline cursor-pointer hover:font-semibold">Clear selection</button>
         </div>
       )}
 
@@ -539,7 +539,7 @@ export default function CategoriesPage() {
           </p>
         </div>
       ) : viewMode === 'list' ? (
-        <div className="overflow-x-auto rounded-lg border border-gray-200">
+        <div className="overflow-x-auto border border-gray-200">
           <table className="w-full min-w-180 text-left text-xs">
             <thead className="border-b border-gray-200 bg-gray-50">
               <tr>
@@ -565,7 +565,7 @@ export default function CategoriesPage() {
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-orange-50 text-orange-600"><CategoryIcon className="h-4 w-4" /></span>
+                        <span className="flex h-8 w-8 items-center justify-center text-orange-600"><CategoryIcon className="h-4 w-4" /></span>
                         <div>
                           <p className="font-semibold" style={{ color: 'var(--color-text)' }}>{getCategoryName(category)}</p>
                           <p className="text-[10px] text-gray-400">ID: {categoryId}</p>
