@@ -32,9 +32,9 @@ function StockBadge({ stock }) {
   }
 
   const styles = {
-    in: 'bg-green-50 text-green-700',
-    low: 'bg-orange-50 text-orange-700',
-    out: 'bg-red-50 text-red-700',
+    in: 'text-green-700',
+    low: 'text-orange-700',
+    out: 'text-red-700',
   }
 
   const labels = {
