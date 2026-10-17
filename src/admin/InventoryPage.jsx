@@ -9,7 +9,6 @@ import {
   Plus,
   RefreshCw,
   Search,
-  TrendingDown,
   Warehouse,
   XCircle,
 } from 'lucide-react'
@@ -80,6 +79,28 @@ export default function InventoryPage() {
     }, {})
     return Object.entries(values).sort(([, a], [, b]) => b - a)
   }, [inventory, categories])
+
+  const movementSummary = useMemo(() => {
+    const summary = movements.reduce((result, movement) => {
+      const key = movement.type === 'restock' ? 'Restocked' : 'Removed'
+      result[key].events += 1
+      result[key].units += Number(movement.quantity || 0)
+      return result
+    }, {
+      Restocked: { events: 0, units: 0 },
+      Removed: { events: 0, units: 0 },
+    })
+    return [
+      { label: 'Restocked', ...summary.Restocked, tone: 'text-emerald-600' },
+      { label: 'Removed', ...summary.Removed, tone: 'text-red-600' },
+      {
+        label: 'Net change',
+        events: summary.Restocked.events + summary.Removed.events,
+        units: summary.Restocked.units - summary.Removed.units,
+        tone: summary.Restocked.units >= summary.Removed.units ? 'text-emerald-600' : 'text-red-600',
+      },
+    ]
+  }, [movements])
 
   const replenishmentPlan = useMemo(() => inventory
     .filter((product) => product.stock <= product.reorderThreshold)
@@ -317,35 +338,26 @@ export default function InventoryPage() {
             <div className="mt-3 space-y-2">{categoryValues.map(([name, value]) => <div key={name} className="flex items-center justify-between gap-2 text-xs"><span className="truncate text-gray-600">{name}</span><span className="font-medium text-gray-800">{formatKes(value)}</span></div>)}</div>
           </section>
           <section className="border border-gray-200 bg-white p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Restock alerts</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Movement summary</h2>
             <div className="mt-3 overflow-x-auto">
-              {[...outOfStock, ...lowStock].length > 0 ? (
-                <table className="w-full table-fixed text-left text-[10px]">
-                  <thead className="border-b border-gray-100 text-gray-400">
-                    <tr>
-                      <th className="w-[52%] py-1.5 pr-2 font-medium">Product</th>
-                      <th className="w-[24%] py-1.5 pr-2 text-right font-medium">On hand</th>
-                      <th className="w-[24%] py-1.5 text-right font-medium">Reorder at</th>
+              <table className="w-full table-fixed text-left text-[10px]">
+                <thead className="border-b border-gray-100 text-gray-400">
+                  <tr>
+                    <th className="w-[42%] py-1.5 pr-2 font-medium">Movement</th>
+                    <th className="w-[28%] py-1.5 pr-2 text-right font-medium">Events</th>
+                    <th className="w-[30%] py-1.5 text-right font-medium">Units</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {movementSummary.map((summary) => (
+                    <tr key={summary.label} className="border-b border-gray-50 last:border-0">
+                      <td className="py-1.5 pr-2 font-medium text-gray-700">{summary.label}</td>
+                      <td className="py-1.5 pr-2 text-right text-gray-600">{summary.events}</td>
+                      <td className={`py-1.5 text-right font-semibold ${summary.tone}`}>{summary.label === 'Net change' && summary.units > 0 ? '+' : ''}{summary.units}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {[...outOfStock, ...lowStock].slice(0, 5).map((product) => (
-                      <tr key={product.id} className="border-b border-gray-50 last:border-0">
-                        <td className="truncate py-1.5 pr-2 font-medium text-gray-700" title={product.name}>
-                          <span className="inline-flex min-w-0 items-center gap-1.5">
-                            <TrendingDown className="h-3 w-3 shrink-0 text-amber-600" />
-                            <span className="truncate">{product.name}</span>
-                          </span>
-                        </td>
-                        <td className="py-1.5 pr-2 text-right text-gray-600">{product.stock}</td>
-                        <td className="py-1.5 text-right text-gray-600">{product.reorderThreshold}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <p className="text-xs text-gray-500">All products are above their reorder thresholds.</p>
-              )}
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
           <section className="border border-gray-200 bg-white p-4">
