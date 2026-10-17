@@ -133,6 +133,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
 
       const productData = {
         id: isEdit ? product.id : `p${Date.now()}`,
+        createdAt: isEdit ? product.createdAt : new Date().toISOString(),
         category: form.category,
         brand: form.brand.trim(),
         name: form.name.trim(),

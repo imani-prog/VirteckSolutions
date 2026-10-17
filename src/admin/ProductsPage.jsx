@@ -50,6 +50,12 @@ function formatCompactKes(value) {
   return formatKes(value)
 }
 
+function isRecentlyAdded(product) {
+  if (!product.createdAt) return false
+  const createdAt = new Date(product.createdAt).getTime()
+  return Number.isFinite(createdAt) && Date.now() - createdAt <= 30 * 24 * 60 * 60 * 1000
+}
+
 function StockBadge({ stock }) {
   const status = getStockStatus(stock)
 
@@ -115,6 +121,13 @@ export default function ProductsPage() {
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [stockFilter, setStockFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [moreFiltersOpen, setMoreFiltersOpen] = useState(false)
+  const [brandFilter, setBrandFilter] = useState('all')
+  const [badgeFilter, setBadgeFilter] = useState('all')
+  const [priceMin, setPriceMin] = useState('')
+  const [priceMax, setPriceMax] = useState('')
+  const [completenessFilter, setCompletenessFilter] = useState('all')
+  const [recentFilter, setRecentFilter] = useState('all')
   const [sort, setSort] = useState({ key: 'name', direction: 'asc' })
 
   useEffect(() => {
@@ -246,6 +259,16 @@ export default function ProductsPage() {
     let list = products.filter((p) => {
       if (categoryFilter !== 'all' && p.category !== categoryFilter) return false
       if (statusFilter !== 'all' && (p.status || 'active') !== statusFilter) return false
+      if (brandFilter !== 'all' && p.brand !== brandFilter) return false
+      if (badgeFilter !== 'all' && (p.badge || 'none') !== badgeFilter) return false
+      if (priceMin !== '' && Number(p.price) < Number(priceMin)) return false
+      if (priceMax !== '' && Number(p.price) > Number(priceMax)) return false
+      if (completenessFilter === 'missing-image' && p.image) return false
+      if (
+        completenessFilter === 'missing-specs' &&
+        (p.specs?.length || Object.keys(p.fullSpecs || {}).length)
+      ) return false
+      if (recentFilter === 'recent' && !isRecentlyAdded(p)) return false
 
       if (stockFilter !== 'all') {
         const status = getStockStatus(getFallbackStock(p))
@@ -279,7 +302,20 @@ export default function ProductsPage() {
     })
 
     return list
-  }, [products, query, categoryFilter, stockFilter, statusFilter, sort])
+  }, [
+    products,
+    query,
+    categoryFilter,
+    stockFilter,
+    statusFilter,
+    brandFilter,
+    badgeFilter,
+    priceMin,
+    priceMax,
+    completenessFilter,
+    recentFilter,
+    sort,
+  ])
 
   const toggleSort = (key) => {
     setSort((current) =>
@@ -308,16 +344,36 @@ export default function ProductsPage() {
     </th>
   )
 
-  const hasActiveFilters = query.trim() || categoryFilter !== 'all' || stockFilter !== 'all' || statusFilter !== 'all'
+  const hasActiveFilters =
+    query.trim() ||
+    categoryFilter !== 'all' ||
+    stockFilter !== 'all' ||
+    statusFilter !== 'all' ||
+    brandFilter !== 'all' ||
+    badgeFilter !== 'all' ||
+    priceMin !== '' ||
+    priceMax !== '' ||
+    completenessFilter !== 'all' ||
+    recentFilter !== 'all'
 
   const clearFilters = () => {
     setQuery('')
     setCategoryFilter('all')
     setStockFilter('all')
     setStatusFilter('all')
+    setBrandFilter('all')
+    setBadgeFilter('all')
+    setPriceMin('')
+    setPriceMax('')
+    setCompletenessFilter('all')
+    setRecentFilter('all')
   }
 
   const pagination = usePagination(filteredProducts, 10)
+  const brands = useMemo(
+    () => [...new Set(products.map((product) => product.brand).filter(Boolean))].sort(),
+    [products],
+  )
   const visibleIds = pagination.pageItems.map((product) => product.id)
   const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedIds.includes(id))
 
@@ -567,6 +623,96 @@ export default function ProductsPage() {
             Add product
           </button>
         </div>
+      </div>
+
+      <div className="mt-3">
+        <button
+          type="button"
+          onClick={() => setMoreFiltersOpen((open) => !open)}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:text-orange-700"
+          aria-expanded={moreFiltersOpen}
+        >
+          <Filter className="h-3.5 w-3.5" />
+          {moreFiltersOpen ? 'Hide more filters' : 'More filters'}
+          {hasActiveFilters && <span className="rounded-full  px-1.5 py-0.5 text-[10px]">Active</span>}
+        </button>
+
+        {moreFiltersOpen && (
+          <div className="mt-2 grid grid-cols-1 gap-2  p-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            <select
+              value={brandFilter}
+              onChange={(event) => setBrandFilter(event.target.value)}
+              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              aria-label="Filter by brand"
+            >
+              <option value="all">All brands</option>
+              {brands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
+            </select>
+
+            <select
+              value={badgeFilter}
+              onChange={(event) => setBadgeFilter(event.target.value)}
+              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              aria-label="Filter by badge"
+            >
+              <option value="all">All badges</option>
+              <option value="Deal">Deal</option>
+              <option value="New">New</option>
+              <option value="none">No badge</option>
+            </select>
+
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                min="0"
+                value={priceMin}
+                onChange={(event) => setPriceMin(event.target.value)}
+                placeholder="Min price"
+                aria-label="Minimum price"
+                className="h-9 min-w-0 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              />
+              <span className="text-xs text-gray-400">to</span>
+              <input
+                type="number"
+                min="0"
+                value={priceMax}
+                onChange={(event) => setPriceMax(event.target.value)}
+                placeholder="Max price"
+                aria-label="Maximum price"
+                className="h-9 min-w-0 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              />
+            </div>
+
+            <select
+              value={completenessFilter}
+              onChange={(event) => setCompletenessFilter(event.target.value)}
+              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              aria-label="Filter by product completeness"
+            >
+              <option value="all">All content</option>
+              <option value="missing-image">Missing image</option>
+              <option value="missing-specs">Missing specifications</option>
+            </select>
+
+            <select
+              value={recentFilter}
+              onChange={(event) => setRecentFilter(event.target.value)}
+              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              aria-label="Filter by date added"
+            >
+              <option value="all">Any date added</option>
+              <option value="recent">Added in the last 30 days</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="h-9 rounded-md border border-gray-200 px-2.5 text-xs font-medium text-gray-600 hover:border-orange-500 hover:text-orange-600"
+            >
+              Reset all filters
+            </button>
+          </div>
+        )}
       </div>
 
       {selectedIds.length > 0 && (
