@@ -273,16 +273,16 @@ export default function InventoryPage() {
             <div className="min-w-0 border border-gray-200 bg-white">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-140 table-fixed text-left text-[10px]">
-                <colgroup>
-                  <col className="w-[4%]" />
-                  <col className="w-[23%]" />
-                  <col className="w-[15%]" />
-                  <col className="w-[9%]" />
-                  <col className="w-[10%]" />
-                  <col className="w-[14%]" />
-                  <col className="w-[11%]" />
-                  <col className="w-[14%]" />
-                </colgroup>
+                  <colgroup>
+                    <col className="w-[4%]" />
+                    <col className="w-[14%]" />
+                    <col className="w-[7%]" />
+                    <col className="w-[9%]" />
+                    <col className="w-[14%]" />
+                    <col className="w-[14%]" />
+                    <col className="w-[16%]" />
+                    <col className="w-[14%]" />
+                  </colgroup>
                 <thead><tr className="border-b border-gray-200 bg-gray-50"><th className="px-1.5 py-2"><input type="checkbox" checked={pagination.pageItems.length > 0 && pagination.pageItems.every((product) => selectedIds.includes(product.id))} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...new Set([...current, ...pagination.pageItems.map((product) => product.id)])] : current.filter((id) => !pagination.pageItems.some((product) => product.id === id)))} /></th><SortHeader label="Product" sortKey="name" /><SortHeader label="Category" sortKey="category" /><SortHeader label="On hand" sortKey="stock" align="right" /><SortHeader label="Reorder" sortKey="reorderThreshold" align="right" /><SortHeader label="Value" sortKey="value" align="right" /><th className="px-1.5 py-2 font-semibold text-gray-500">Status</th><th className="px-1.5 py-2 font-semibold text-gray-500">Changed</th></tr></thead>
                 <tbody>
                   {pagination.pageItems.map((product) => {
@@ -294,7 +294,7 @@ export default function InventoryPage() {
                       <td className="px-1.5 py-1.5 text-right text-gray-700">{product.stock}</td>
                       <td className="px-1.5 py-1.5 text-right"><input type="number" min="0" value={product.reorderThreshold} onChange={(event) => updateThreshold(product.id, event.target.value)} className="w-10 rounded-sm border border-gray-200 px-1 py-0.5 text-right text-[10px] text-gray-600 outline-none focus:outline-none focus:border-orange-500" aria-label={`Reorder threshold for ${product.name}`} /></td>
                       <td className="truncate px-1.5 py-1.5 text-right text-gray-700">{formatKes(product.stock * Number(product.price || 0))}</td>
-                      <td className="truncate px-1.5 py-1.5"><span className={`rounded-full px-1 py-0.5 text-[9px] font-medium ${status.className}`}>{status.label}</span></td>
+                      <td className="truncate px-1.5 py-1.5"><span className={`rounded-full px-1 py-0.5 text-xs font-medium ${status.className}`}>{status.label}</span></td>
                       <td className="truncate px-1.5 py-1.5 text-[9px] text-gray-500">{formatProductTimestamp(product, 'stockUpdatedAt')}</td>
                     </tr>
                   })}
