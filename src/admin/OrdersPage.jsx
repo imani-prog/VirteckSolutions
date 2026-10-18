@@ -954,7 +954,7 @@ function OrderFormFields({ form, setForm, products, errors = {} }) {
           {formatKes(Math.round(unitPrice))} × {quantity || 0}
           {deliveryFee ? ` + ${formatKes(Math.round(deliveryFee))} delivery` : ''}
         </span>
-        <span className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+        <span className="text-sm font-semibold" >
           Total {formatKes(Math.round(total))}
         </span>
       </div>
@@ -1004,7 +1004,6 @@ export function OrderDetailsPage() {
   return (
     <OrderPageFrame>
       <OrderPageHeader
-        eyebrow="Order management"
         title={`Order ${order.id}`}
         description="Review customer, product, payment and fulfilment information."
         backLabel="Back to orders"
@@ -1027,10 +1026,10 @@ export function OrderDetailsPage() {
       />
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.6fr)]">
-        <section className="border border-gray-200 bg-white p-4 sm:p-6">
+        <section className="border border-gray-200 rounded-lg bg-white p-4 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4">
             <div>
-              <p className="text-[11px] uppercase tracking-wide text-gray-400">Order total</p>
+              <p className="text-[11px] tracking-wide font-semibold">Order total</p>
               <p className="mt-1 text-2xl font-semibold text-gray-800">{formatKes(Math.round(total))}</p>
               <p className="mt-1 text-xs text-gray-500">Recorded on {order.date}</p>
             </div>
@@ -1051,14 +1050,14 @@ export function OrderDetailsPage() {
           </div>
 
           <div className="border-t border-gray-100 pt-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Order notes</h2>
+            <h2 className="text-xs font-semibold tracking-wide">Order notes</h2>
             <p className="mt-2 text-sm leading-6 text-gray-600">{order.notes || 'No notes were added to this order.'}</p>
           </div>
         </section>
 
         <aside className="space-y-4">
-          <section className="border border-gray-200 bg-white p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Order progress</h2>
+          <section className="border border-gray-200 rounded-lg bg-white p-4">
+            <h2 className="text-xs font-semibold tracking-wide ">Order progress</h2>
             <div className="mt-4 space-y-3">
               {STATUSES.filter((status) => status !== 'Cancelled').map((status, index) => {
                 const active = order.status === status
@@ -1068,8 +1067,8 @@ export function OrderDetailsPage() {
             </div>
           </section>
 
-          <section className="border border-gray-200 bg-white p-4">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <section className="border border-gray-200 rounded-lg bg-white p-4">
+            <h2 className="flex items-center gap-2 text-xs font-semibold tracking-wide">
               <CreditCard className="h-3.5 w-3.5" /> Payment
             </h2>
             <div className="mt-3 space-y-2 text-xs">
@@ -1079,8 +1078,8 @@ export function OrderDetailsPage() {
             </div>
           </section>
 
-          <section className="border border-gray-200 bg-white p-4">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <section className="border border-gray-200 rounded-lg bg-white p-4">
+            <h2 className="flex items-center gap-2 text-xs font-semibold tracking-wide">
               <MapPin className="h-3.5 w-3.5" /> Delivery
             </h2>
             <div className="mt-3 space-y-2 text-xs">
@@ -1089,8 +1088,8 @@ export function OrderDetailsPage() {
             </div>
           </section>
 
-          <section className="border border-gray-200 bg-white p-4">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <section className="border border-gray-200 rounded-lg bg-white p-4">
+            <h2 className="flex items-center gap-2 text-xs font-semibold tracking-wide">
               <History className="h-3.5 w-3.5" /> History
             </h2>
             <div className="mt-3 space-y-3">
@@ -1106,8 +1105,8 @@ export function OrderDetailsPage() {
             </div>
           </section>
 
-          <section className="border border-gray-200 bg-white p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Product snapshot</h2>
+          <section className="border border-gray-200 rounded-lg bg-white p-4">
+            <h2 className="text-xs font-semibold tracking-wide">Product snapshot</h2>
             <div className="mt-3 space-y-2 text-xs">
               <DetailLine label="Brand" value={product?.brand || '—'} />
               <DetailLine label="Stock now" value={product?.stock ?? '—'} />
@@ -1164,7 +1163,7 @@ export function OrderFormPage() {
   return (
     <OrderPageFrame>
       <OrderPageHeader
-        eyebrow="Order management"
+        
         title={`Edit ${orderId}`}
         description="Update the customer, pricing, payment, delivery and fulfilment details."
         backLabel="Back to order"
@@ -1182,20 +1181,37 @@ function OrderPageFrame({ children }) {
   return <main className="w-full flex-1 px-4 py-5 sm:px-6">{children}</main>
 }
 
-function OrderPageHeader({ eyebrow, title, description, backLabel, onBack, action }) {
-  return <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><button type="button" onClick={onBack} className="mb-3 inline-flex items-center gap-2 text-xs text-gray-500 hover:text-orange-600"><ArrowLeft className="h-3.5 w-3.5" /> {backLabel}</button><p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">{eyebrow}</p><h1 className="text-xl font-semibold text-gray-800 sm:text-2xl">{title}</h1><p className="mt-1 text-xs text-gray-500">{description}</p></div>{action}</div>
+function OrderPageHeader({ title, description, backLabel, onBack, action }) {
+  return <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <button type="button" onClick={onBack} className="mb-3 inline-flex items-center gap-2 text-xs text-gray-500 hover:text-orange-600">
+        <ArrowLeft className="h-3.5 w-3.5" /> {backLabel}</button>
+        <p className="text-[11px] font-medium  tracking-wide text-gray-500"></p>
+        <h1 className="text-xl font-semibold text-gray-800 sm:text-2xl">{title}</h1>
+        <p className="mt-1 text-xs text-gray-500">{description}</p>
+        </div>{action}</div>
 }
 
 function EmptyOrderPage({ onBack }) {
-  return <div className="border border-gray-200 bg-white p-8 text-center"><ClipboardList className="mx-auto h-8 w-8 text-gray-300" /><h1 className="mt-3 text-base font-semibold text-gray-700">Order not found</h1><button type="button" onClick={onBack} className="mt-4 text-xs font-medium text-orange-600 hover:underline">Return to orders</button></div>
+  return <div className="border border-gray-200 bg-white p-8 text-center">
+          <ClipboardList className="mx-auto h-8 w-8 text-gray-300" />
+          <h1 className="mt-3 text-base font-semibold text-gray-700">Order not found</h1>
+          <button type="button" onClick={onBack} className="mt-4 text-xs font-medium text-orange-600 hover:underline">Return to orders</button>
+          </div>
 }
 
 function DetailBlock({ label, value }) {
-  return <div><p className="text-[11px] uppercase tracking-wide text-gray-400">{label}</p><p className="mt-1 text-sm font-medium text-gray-700">{value}</p></div>
+  return <div>
+    <p className="text-[11px] tracking-wide text-gray-400">{label}</p>
+    <p className="mt-1 text-sm font-medium text-gray-700">{value}</p>
+    </div>
 }
 
 function DetailLine({ label, value }) {
-  return <div className="flex items-center justify-between gap-3 border-b border-gray-50 pb-2 last:border-0"><span className="text-gray-400">{label}</span><span className="truncate font-medium text-gray-700">{value}</span></div>
+  return <div className="flex items-center justify-between gap-3 border-b border-gray-50 pb-2 last:border-0">
+    <span className="text-gray-400">{label}</span>
+    <span className="truncate font-medium text-gray-700">{value}</span>
+    </div>
 }
 
 function Modal({ title, description, onClose, children }) {
@@ -1204,15 +1220,15 @@ function Modal({ title, description, onClose, children }) {
       <button type="button" aria-label="Close modal" onClick={onClose} className="absolute inset-0 bg-black/40" />
 
       <div
-        className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-gray-300 shadow-xl"
-        style={{ backgroundColor: 'var(--color-paper-raised)' }}
+        className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto bg-white rounded-lg border border-gray-200 backdrop-blur shadow-xl"
+        
       >
         <div className="flex items-start justify-between gap-4 border-b border-gray-200 p-5">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold" style={{ color: 'var(--color-text)' }}>
+            <h2 className="text-base font-semibold">
               {title}
             </h2>
-            <p className="mt-1 text-xs leading-5" style={{ color: 'var(--color-text-soft)' }}>
+            <p className="mt-1 text-xs leading-5 text-gray-500" >
               {description}
             </p>
           </div>
@@ -1223,7 +1239,7 @@ function Modal({ title, description, onClose, children }) {
             aria-label="Close modal"
             className="shrink-0 rounded-md p-1.5 hover:bg-gray-100"
           >
-            <X className="h-4 w-4" style={{ color: 'var(--color-text-soft)' }} />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
@@ -1240,7 +1256,7 @@ function ModalActions({ onCancel, submitText }) {
         type="button"
         onClick={onCancel}
         className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm font-medium sm:w-auto"
-        style={{ color: 'var(--color-text)' }}
+        
       >
         Cancel
       </button>
@@ -1259,7 +1275,7 @@ function ModalActions({ onCancel, submitText }) {
 function Field({ label, children, error, className = '' }) {
   return (
     <label className={`block min-w-0 ${className}`}>
-      <span className="text-xs font-semibold" style={{ color: 'var(--color-text-soft)' }}>
+      <span className="text-xs font-semibold text-gray-500" >
         {label}
       </span>
       {children}
