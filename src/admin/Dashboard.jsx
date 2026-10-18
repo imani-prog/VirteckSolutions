@@ -330,19 +330,14 @@ export default function Dashboard() {
                 {delta}
               </p>
             )}
-
-
-            
-
             </div>
-
           </div>
         ))}
       </div>
 
       {/* Revenue trend + order status */}
       <div className="grid gap-2 lg:grid-cols-2 py-1">
-          <div className=" border border-gray-200 p-3" >
+          <div className="rounded-lg border border-gray-200 p-3" >
             <div className="mb-2 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <ChartSpline className="h-4.5 w-4.5 text-orange-700" />
@@ -378,7 +373,7 @@ export default function Dashboard() {
           </div>
 
         <div className="grid gap-2 lg:grid-cols-2">
-              <div className=" border border-gray-200 p-3">
+              <div className="rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center gap-1.5">
                   <ChartPie className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
                   <h2 className="text-sm font-semibold" >Order Status</h2>
@@ -440,7 +435,7 @@ export default function Dashboard() {
                 </div>
               </div>
 
-          <div className="border border-gray-200 p-3">
+          <div className="border border-gray-200 p-3 rounded-lg">
             <div className="mb-2 flex items-center gap-1.5">
               <CreditCard className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
               <h3 className="text-sm font-semibold">Payments (Paystack)</h3>
@@ -487,7 +482,7 @@ export default function Dashboard() {
 <div className="grid gap-2 lg:grid-cols-2">
       {/* Top Selling Products */}
 <div
-  className="min-w-0 border border-gray-200 p-2.5 sm:p-3 scrollbar-none"
+  className="min-w-0 border border-gray-200 p-2.5 sm:p-3 rounded-lg scrollbar-none"
 >
   <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3">
     <div className="flex min-w-0 items-center gap-1.5">
@@ -556,7 +551,7 @@ export default function Dashboard() {
       {topProducts.slice(0, 5).map((p, i) => (
         <div
           key={p.id}
-          className="group w-28 shrink-0 overflow-hidden border border-gray-200 bg-gray-50 transition-colors hover:border-gray-300 xs:w-[120px] sm:w-36.25 md:w-40"
+          className="group w-28 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-50 transition-colors hover:border-gray-300 xs:w-[120px] sm:w-36.25 md:w-40"
         >
           {/* Product image */}
           <div className="relative flex h-19.5 items-center justify-center bg-gray-100 p-1.5 sm:h-22.5 sm:p-2 md:h-25">
@@ -615,7 +610,7 @@ export default function Dashboard() {
 
   {/* Products by Category */}
   <div className="min-w-0">
-    <div className="border border-gray-200 p-2.5 sm:p-3">
+    <div className="border border-gray-200 rounded-lg p-2.5 sm:p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5">
             <BarChart3
@@ -700,7 +695,7 @@ export default function Dashboard() {
       <div className="grid gap-2 lg:grid-cols-3">
 
 
-        <div className="border border-gray-200 p-3">
+        <div className="border border-gray-200 p-3 rounded-lg">
           <div className="mb-2 flex items-center gap-1.5">
             <ArrowUpNarrowWide className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
             <h2 className="text-sm font-semibold">Price Distribution</h2>
@@ -751,7 +746,7 @@ export default function Dashboard() {
 
               {/* Recent orders */}
       {orders.length > 0 && (
-        <div className=" border border-gray-200 p-3">
+        <div className=" border border-gray-200 rounded-lg p-3">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <ShoppingCartPlus className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
@@ -794,7 +789,7 @@ export default function Dashboard() {
       )}
 
 
-        <div className=" border border-gray-200 p-3">
+        <div className=" border border-gray-200 rounded-lg p-3">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Activity className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
