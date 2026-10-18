@@ -248,7 +248,7 @@ function StatusSelect({ value, onChange, compact = false }) {
       className={`rounded-full border-0 font-medium outline-none ${
         compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1.5 text-xs'
         } focus:border-orange-500 focus:outline-none focus:ring-0`}
-      style={{ backgroundColor: style.bg, color: style.color }}
+      style={{color: style.color }}
     >
       {STATUSES.map((s) => (
         <option key={s} value={s} style={{ backgroundColor: '#fff', color: '#111827' }}>
@@ -262,7 +262,7 @@ function StatusSelect({ value, onChange, compact = false }) {
 function PaymentPill({ status }) {
   const style = PAYMENT_STYLES[status] || { bg: '#F3F4F6', color: '#374151' }
   return (
-    <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ backgroundColor: style.bg, color: style.color }}>
+    <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ color: style.color }}>
       {status}
     </span>
   )
@@ -544,7 +544,7 @@ export default function OrdersPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search orders, customers, phone..."
             className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500 focus:ring-0"
-            style={{ color: 'var(--color-text)' }}
+            
           />
         </div>
 
@@ -553,7 +553,7 @@ export default function OrdersPage() {
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter by status"
           className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500 focus:ring-0"
-          style={{ color: 'var(--color-text)' }}
+          
         >
           {STATUS_FILTERS.map((s) => (
             <option key={s} value={s}>
@@ -567,7 +567,7 @@ export default function OrdersPage() {
           onChange={(e) => setPaymentFilter(e.target.value)}
           aria-label="Filter by payment status"
           className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500 focus:ring-0"
-          style={{ color: 'var(--color-text)' }}
+         
         >
           <option value="all">All payments</option>
           {PAYMENT_STATUSES.map((s) => (
@@ -582,7 +582,7 @@ export default function OrdersPage() {
             onChange={(e) => setDateFrom(e.target.value)}
             aria-label="From date"
             className="h-9 rounded-md border border-gray-200 bg-transparent px-2 text-xs outline-none focus:border-orange-500 focus:ring-0"
-            style={{ color: 'var(--color-text)' }}
+           
           />
           <span className="text-[11px] text-gray-400">to</span>
           <input
@@ -591,7 +591,7 @@ export default function OrdersPage() {
             onChange={(e) => setDateTo(e.target.value)}
             aria-label="To date"
             className="h-9 rounded-md border border-gray-200 bg-transparent px-2 text-xs outline-none focus:border-orange-500 focus:ring-0"
-            style={{ color: 'var(--color-text)' }}
+          
           />
         </div>
 
@@ -601,14 +601,11 @@ export default function OrdersPage() {
           </button>
         )}
 
-        <span className="text-[11px] text-gray-400 lg:ml-auto">
-          {filteredOrders.length} of {orders.length} orders
-        </span>
       </div>
 
       {/* Bulk actions */}
       {selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-orange-200 bg-orange-50/60 px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2">
           <span className="text-xs font-semibold text-orange-700">{selectedIds.length} selected</span>
 
           <select
@@ -626,7 +623,7 @@ export default function OrdersPage() {
           <button
             type="button"
             onClick={() => setBulkDeleteOpen(true)}
-            className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
+            className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-50 cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Delete
@@ -662,7 +659,7 @@ export default function OrdersPage() {
                   }}
                   onChange={toggleSelectPage}
                   aria-label="Select all orders on this page"
-                  className="h-3.5 w-3.5 accent-orange-600"
+                  className="h-3.5 w-3.5"
                 />
               </th>
               <SortHeader label="Customer" sortKey="customer" />
@@ -692,7 +689,7 @@ export default function OrdersPage() {
               pageItems.map((o) => (
                 <tr
                   key={o.id}
-                  className={`border-b border-gray-100 last:border-0 hover:bg-gray-50/60 ${selectedSet.has(o.id) ? 'bg-orange-50/50' : ''}`}
+                  className={`border-b border-gray-100 last:border-0 hover:bg-gray-50/60 ${selectedSet.has(o.id) ? '' : ''}`}
                 >
                   <td className="px-2 py-1.5">
                     <input
@@ -700,7 +697,7 @@ export default function OrdersPage() {
                       checked={selectedSet.has(o.id)}
                       onChange={() => toggleSelect(o.id)}
                       aria-label={`Select order ${o.id}`}
-                      className="h-3.5 w-3.5 accent-orange-600"
+                      className="h-3.5 w-3.5"
                     />
                   </td>
                   <td
