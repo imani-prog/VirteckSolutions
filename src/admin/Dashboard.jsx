@@ -270,9 +270,6 @@ export default function Dashboard() {
           <h1 className="text-lg font-bold sm:text-xl" >
             Dashboard
           </h1>
-          <p className="text-xs text-gray-500" >
-            Overview of your catalog and order activity
-          </p>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -317,7 +314,7 @@ export default function Dashboard() {
       {/* KPI cards - more compact */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8">
         {stats.map(({ label, value, icon: Icon, delta, trend }) => (
-          <div key={label} className=" border border-gray-200 px-2.5 py-2 transition-colors hover:border-gray-300 hover:cursor-pointer" >
+          <div key={label} className="rounded-lg  border border-gray-200 px-2.5 py-2 transition-colors hover:border-gray-300 hover:cursor-pointer" >
             <div className="flex items-center justify-between gap-1.5">
               <Icon className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
               {trend === 'up' && <TrendingUp className="h-3.5 w-3.5 text-green-600" />}

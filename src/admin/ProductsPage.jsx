@@ -107,7 +107,7 @@ function StatCard({ icon: Icon, label, value, detail, tone = 'default' }) {
   const t = tones[tone]
 
   return (
-    <div className="flex min-w-0 items-start gap-3 border border-gray-200 px-3 py-2.5">
+    <div className="flex min-w-0 items-start gap-3 rounded-lg border border-gray-200 px-3 py-2.5">
       <span className={`flex h-8 w-8 shrink-0 items-center justify-center ${t.bg} ${t.text}`}>
         <Icon className="h-4 w-4" />
       </span>

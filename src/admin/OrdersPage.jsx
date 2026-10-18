@@ -226,11 +226,11 @@ function exportOrdersCsv(list) {
 function StatCard({ icon: Icon, iconClassName, value, label, detail }) {
   return (
     <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-      <Icon className={`h-4 w-4 shrink-0 ${iconClassName}`} />
+      <Icon className={`h-5 w-5 text-orange-600 shrink-0 ${iconClassName}`} />
       <div className="min-w-0">
         <div className="flex items-baseline gap-2">
-          <p className="truncate text-lg font-semibold leading-none" style={{ color: 'var(--color-text)' }}>{value}</p>
-          <p className="truncate text-[11px]" style={{ color: 'var(--color-text-soft)' }}>{label}</p>
+          <p className="truncate text-lg font-semibold leading-none">{value}</p>
+          <p className="truncate text-sm text-gray-700">{label}</p>
         </div>
         {detail && <p className="mt-1 truncate text-[10px] text-gray-400">{detail}</p>}
       </div>
@@ -494,7 +494,6 @@ export default function OrdersPage() {
           <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
             Orders
           </h1>
-          <p className="mt-0.5 text-xs text-gray-500">Track orders, payments and delivery in one place.</p>
         </div>
 
         <div className="flex w-full gap-2 sm:w-auto">
@@ -529,11 +528,11 @@ export default function OrdersPage() {
           label="Total orders"
           detail={`${stats.confirmed} confirmed`}
         />
-        <StatCard icon={Clock3} iconClassName="text-amber-600" value={stats.pending} label="Pending" detail="Awaiting action" />
-        <StatCard icon={CheckCircle2} iconClassName="text-green-600" value={stats.delivered} label="Delivered" detail="Completed orders" />
-        <StatCard icon={XCircle} iconClassName="text-red-600" value={stats.cancelled} label="Cancelled" detail="Excluded from revenue" />
-        <StatCard icon={BarChart3} iconClassName="text-blue-600" value={formatKes(Math.round(stats.averageValue || 0))} label="Avg. order value" detail="Non-cancelled orders" />
-        <StatCard icon={Wallet} iconClassName="text-emerald-600" value={formatKes(stats.revenue)} label="Revenue" detail={`${stats.unpaid} unpaid order${stats.unpaid === 1 ? '' : 's'}`} />
+        <StatCard icon={Clock3}  value={stats.pending} label="Pending" detail="Awaiting action" />
+        <StatCard icon={CheckCircle2} value={stats.delivered} label="Delivered" detail="Completed orders" />
+        <StatCard icon={XCircle} value={stats.cancelled} label="Cancelled" detail="Excluded from revenue" />
+        <StatCard icon={BarChart3} value={formatKes(Math.round(stats.averageValue || 0))} label="Avg. order value" detail="Non-cancelled orders" />
+        <StatCard icon={Wallet} value={formatKes(stats.revenue)} label="Revenue" detail={`${stats.unpaid} unpaid order${stats.unpaid === 1 ? '' : 's'}`} />
       </div>
 
       {/* Filters */}
@@ -640,7 +639,7 @@ export default function OrdersPage() {
       )}
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-lg border border-gray-200">
+      <div className="overflow-x-auto border border-gray-200">
         <table className="w-full min-w-210 table-fixed text-left text-[10px]">
           <colgroup>
             <col className="w-[4%]" />

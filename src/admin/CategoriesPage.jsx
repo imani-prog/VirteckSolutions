@@ -18,7 +18,7 @@ import {
 
 function StatCard({ icon: Icon, iconClassName, value, label, detail }) {
   return (
-    <div className="flex min-w-0 items-start gap-3 border border-gray-200 bg-white px-4 py-3">
+    <div className="flex min-w-0 items-start gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3">
       <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center ${iconClassName}`}>
         <Icon className="h-7 w-7" />
       </span>
