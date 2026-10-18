@@ -118,6 +118,7 @@ export default function App() {
             <Route path="products/:productId" element={<ProductDetailsPage />} />
             <Route path="categories" element={<CategoriesPage />} />
             <Route path="orders" element={<OrdersPage />} />
+            <Route path="orders/new" element={<OrderFormPage isNew />} />
             <Route path="orders/:orderId/edit" element={<OrderFormPage />} />
             <Route path="orders/:orderId" element={<OrderDetailsPage />} />
             <Route path="categories/:categoryId" element={<CategoryProductsPage />} /> {/* NEW */}

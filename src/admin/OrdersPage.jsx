@@ -4,7 +4,6 @@ import {
   Trash2,
   Eye,
   Pencil,
-  X,
   Search,
   ChevronUp,
   ChevronDown,
@@ -269,7 +268,7 @@ function PaymentPill({ status }) {
 }
 
 export default function OrdersPage() {
-  const { showSuccess, showError } = useStatus()
+  const { showSuccess } = useStatus()
   const navigate = useNavigate()
   const products = useMemo(() => getProducts(), [])
   const [orders, setOrders] = useState(() => getOrders().map(normalizeOrder))
@@ -281,9 +280,6 @@ export default function OrdersPage() {
   const [sort, setSort] = useState({ key: 'date', direction: 'desc' })
   const [selectedIds, setSelectedIds] = useState([])
 
-  const [form, setForm] = useState(emptyOrderForm)
-  const [errors, setErrors] = useState({})
-  const [modal, setModal] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false)
 
@@ -409,40 +405,15 @@ export default function OrdersPage() {
   /* ------------------------------------------------------------
    * CRUD handlers
    * ------------------------------------------------------------ */
-  const handleAdd = (event) => {
-    event.preventDefault()
-
-    const nextErrors = validateOrderForm(form)
-    setErrors(nextErrors)
-
-    if (Object.keys(nextErrors).length > 0) {
-      showError('Please fix the highlighted fields')
-      return
-    }
-
-    const order = buildOrder(form, products, {
-      id: `o${Date.now()}`,
-      history: [statusHistoryEntry(form.status)],
-    })
-
-    persist([order, ...orders])
-    setForm(emptyOrderForm())
-    setErrors({})
-    setModal(null)
-    showSuccess('Order logged successfully')
+  const openAddPage = () => {
+    navigate('/admin/orders/new')
   }
 
-  const openAddModal = () => {
-    setForm(emptyOrderForm())
-    setErrors({})
-    setModal('add')
-  }
-
-  const openViewModal = (order) => {
+  const openViewPage = (order) => {
     navigate(`/admin/orders/${order.id}`)
   }
 
-  const openEditModal = (order) => {
+  const openEditPage = (order) => {
     navigate(`/admin/orders/${order.id}/edit`)
   }
 
@@ -478,10 +449,6 @@ export default function OrdersPage() {
     setBulkDeleteOpen(false)
   }
 
-  const closeModal = () => {
-    setModal(null)
-  }
-
   const handleExport = () => {
     exportOrdersCsv(filteredOrders)
     showSuccess(`Exported ${filteredOrders.length} order${filteredOrders.length === 1 ? '' : 's'}`)
@@ -509,7 +476,7 @@ export default function OrdersPage() {
 
           <button
             type="button"
-            onClick={openAddModal}
+            onClick={openAddPage}
             className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 sm:flex-none"
             style={{ backgroundColor: 'var(--color-signal)' }}
           >
@@ -725,7 +692,7 @@ export default function OrdersPage() {
                     <div className="flex items-center justify-end gap-1">
                       <button
                         type="button"
-                        onClick={() => openViewModal(o)}
+                        onClick={() => openViewPage(o)}
                         aria-label="View order"
                         title="View order"
                         className="rounded-md p-1.5 transition-colors hover:bg-gray-100"
@@ -735,7 +702,7 @@ export default function OrdersPage() {
 
                       <button
                         type="button"
-                        onClick={() => openEditModal(o)}
+                        onClick={() => openEditPage(o)}
                         aria-label="Edit order"
                         title="Edit order"
                         className="rounded-md p-1.5 transition-colors hover:bg-gray-100"
@@ -761,16 +728,6 @@ export default function OrdersPage() {
         </table>
       </div>
       <Pagination {...pagination} itemLabel="orders" />
-
-      {/* Add Order Modal */}
-      {modal === 'add' && (
-        <Modal title="Log new order" description="Record a customer order with contact, payment and delivery details." onClose={closeModal}>
-          <form onSubmit={handleAdd} noValidate>
-            <OrderFormFields form={form} setForm={setForm} products={products} errors={errors} />
-            <ModalActions onCancel={closeModal} submitText="Log order" />
-          </form>
-        </Modal>
-      )}
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
@@ -1119,12 +1076,12 @@ export function OrderDetailsPage() {
   )
 }
 
-export function OrderFormPage() {
+export function OrderFormPage({ isNew = false }) {
   const { orderId } = useParams()
   const navigate = useNavigate()
   const { showSuccess, showError } = useStatus()
   const products = useMemo(() => getProducts(), [])
-  const existing = useMemo(() => getOrders().find((item) => item.id === orderId), [orderId])
+  const existing = useMemo(() => isNew ? null : getOrders().find((item) => item.id === orderId), [isNew, orderId])
   const [form, setForm] = useState(() => (existing ? formFromOrder(existing) : emptyOrderForm()))
   const [errors, setErrors] = useState({})
 
@@ -1133,7 +1090,7 @@ export function OrderFormPage() {
     setErrors({})
   }, [existing])
 
-  if (!existing) {
+  if (!isNew && !existing) {
     return <OrderPageFrame><EmptyOrderPage onBack={() => navigate('/admin/orders')} /></OrderPageFrame>
   }
 
@@ -1145,6 +1102,17 @@ export function OrderFormPage() {
 
     if (Object.keys(nextErrors).length > 0) {
       showError('Please fix the highlighted fields')
+      return
+    }
+
+    if (isNew) {
+      const order = buildOrder(form, products, {
+        id: `o${Date.now()}`,
+        history: [statusHistoryEntry(form.status)],
+      })
+      saveOrders([order, ...getOrders()])
+      showSuccess('Order logged successfully')
+      navigate('/admin/orders')
       return
     }
 
@@ -1163,14 +1131,16 @@ export function OrderFormPage() {
   return (
     <OrderPageFrame>
       <OrderPageHeader
-        
-        title={`Edit ${orderId}`}
-        description="Update the customer, pricing, payment, delivery and fulfilment details."
-        backLabel="Back to order"
-        onBack={() => navigate(`/admin/orders/${orderId}`)}
-        action={<button type="submit" form="order-form" className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white hover:bg-orange-700"><Save className="h-3.5 w-3.5" /> Save changes</button>}
+        title={isNew ? 'Log new order' : `Edit ${orderId}`}
+        description={isNew
+          ? 'Record a customer order with contact, payment and delivery details.'
+          : 'Update the customer, pricing, payment, delivery and fulfilment details.'}
+        backLabel={isNew ? 'Back to orders' : 'Back to order'}
+        onBack={() => navigate(isNew ? '/admin/orders' : `/admin/orders/${orderId}`)}
+        action={<button type="submit" form="order-form" className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white hover:bg-orange-700">
+          <Save className="h-3.5 w-3.5" /> {isNew ? 'Log order' : 'Save changes'}</button>}
       />
-      <form id="order-form" onSubmit={save} noValidate className="border border-gray-200 bg-white p-4 sm:p-6">
+      <form id="order-form" onSubmit={save} noValidate className="border border-gray-200 bg-white rounded-lg p-4 sm:p-6">
         <OrderFormFields form={form} setForm={setForm} products={products} errors={errors} />
       </form>
     </OrderPageFrame>
@@ -1193,7 +1163,7 @@ function OrderPageHeader({ title, description, backLabel, onBack, action }) {
 }
 
 function EmptyOrderPage({ onBack }) {
-  return <div className="border border-gray-200 bg-white p-8 text-center">
+  return <div className="border border-gray-200 rounded-lg bg-white p-8 text-center">
           <ClipboardList className="mx-auto h-8 w-8 text-gray-300" />
           <h1 className="mt-3 text-base font-semibold text-gray-700">Order not found</h1>
           <button type="button" onClick={onBack} className="mt-4 text-xs font-medium text-orange-600 hover:underline">Return to orders</button>
@@ -1212,64 +1182,6 @@ function DetailLine({ label, value }) {
     <span className="text-gray-400">{label}</span>
     <span className="truncate font-medium text-gray-700">{value}</span>
     </div>
-}
-
-function Modal({ title, description, onClose, children }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button type="button" aria-label="Close modal" onClick={onClose} className="absolute inset-0 bg-black/40" />
-
-      <div
-        className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto bg-white rounded-lg border border-gray-200 backdrop-blur shadow-xl"
-        
-      >
-        <div className="flex items-start justify-between gap-4 border-b border-gray-200 p-5">
-          <div className="min-w-0">
-            <h2 className="text-base font-semibold">
-              {title}
-            </h2>
-            <p className="mt-1 text-xs leading-5 text-gray-500" >
-              {description}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="shrink-0 rounded-md p-1.5 hover:bg-gray-100"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="p-5">{children}</div>
-      </div>
-    </div>
-  )
-}
-
-function ModalActions({ onCancel, submitText }) {
-  return (
-    <div className="mt-5 flex flex-col-reverse gap-2 border-t border-gray-200 pt-4 sm:flex-row sm:justify-end">
-      <button
-        type="button"
-        onClick={onCancel}
-        className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm font-medium sm:w-auto"
-        
-      >
-        Cancel
-      </button>
-
-      <button
-        type="submit"
-        className="w-full rounded-md px-4 py-2 text-sm font-medium text-white sm:w-auto"
-        style={{ backgroundColor: 'var(--color-signal)' }}
-      >
-        {submitText}
-      </button>
-    </div>
-  )
 }
 
 function Field({ label, children, error, className = '' }) {
