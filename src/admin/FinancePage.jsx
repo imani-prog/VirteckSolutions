@@ -11,7 +11,6 @@ import {
   ChevronDown,
   CheckCircle2,
   XCircle,
-  ArrowUpRight,
   ArrowDownRight,
   CreditCard,
 } from 'lucide-react'
@@ -248,55 +247,14 @@ function formatMonth(value) {
 function StatCard({ icon: Icon, iconClassName, value, label }) {
   return (
     <div
-      className="rounded-lg border border-gray-200 p-3.5"
+      className="flex min-w-0 items-start gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5"
       style={{ backgroundColor: 'var(--color-paper-raised)' }}
     >
-      <Icon className={`h-4.5 w-4.5 ${iconClassName}`} />
-      <p className="mt-2.5 text-xl font-semibold" style={{ color: 'var(--color-text)' }}>
-        {value}
-      </p>
-      <p className="mt-0.5 text-[11px]" style={{ color: 'var(--color-text-soft)' }}>
-        {label}
-      </p>
-    </div>
-  )
-}
-
-function PaystackStatCard({ icon: Icon, value, label, change, trend, helper }) {
-  return (
-    <div
-      className="rounded-lg border border-gray-200 p-3.5"
-      style={{ backgroundColor: 'var(--color-paper-raised)' }}
-    >
-      <div className="flex items-center justify-between">
-        <span
-          className="flex h-8 w-8 items-center justify-center rounded-md"
-          style={{ backgroundColor: 'var(--color-paper)', color: 'var(--color-signal)' }}
-        >
-          <Icon className="h-4 w-4" />
-        </span>
-
-        {change && (
-          <span
-            className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-              trend === 'up' ? 'bg-green-50 text-green-700' : 'bg-green-50 text-green-700'
-            }`}
-          >
-            {trend === 'up' ? <ArrowUpRight className="h-2.5 w-2.5" /> : <ArrowDownRight className="h-2.5 w-2.5" />}
-            {change}
-          </span>
-        )}
+      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconClassName}`} />
+      <div className="min-w-0">
+        <p className="truncate text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>{value}</p>
+        <p className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--color-text-soft)' }}>{label}</p>
       </div>
-
-      <p className="mt-2.5 text-xl font-semibold" style={{ color: 'var(--color-text)' }}>
-        {value}
-      </p>
-      <p className="text-[11px] font-medium" style={{ color: 'var(--color-text)' }}>
-        {label}
-      </p>
-      <p className="mt-0.5 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
-        {helper}
-      </p>
     </div>
   )
 }
@@ -337,16 +295,18 @@ export default function FinancePage() {
   const totalRevenue = transactions.filter((t) => t.status === 'Paid').reduce((sum, t) => sum + t.amount, 0)
 
   const pending = transactions.filter((t) => t.status === 'Pending').reduce((sum, t) => sum + t.amount, 0)
+  const refunded = transactions.filter((t) => t.status === 'Refunded').reduce((sum, t) => sum + t.amount, 0)
 
   const avgOrderValue = transactions.length
     ? Math.round(transactions.reduce((sum, t) => sum + t.amount, 0) / transactions.length)
     : 0
 
   const stats = [
-    { label: 'Revenue this month', value: formatKes(totalRevenue), icon: Wallet },
-    { label: 'Pending payments', value: formatKes(pending), icon: Clock },
+    { label: 'Collected revenue', value: formatKes(totalRevenue), icon: Wallet },
+    { label: 'Outstanding payments', value: formatKes(pending), icon: Clock },
     { label: 'Average order value', value: formatKes(avgOrderValue), icon: TrendingUp },
     { label: 'Transactions', value: transactions.length, icon: Receipt },
+    { label: 'Refunded', value: formatKes(refunded), icon: ArrowDownRight },
   ]
 
   /* ------------------------------------------------------------
@@ -488,39 +448,70 @@ export default function FinancePage() {
   }
 
   return (
-    <div>
-      <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
-        Finance
-      </h1>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Finance</h1>
+          <p className="mt-1 text-xs text-gray-500">Monitor cash collected, outstanding payments and transaction activity.</p>
+        </div>
+      </div>
 
 
       {/* Overview stats */}
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
         {stats.map(({ label, value, icon: Icon }) => (
           <StatCard key={label} icon={Icon} iconClassName="text-[color:var(--color-signal)]" value={value} label={label} />
         ))}
       </div>
 
       {/* Payments (Paystack) */}
-      <div className="mt-6">
-        <div className="mb-2.5 flex items-center gap-1.5">
+      <div>
+        <div className="mb-2 flex items-center gap-1.5">
           <CreditCard className="h-4 w-4" style={{ color: 'var(--color-signal)' }} />
           <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
             Payments (Paystack)
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {PAYSTACK_STATS.map((stat) => (
-            <PaystackStatCard key={stat.label} {...stat} />
-          ))}
+        <div className="overflow-x-auto rounded-lg border border-gray-200" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+          <table className="w-full min-w-[620px] text-left text-xs">
+            <thead>
+              <tr className="border-b border-gray-200 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                <th className="px-3 py-2">Metric</th>
+                <th className="px-3 py-2">Value</th>
+                <th className="px-3 py-2">Change</th>
+                <th className="px-3 py-2">Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PAYSTACK_STATS.map(({ icon: Icon, label, value, change, trend, helper }) => (
+                <tr key={label} className="border-b border-gray-100 last:border-0">
+                  <td className="px-3 py-2">
+                    <span className="inline-flex items-center gap-2 font-medium text-gray-700">
+                      <Icon className="h-3.5 w-3.5 text-orange-600" />
+                      {label}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2 font-semibold text-gray-800">{value}</td>
+                  <td className="px-3 py-2">
+                    {change ? (
+                      <span className={`font-medium ${trend === 'up' ? 'text-emerald-600' : 'text-emerald-600'}`}>
+                        {change}
+                      </span>
+                    ) : <span className="text-gray-400">—</span>}
+                  </td>
+                  <td className="px-3 py-2 text-gray-500">{helper}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 
       {/* Revenue target + payment methods breakdown */}
-      <div className="mt-3 grid gap-3 lg:grid-cols-2">
-        <div className="rounded-lg border border-gray-200 p-4" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <div className="mb-4 flex items-center justify-between">
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
+        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+          <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Target className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
               <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
@@ -533,12 +524,12 @@ export default function FinancePage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2 border-b border-gray-100 pb-3">
             <div>
               <p className="text-[10px] font-medium" style={{ color: 'var(--color-text-soft)' }}>
                 Total revenue
               </p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight" style={{ color: 'var(--color-text)' }}>
+              <p className="mt-1 text-xl font-semibold tracking-tight" style={{ color: 'var(--color-text)' }}>
                 KSh 48,650
               </p>
               <div className="mt-1 flex items-center gap-1.5">
@@ -555,7 +546,7 @@ export default function FinancePage() {
               <p className="text-[10px] font-medium" style={{ color: 'var(--color-text-soft)' }}>
                 Estimated profit
               </p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight" style={{ color: 'var(--color-text)' }}>
+              <p className="mt-1 text-xl font-semibold tracking-tight" style={{ color: 'var(--color-text)' }}>
                 KSh 13,450
               </p>
               <div className="mt-1 flex items-center gap-1.5">
@@ -569,7 +560,7 @@ export default function FinancePage() {
             </div>
           </div>
 
-          <div className="mt-5">
+          <div className="mt-3">
             <div className="mb-1.5 flex items-center justify-between gap-3">
               <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
                 Monthly revenue target
@@ -591,7 +582,7 @@ export default function FinancePage() {
             </p>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-3 border-t border-gray-200 pt-4">
+          <div className="mt-3 grid grid-cols-3 gap-3 pt-3">
             <div>
               <p className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>
                 KSh 8,420
@@ -621,8 +612,8 @@ export default function FinancePage() {
           </div>
         </div>
 
-        <div className="rounded-lg border border-gray-200 p-4" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <div className="mb-4 flex items-center justify-between">
+        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+          <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Wallet className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
               <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
@@ -634,7 +625,7 @@ export default function FinancePage() {
             </span>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-2.5">
             {paymentBreakdown.map((p) => (
               <div key={p.method}>
                 <div className="mb-1.5 flex items-center justify-between">
@@ -656,7 +647,7 @@ export default function FinancePage() {
             ))}
           </div>
 
-          <div className="mt-5 border-t border-gray-200 pt-3">
+          <div className="mt-3 border-t border-gray-200 pt-3">
             <p className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
               Method assigned per transaction — connect Paystack payouts to replace this with live data.
             </p>
@@ -666,7 +657,7 @@ export default function FinancePage() {
 
       {/* Revenue & orders — full year (unchanged) */}
       <div
-        className="mt-6 rounded-xl border border-gray-300 p-4 sm:p-5"
+        className="rounded-lg border border-gray-200 p-3.5 sm:p-4"
         style={{ backgroundColor: 'var(--color-paper-raised)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -687,7 +678,7 @@ export default function FinancePage() {
           </div>
         </div>
 
-        <div className="mt-3 h-72">
+        <div className="mt-2 h-60">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={FULL_YEAR_REVENUE} margin={{ top: 10, right: 10, left: 0, bottom: 18 }}>
               <CartesianGrid vertical={false} stroke="var(--color-line-soft)" />
@@ -749,7 +740,7 @@ export default function FinancePage() {
       </div>
 
       {/* Transactions */}
-      <div className="mt-6">
+      <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
             Transactions
@@ -757,7 +748,7 @@ export default function FinancePage() {
         </div>
 
         {/* Filters */}
-        <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex-1 sm:max-w-xs">
             <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
             <input
@@ -812,7 +803,7 @@ export default function FinancePage() {
         </div>
 
         {/* Table */}
-        <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
+        <div className="mt-3 overflow-x-auto rounded-lg border border-gray-200">
           <table className="w-full min-w-160 text-left text-xs">
             <thead>
               <tr className="border-b border-gray-200" style={{ backgroundColor: 'var(--color-gray-100)' }}>
@@ -864,14 +855,6 @@ export default function FinancePage() {
             </tbody>
           </table>
         </div>
-      </div>
-
-      <div
-        className="mt-6 rounded-lg border border-gray-200 p-3.5 text-xs"
-        style={{ backgroundColor: 'var(--color-paper-raised)', color: 'var(--color-text-soft)' }}
-      >
-        Monthly revenue trend is placeholder data. The chart displays weekly figures throughout the full year, while
-        the transaction rows come from your logged orders where available, with mock rows shown when none exist yet.
       </div>
     </div>
   )
