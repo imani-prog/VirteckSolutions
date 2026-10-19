@@ -224,14 +224,14 @@ function exportOrdersCsv(list) {
 
 function StatCard({ icon: Icon, iconClassName, value, label, detail }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+    <div className="flex min-w-0 items-start gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
       <Icon className={`h-5 w-5 text-orange-600 shrink-0 ${iconClassName}`} />
-      <div className="min-w-0">
-        <div className="flex items-baseline gap-2">
-          <p className="truncate text-lg font-semibold leading-none">{value}</p>
-          <p className="truncate text-sm text-gray-700">{label}</p>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <p className="break-words text-lg font-semibold leading-none">{value}</p>
+          <p className="break-words text-sm text-gray-700">{label}</p>
         </div>
-        {detail && <p className="mt-1 truncate text-[10px] text-gray-400">{detail}</p>}
+        {detail && <p className="mt-1 break-words text-[10px] text-gray-400">{detail}</p>}
       </div>
     </div>
   )

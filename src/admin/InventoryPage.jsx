@@ -34,14 +34,14 @@ function statusFor(count, threshold = 5) {
 
 function StatCard({ icon: Icon, value, label, detail, tone = 'text-orange-600' }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5 border border-gray-200 rounded-lg  bg-white px-3 py-2.5">
+    <div className="flex min-w-0 items-start gap-2.5 rounded-lg border border-gray-200 bg-white px-3 py-2.5">
       <Icon className={`h-4 w-4 shrink-0 ${tone}`} />
-      <div className="min-w-0">
-        <div className="flex items-baseline gap-2">
-          <p className="truncate text-lg font-semibold leading-none text-gray-800">{value}</p>
-          <p className="truncate text-[11px] font-medium text-gray-600">{label}</p>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <p className="wrap-break-word text-lg font-semibold leading-none text-gray-800">{value}</p>
+          <p className="wrap-break-word text-[11px] font-medium text-gray-600">{label}</p>
         </div>
-        <p className="mt-1 truncate text-[10px] text-gray-400">{detail}</p>
+        <p className="mt-1 wrap-break-word text-[10px] text-gray-400">{detail}</p>
       </div>
     </div>
   )
