@@ -465,18 +465,18 @@ export default function FinancePage() {
       </div>
 
       {/* Finance detail cards */}
-      <div className="grid items-start gap-3 lg:grid-cols-3">
+      <div className="grid items-stretch gap-3 lg:grid-cols-3">
         {/* Payments (Paystack) */}
-        <section>
+        <section className="flex h-full flex-col rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-2 flex items-center gap-1.5">
-          <CreditCard className="h-4 w-4" style={{ color: 'var(--color-signal)' }} />
-          <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
-            Payments (Paystack)
-          </h2>
+            <CreditCard className="h-4 w-4" style={{ color: 'var(--color-signal)' }} />
+            <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+              Payments (Paystack)
+            </h2>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-gray-200" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <table className="w-full table-fixed text-left text-xs">
+          <div className="overflow-hidden rounded-lg border border-gray-200">
+            <table className="w-full table-fixed text-left text-xs">
             <thead>
               <tr className="border-b border-gray-200 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
                 <th className="w-[45%] px-2.5 py-2">Metric</th>
@@ -504,13 +504,13 @@ export default function FinancePage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
           </div>
           <p className="mt-2 text-[10px] text-gray-400">Gateway activity and settlement status.</p>
         </section>
 
         {/* Revenue target */}
-        <section className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <section className="flex h-full flex-col rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Target className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
@@ -613,7 +613,7 @@ export default function FinancePage() {
         </section>
 
         {/* Payment methods */}
-        <section className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <section className="flex h-full flex-col rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Wallet className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
