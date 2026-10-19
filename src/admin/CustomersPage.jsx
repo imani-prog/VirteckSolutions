@@ -283,12 +283,18 @@ export default function CustomersPage() {
                 <td className="px-3 py-2.5 text-gray-500">{customer.lastOrder || '—'}</td>
                 <td className="px-3 py-2.5 text-gray-500">{customer.lastStatus || '—'}</td>
                 <td className="px-3 py-2.5"><SegmentBadge customer={customer} /></td>
-                <td className="px-3 py-2.5"><div className="flex justify-end gap-1">
-                  <Link to={`/admin/customers/${encodeURIComponent(customer.name)}`} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 hover:bg-gray-50"><Eye className="h-3 w-3" /> View</Link>
-                  {customer.phone !== '—' && <a href={`tel:${customer.phone}`} className="inline-flex items-center gap-1 rounded-md border border-emerald-200 px-2 py-1 text-[10px] font-medium text-emerald-700 hover:bg-emerald-50"><Phone className="h-3 w-3" /> Call</a>}
-                  {customer.email && <a href={`mailto:${customer.email}`} className="inline-flex items-center gap-1 rounded-md border border-blue-200 px-2 py-1 text-[10px] font-medium text-blue-700 hover:bg-blue-50"><Mail className="h-3 w-3" /> Email</a>}
-                  <button type="button" onClick={() => navigate('/admin/orders/new')} className="inline-flex items-center gap-1 rounded-md border border-orange-200 px-2 py-1 text-[10px] font-medium text-orange-700 hover:bg-orange-50"><ShoppingBag className="h-3 w-3" /> Order</button>
-                </div></td>
+                <td className="px-3 py-2.5">
+                  <div className="flex justify-end gap-1">
+                  <Link to={`/admin/customers/${encodeURIComponent(customer.name)}`} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 hover:bg-orange-500 hover:text-white hover:border-orange-500 hover:font-medium">
+                  <Eye className="h-3 w-3" /> View</Link>
+                  {customer.phone !== '—' && <a href={`tel:${customer.phone}`} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 hover:bg-orange-500 hover:text-white hover:border-orange-500 hover:font-medium">
+                  <Phone className="h-3 w-3" /> Call</a>}
+                  {customer.email && <a href={`mailto:${customer.email}`} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 hover:bg-orange-500 hover:text-white hover:border-orange-500 hover:font-medium">
+                  <Mail className="h-3 w-3" /> Email</a>}
+                  <button type="button" onClick={() => navigate('/admin/orders/new')} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 hover:bg-orange-500 hover:text-white hover:border-orange-500 hover:font-medium cursor-pointer">
+                  <ShoppingBag className="h-3 w-3" /> Order</button>
+                </div>
+                </td>
               </tr>
             ))}
           </tbody>
