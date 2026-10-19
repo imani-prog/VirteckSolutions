@@ -558,20 +558,20 @@ export default function FinancePage() {
           </div>
 
           {/* Next settlement — flexes to absorb any leftover height */}
-          <div className="mt-2 flex flex-1 flex-col justify-center rounded-md border border-emerald-100 bg-emerald-50/60 px-2.5 py-2">
+          <div className="mt-2 flex flex-1 flex-col justify-center rounded-md border border-gray-200  px-2.5 py-2">
             <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-1 text-[10px] font-medium text-emerald-700">
-                <Landmark className="h-3 w-3" />
+              <p className="flex items-center gap-1 text-xs text-gray-500 font-medium ">
+                <Landmark className="h-3 w-3 text-orange-600" />
                 Next payout
               </p>
-              <p className="text-[10px] text-emerald-700">{PAYSTACK_META.nextPayout.date}</p>
+              <p className="text-[10px] text-gray-500">{PAYSTACK_META.nextPayout.date}</p>
             </div>
 
-            <p className="mt-0.5 text-sm font-semibold text-emerald-800">
+            <p className="mt-0.5 text-sm font-semibold">
               {formatKes(PAYSTACK_META.nextPayout.amount)}
             </p>
 
-            <p className="mt-0.5 text-[9px] text-emerald-700/80">
+            <p className="mt-0.5 text-[9px] text-gray-500 ">
               {PAYSTACK_META.nextPayout.method} · {PAYSTACK_META.nextPayout.window}
             </p>
           </div>
