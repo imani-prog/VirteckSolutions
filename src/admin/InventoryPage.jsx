@@ -270,7 +270,7 @@ export default function InventoryPage() {
        
           </div>
           <div className="mt-3 grid gap-3 p-3 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.42fr)]">
-            <div className="min-w-0 border border-gray-200 bg-white">
+            <div className="min-w-0 border border-gray-200 bg-white rounded-lg">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-140 table-fixed text-left text-[10px]">
                   <colgroup>
@@ -305,7 +305,7 @@ export default function InventoryPage() {
                 <Pagination {...pagination} itemLabel="products" />
               </div>
             </div>
-            <aside className="border border-gray-200 bg-white p-3">
+            <aside className="border border-gray-200 bg-white rounded-lg p-3">
               <section>
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xs font-semibold tracking-wide ">Stock audit history</h2>
@@ -335,11 +335,11 @@ export default function InventoryPage() {
         </section>
 
         <aside className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <section className="border border-gray-200 bg-white p-4">
+          <section className="border border-gray-200 bg-white p-4 rounded-lg">
             <h2 className="text-xs font-semibold tracking-wide ">Valuation by category</h2>
             <div className="mt-3 space-y-2">{categoryValues.map(([name, value]) => <div key={name} className="flex items-center justify-between gap-2 text-xs"><span className="truncate text-gray-600">{name}</span><span className="font-medium text-gray-800">{formatKes(value)}</span></div>)}</div>
           </section>
-          <section className="border border-gray-200 bg-white p-4">
+          <section className="border border-gray-200 bg-white rounded-lg p-4">
             <h2 className="text-xs font-semibold tracking-wide ">Movement summary</h2>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full table-fixed text-left text-[10px]">
@@ -362,12 +362,12 @@ export default function InventoryPage() {
               </table>
             </div>
           </section>
-          <section className="border border-gray-200 bg-white p-4">
+          <section className="border border-gray-200 bg-white rounded-lg p-4">
             <h2 className="text-xs font-semibold tracking-wide">Replenishment plan</h2>
             <div className="mt-3 overflow-x-auto">
               {replenishmentPlan.length > 0 ? (
                 <table className="w-full table-fixed text-left text-[10px]">
-                  <thead className="border-b border-gray-100 text-gray-500 bg-gray-100">
+                  <thead className="border-b border-gray-100 text-gray-500 bg-gray-100 rounded-lg">
                     <tr>
                       <th className="w-[40%] py-1.5 pr-2 font-medium">Product</th>
                       <th className="w-[18%] py-1.5 pr-2 text-right font-medium">Current stock</th>
@@ -377,7 +377,7 @@ export default function InventoryPage() {
                   </thead>
                   <tbody>
                     {replenishmentPlan.slice(0, 5).map((product) => (
-                      <tr key={product.id} className="border-b border-gray-50 last:border-0">
+                      <tr key={product.id} className="border-b border-gray-50 rounded-lg last:border-0">
                         <td className="truncate py-1.5 pr-2 font-medium text-gray-700" title={product.name}>{product.name}</td>
                         <td className="py-1.5 pr-2 text-right text-gray-600">{product.stock}</td>
                         <td className="py-1.5 pr-2 text-right text-gray-600">{product.reorderThreshold}</td>
