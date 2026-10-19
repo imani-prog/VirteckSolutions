@@ -464,53 +464,53 @@ export default function FinancePage() {
         ))}
       </div>
 
-      {/* Payments (Paystack) */}
-      <div>
-        <div className="mb-2 flex items-center gap-1.5">
+      {/* Finance detail cards */}
+      <div className="grid items-start gap-3 lg:grid-cols-3">
+        {/* Payments (Paystack) */}
+        <section>
+          <div className="mb-2 flex items-center gap-1.5">
           <CreditCard className="h-4 w-4" style={{ color: 'var(--color-signal)' }} />
           <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
             Payments (Paystack)
           </h2>
-        </div>
+          </div>
 
-        <div className="overflow-x-auto rounded-lg border border-gray-200" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <table className="w-full min-w-[620px] text-left text-xs">
+          <div className="overflow-hidden rounded-lg border border-gray-200" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+          <table className="w-full table-fixed text-left text-xs">
             <thead>
               <tr className="border-b border-gray-200 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
-                <th className="px-3 py-2">Metric</th>
-                <th className="px-3 py-2">Value</th>
-                <th className="px-3 py-2">Change</th>
-                <th className="px-3 py-2">Details</th>
+                <th className="w-[45%] px-2.5 py-2">Metric</th>
+                <th className="w-[25%] px-2.5 py-2">Value</th>
+                <th className="w-[30%] px-2.5 py-2">Change</th>
               </tr>
             </thead>
             <tbody>
-              {PAYSTACK_STATS.map(({ icon: Icon, label, value, change, trend, helper }) => (
+              {PAYSTACK_STATS.map(({ icon: Icon, label, value, change }) => (
                 <tr key={label} className="border-b border-gray-100 last:border-0">
-                  <td className="px-3 py-2">
-                    <span className="inline-flex items-center gap-2 font-medium text-gray-700">
+                  <td className="px-2.5 py-2">
+                    <span className="flex items-center gap-1.5 font-medium text-gray-700">
                       <Icon className="h-3.5 w-3.5 text-orange-600" />
-                      {label}
+                      <span className="truncate">{label}</span>
                     </span>
                   </td>
-                  <td className="px-3 py-2 font-semibold text-gray-800">{value}</td>
-                  <td className="px-3 py-2">
+                  <td className="px-2.5 py-2 font-semibold text-gray-800">{value}</td>
+                  <td className="px-2.5 py-2">
                     {change ? (
-                      <span className={`font-medium ${trend === 'up' ? 'text-emerald-600' : 'text-emerald-600'}`}>
+                      <span className="font-medium text-emerald-600">
                         {change}
                       </span>
                     ) : <span className="text-gray-400">—</span>}
                   </td>
-                  <td className="px-3 py-2 text-gray-500">{helper}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-      </div>
+          </div>
+          <p className="mt-2 text-[10px] text-gray-400">Gateway activity and settlement status.</p>
+        </section>
 
-      {/* Revenue target + payment methods breakdown */}
-      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        {/* Revenue target */}
+        <section className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Target className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
@@ -610,9 +610,10 @@ export default function FinancePage() {
               </p>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        {/* Payment methods */}
+        <section className="rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Wallet className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
@@ -652,7 +653,7 @@ export default function FinancePage() {
               Method assigned per transaction — connect Paystack payouts to replace this with live data.
             </p>
           </div>
-        </div>
+        </section>
       </div>
 
       {/* Revenue & orders — full year (unchanged) */}
