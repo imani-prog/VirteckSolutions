@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react'
 import {
   Wallet,
   TrendingUp,
-  Clock,
+  Hourglass,
   Clock3,
   Receipt,
+  ReceiptText,
   Target,
   Search,
   ChevronUp,
@@ -12,7 +13,10 @@ import {
   CheckCircle2,
   XCircle,
   ArrowDownRight,
+  ArrowLeftRight,
   CreditCard,
+  Banknote,
+  Landmark,
 } from 'lucide-react'
 import {
   ComposedChart,
@@ -156,7 +160,7 @@ const PAYSTACK_STATS = [
     change: '+12',
     trend: 'up',
     helper: 'processed this month',
-    icon: Receipt,
+    icon: ArrowLeftRight,
   },
   {
     label: 'Success Rate',
@@ -336,7 +340,7 @@ export default function FinancePage() {
 
   const stats = [
     { label: 'Collected revenue', value: formatKes(totalRevenue), icon: Wallet },
-    { label: 'Outstanding payments', value: formatKes(pending), icon: Clock },
+    { label: 'Outstanding payments', value: formatKes(pending), icon: Hourglass },
     { label: 'Average order value', value: formatKes(avgOrderValue), icon: TrendingUp },
     { label: 'Transactions', value: transactions.length, icon: Receipt },
     { label: 'Refunded', value: formatKes(refunded), icon: ArrowDownRight },
@@ -557,7 +561,7 @@ export default function FinancePage() {
           <div className="mt-2 flex flex-1 flex-col justify-center rounded-md border border-emerald-100 bg-emerald-50/60 px-2.5 py-2">
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-1 text-[10px] font-medium text-emerald-700">
-                <Clock3 className="h-3 w-3" />
+                <Landmark className="h-3 w-3" />
                 Next payout
               </p>
               <p className="text-[10px] text-emerald-700">{PAYSTACK_META.nextPayout.date}</p>
@@ -709,7 +713,7 @@ export default function FinancePage() {
         <section className="flex h-full flex-col rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <Wallet className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
+              <Banknote className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
               <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
                 Payment methods
               </h2>
@@ -934,7 +938,7 @@ export default function FinancePage() {
               {filteredTransactions.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-3 py-10 text-center">
-                    <Receipt className="mx-auto mb-2 h-6 w-6 text-gray-300" />
+                    <ReceiptText className="mx-auto mb-2 h-6 w-6 text-gray-300" />
                     <p className="text-xs font-medium text-gray-600">No transactions found</p>
                     <p className="mt-0.5 text-[11px] text-gray-400">Try adjusting your search or filters</p>
                   </td>
