@@ -184,6 +184,35 @@ const PAYSTACK_STATS = [
   },
 ]
 
+/*
+ * Extra Paystack gateway context shown alongside the metrics:
+ * monthly volume against target, the next/last settlement and sync status.
+ */
+const PAYSTACK_META = {
+  mode: 'Live',
+  volumeThisMonth: 1284500,
+  volumeTarget: 1500000,
+  progress: 86,
+  volumeChange: '+12.8%',
+  nextPayout: {
+    amount: 84200,
+    date: 'Thu, 22 Oct',
+    method: 'Bank transfer',
+    window: 'T+1 settlement',
+  },
+  lastPayout: {
+    amount: 71400,
+    date: 'Thu, 15 Oct',
+  },
+  lastSynced: '2 min ago',
+}
+
+const REVENUE_BY_CATEGORY = [
+  { label: 'Laptops', amount: 21400, share: 44 },
+  { label: 'Smartphones', amount: 16250, share: 33 },
+  { label: 'TV & audio', amount: 11000, share: 23 },
+]
+
 const TRANSACTION_STATUS_FILTERS = ['all', 'Paid', 'Pending', 'Refunded']
 const TRANSACTION_METHOD_FILTERS = ['all', ...PAYMENT_METHODS]
 const PAYMENT_METHOD_COLORS = ['#f15a24', '#2f6fed', '#16a34a']
@@ -472,45 +501,83 @@ export default function FinancePage() {
       <div className="grid items-stretch gap-3 lg:grid-cols-3">
         {/* Payments (Paystack) */}
         <section className="flex h-full flex-col rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-          <div className="mb-2 flex items-center gap-1.5">
-            <CreditCard className="h-4 w-4" style={{ color: 'var(--color-signal)' }} />
-            <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
-              Payments (Paystack)
-            </h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <CreditCard className="h-4 w-4 shrink-0" style={{ color: 'var(--color-signal)' }} />
+              <h2 className="truncate text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+                Payments (Paystack)
+              </h2>
+            </div>
+
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              {PAYSTACK_META.mode}
+            </span>
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-gray-200">
-            <table className="w-full table-fixed text-left text-xs">
-            <thead>
-              <tr className="border-b border-gray-200 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
-                <th className="w-[45%] px-2.5 py-2">Metric</th>
-                <th className="w-[25%] px-2.5 py-2">Value</th>
-                <th className="w-[30%] px-2.5 py-2">Change</th>
-              </tr>
-            </thead>
-            <tbody>
-              {PAYSTACK_STATS.map(({ icon: Icon, label, value, change }) => (
-                <tr key={label} className="border-b border-gray-100 last:border-0">
-                  <td className="px-2.5 py-2">
-                    <span className="flex items-center gap-1.5 font-medium text-gray-700">
-                      <Icon className="h-3.5 w-3.5 text-orange-600" />
-                      <span className="truncate">{label}</span>
-                    </span>
-                  </td>
-                  <td className="px-2.5 py-2 font-semibold text-gray-800">{value}</td>
-                  <td className="px-2.5 py-2">
-                    {change ? (
-                      <span className="font-medium text-emerald-600">
-                        {change}
-                      </span>
-                    ) : <span className="text-gray-400">—</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            </table>
+          {/* This month's processed volume against target */}
+          <div className="mt-2 border-b border-gray-100 pb-2.5">
+            <div className="flex items-end justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] text-gray-400">Processed this month</p>
+                <p className="mt-0.5 truncate text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>
+                  {formatKes(PAYSTACK_META.volumeThisMonth)}
+                </p>
+              </div>
+              <span className="shrink-0 text-[10px] font-semibold text-emerald-600">{PAYSTACK_META.volumeChange}</span>
+            </div>
+
+            <p className="mt-1 text-[10px] text-gray-400">
+              {PAYSTACK_META.progress}% of {formatKes(PAYSTACK_META.volumeTarget)} monthly target
+            </p>
           </div>
-          <p className="mt-2 text-[10px] text-gray-400">Gateway activity and settlement status.</p>
+
+          {/* Gateway metrics */}
+          <div className="mt-2 grid grid-cols-2 gap-1.5">
+            {PAYSTACK_STATS.map(({ icon: Icon, label, value, change, helper }) => (
+              <div key={label} className="rounded-md border border-gray-100 px-2 py-1.5" title={helper}>
+                <p className="flex items-center gap-1 text-[10px] text-gray-400">
+                  <Icon className="h-3 w-3 shrink-0 text-orange-500" />
+                  <span className="truncate">{label}</span>
+                </p>
+
+                <div className="mt-0.5 flex items-baseline justify-between gap-1">
+                  <p className="truncate text-xs font-semibold" style={{ color: 'var(--color-text)' }}>
+                    {value}
+                  </p>
+                  {change ? (
+                    <span className="shrink-0 text-[10px] font-semibold text-emerald-600">{change}</span>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Next settlement — flexes to absorb any leftover height */}
+          <div className="mt-2 flex flex-1 flex-col justify-center rounded-md border border-emerald-100 bg-emerald-50/60 px-2.5 py-2">
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex items-center gap-1 text-[10px] font-medium text-emerald-700">
+                <Clock3 className="h-3 w-3" />
+                Next payout
+              </p>
+              <p className="text-[10px] text-emerald-700">{PAYSTACK_META.nextPayout.date}</p>
+            </div>
+
+            <p className="mt-0.5 text-sm font-semibold text-emerald-800">
+              {formatKes(PAYSTACK_META.nextPayout.amount)}
+            </p>
+
+            <p className="mt-0.5 text-[9px] text-emerald-700/80">
+              {PAYSTACK_META.nextPayout.method} · {PAYSTACK_META.nextPayout.window}
+            </p>
+          </div>
+
+          <p className="mt-2 flex items-center justify-between gap-2 text-[9px] text-gray-400">
+            <span className="truncate">
+              Last payout {formatKes(PAYSTACK_META.lastPayout.amount)} · {PAYSTACK_META.lastPayout.date}
+            </span>
+            <span className="shrink-0">Synced {PAYSTACK_META.lastSynced}</span>
+          </p>
         </section>
 
         {/* Revenue target */}
@@ -574,15 +641,8 @@ export default function FinancePage() {
               </span>
             </div>
 
-            <div className="h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--color-paper)' }}>
-              <div
-                className="h-full rounded-full"
-                style={{ width: '64.9%', backgroundColor: 'var(--color-signal)' }}
-              />
-            </div>
-
-            <p className="mt-1 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
-              KSh 26,350 remaining to reach the monthly target
+            <p className="mt-1.5 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+              64.9% complete · KSh 26,350 remaining to reach the monthly target
             </p>
           </div>
 
@@ -612,6 +672,35 @@ export default function FinancePage() {
               <p className="mt-0.5 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
                 Last 7 days
               </p>
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-1 flex-col justify-end border-t border-gray-100 pt-2.5">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="text-[10px] font-medium" style={{ color: 'var(--color-text-soft)' }}>
+                Revenue by category
+              </span>
+              <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+                Share
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              {REVENUE_BY_CATEGORY.map((item) => (
+                <div key={item.label} className="flex items-center justify-between gap-2 text-[10px]">
+                  <span className="truncate" style={{ color: 'var(--color-text-soft)' }}>
+                    {item.label}
+                  </span>
+                  <span className="flex shrink-0 items-baseline gap-1.5">
+                    <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
+                      {formatKes(item.amount)}
+                    </span>
+                    <span className="w-6 text-right text-[9px]" style={{ color: 'var(--color-text-soft)' }}>
+                      {item.share}%
+                    </span>
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </section>
