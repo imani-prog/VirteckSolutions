@@ -603,7 +603,7 @@ export default function OrdersPage() {
       )}
 
       {/* Table */}
-      <div className="overflow-x-auto border border-gray-200">
+      <div className="overflow-x-auto border border-gray-200 rounded-lg">
         <table className="w-full min-w-210 table-fixed text-left text-[10px]">
           <colgroup>
             <col className="w-[4%]" />

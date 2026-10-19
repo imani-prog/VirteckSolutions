@@ -908,7 +908,7 @@ export default function ProductsPage() {
       )}
 
       {/* Table */}
-      <div className="mt-4 overflow-x-auto border border-gray-200">
+      <div className="mt-4 overflow-x-auto border border-gray-200 rounded-lg">
         <table className="w-full min-w-160 table-fixed text-left text-xs">
           <colgroup>
             <col className="w-[4%]" />

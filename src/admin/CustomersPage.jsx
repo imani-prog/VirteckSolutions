@@ -145,10 +145,10 @@ function exportCustomersCsv(customers) {
 
 function StatCard({ icon: Icon, iconClassName, value, label, detail }) {
   return (
-    <div className="flex min-w-0 items-start gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+    <div className="flex min-w-0 items-start gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5">
       <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconClassName}`} />
       <div className="min-w-0 flex-1">
-        <p className="wrap-break-word text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>{value}</p>
+        <p className="wrap-break-word text-lg font-semibold leading-tight">{value}</p>
         <p className="mt-0.5 wrap-break-word text-[11px] font-medium text-gray-600">{label}</p>
         {detail && <p className="mt-1 wrap-break-word text-[10px] text-gray-400">{detail}</p>}
       </div>
@@ -158,17 +158,17 @@ function StatCard({ icon: Icon, iconClassName, value, label, detail }) {
 
 function SegmentBadge({ customer }) {
   const segment = segmentFor(customer)
-  return <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ backgroundColor: segment.bg, color: segment.color }}>{segment.label}</span>
+  return <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium" style={{color: segment.color }}>{segment.label}</span>
 }
 
 function CustomerIdentity({ customer }) {
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white" style={{ backgroundColor: 'var(--color-signal)' }}>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-gray-300 rounded-full text-[10px] font-semibold">
         {initialsFor(customer.name)}
       </span>
       <div className="min-w-0">
-        <p className="truncate text-xs font-medium" style={{ color: 'var(--color-text)' }}>{customer.name}</p>
+        <p className="truncate text-xs font-medium">{customer.name}</p>
       </div>
     </div>
   )
@@ -225,8 +225,7 @@ export default function CustomersPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Customers</h1>
-          <p className="mt-1 text-xs text-gray-500">Manage customer relationships, order history and account activity.</p>
+          <h1 className="text-xl font-semibold sm:text-2xl">Customers</h1>
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => exportCustomersCsv(filteredCustomers)} className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-2 text-xs font-medium hover:bg-gray-50">
@@ -240,10 +239,10 @@ export default function CustomersPage() {
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
         <StatCard icon={Users} iconClassName="text-orange-600" value={stats.total} label="Total customers" detail={`${stats.vip} VIP account${stats.vip === 1 ? '' : 's'}`} />
-        <StatCard icon={Star} iconClassName="text-blue-600" value={stats.repeat} label="Repeat customers" detail="More than one order" />
-        <StatCard icon={Wallet} iconClassName="text-emerald-600" value={formatKes(stats.revenue)} label="Total revenue" detail="Across all orders" />
-        <StatCard icon={TrendingUp} iconClassName="text-amber-600" value={formatKes(Math.round(stats.avgOrderValue || 0))} label="Avg. order value" detail="Per completed order" />
-        <StatCard icon={ClipboardList} iconClassName="text-violet-600" value={orders.length} label="Orders placed" detail="Customer order history" />
+        <StatCard icon={Star} iconClassName="text-orange-600" value={stats.repeat} label="Repeat customers" detail="More than one order" />
+        <StatCard icon={Wallet} iconClassName="text-orange-600" value={formatKes(stats.revenue)} label="Total revenue" detail="Across all orders" />
+        <StatCard icon={TrendingUp} iconClassName="text-orange-600" value={formatKes(Math.round(stats.avgOrderValue || 0))} label="Avg. order value" detail="Per completed order" />
+        <StatCard icon={ClipboardList} iconClassName="text-orange-600" value={orders.length} label="Orders placed" detail="Customer order history" />
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -278,7 +277,7 @@ export default function CustomersPage() {
               <tr key={customer.name} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60">
                 <td className="px-3 py-2.5"><CustomerIdentity customer={customer} /></td>
                 <td className="px-3 py-2.5 text-gray-500">{customer.phone}</td>
-                <td className="max-w-[170px] truncate px-3 py-2.5 text-gray-500" title={customer.email}>{customer.email || '—'}</td>
+                <td className="max-w-42.5 truncate px-3 py-2.5 text-gray-500" title={customer.email}>{customer.email || '—'}</td>
                 <td className="px-3 py-2.5 text-right text-gray-600">{customer.orders}</td>
                 <td className="px-3 py-2.5 text-right font-medium" style={{ color: 'var(--color-text)' }}>{formatKes(customer.totalSpent)}</td>
                 <td className="px-3 py-2.5 text-gray-500">{customer.lastOrder || '—'}</td>

@@ -308,7 +308,7 @@ export default function CategoryProductsPage() {
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto border border-gray-200">
+        <div className="overflow-x-auto border border-gray-200 rounded-lg">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-gray-200" style={{ backgroundColor: 'var(--color-gray-100)' }}>
