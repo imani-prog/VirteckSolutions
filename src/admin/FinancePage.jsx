@@ -285,12 +285,12 @@ function StatCard({ icon: Icon, iconClassName, value, label }) {
   return (
     <div
       className="flex min-w-0 items-start gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5"
-      style={{ backgroundColor: 'var(--color-paper-raised)' }}
+   
     >
       <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconClassName}`} />
       <div className="min-w-0">
-        <p className="truncate text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>{value}</p>
-        <p className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--color-text-soft)' }}>{label}</p>
+        <p className="truncate text-lg font-semibold leading-tight">{value}</p>
+        <p className="mt-0.5 truncate text-xs text-gray-500">{label}</p>
       </div>
     </div>
   )
@@ -489,7 +489,7 @@ export default function FinancePage() {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>Finance</h1>
-          <p className="mt-1 text-xs text-gray-500">Monitor cash collected, outstanding payments and transaction activity.</p>
+          
         </div>
       </div>
 
@@ -504,17 +504,17 @@ export default function FinancePage() {
       {/* Finance detail cards */}
       <div className="grid items-stretch gap-3 lg:grid-cols-3">
         {/* Payments (Paystack) */}
-        <section className="flex h-full flex-col rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <section className="flex h-full flex-col rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
               <CreditCard className="h-4 w-4 shrink-0" style={{ color: 'var(--color-signal)' }} />
-              <h2 className="truncate text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+              <h2 className="truncate text-sm font-semibold" >
                 Payments (Paystack)
               </h2>
             </div>
 
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="inline-flex shrink-0 items-center gap-1 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+              <span className="h-1.5 w-1.5 " />
               {PAYSTACK_META.mode}
             </span>
           </div>
@@ -523,8 +523,8 @@ export default function FinancePage() {
           <div className="mt-2 border-b border-gray-100 pb-2.5">
             <div className="flex items-end justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-[10px] text-gray-400">Processed this month</p>
-                <p className="mt-0.5 truncate text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>
+                <p className="text-xs text-gray-500">Processed this month</p>
+                <p className="mt-0.5 truncate text-lg font-semibold leading-tight">
                   {formatKes(PAYSTACK_META.volumeThisMonth)}
                 </p>
               </div>
@@ -532,7 +532,7 @@ export default function FinancePage() {
             </div>
 
             <p className="mt-1 text-[10px] text-gray-400">
-              {PAYSTACK_META.progress}% of {formatKes(PAYSTACK_META.volumeTarget)} monthly target
+              
             </p>
           </div>
 
@@ -540,13 +540,13 @@ export default function FinancePage() {
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             {PAYSTACK_STATS.map(({ icon: Icon, label, value, change, helper }) => (
               <div key={label} className="rounded-md border border-gray-100 px-2 py-1.5" title={helper}>
-                <p className="flex items-center gap-1 text-[10px] text-gray-400">
+                <p className="flex items-center gap-1 text-xs text-gray-500">
                   <Icon className="h-3 w-3 shrink-0 text-orange-500" />
                   <span className="truncate">{label}</span>
                 </p>
 
                 <div className="mt-0.5 flex items-baseline justify-between gap-1">
-                  <p className="truncate text-xs font-semibold" style={{ color: 'var(--color-text)' }}>
+                  <p className="truncate text-xs font-semibold" >
                     {value}
                   </p>
                   {change ? (
@@ -601,7 +601,7 @@ export default function FinancePage() {
 
           <div className="grid grid-cols-2 gap-2 border-b border-gray-100 pb-3">
             <div>
-              <p className="text-[10px] font-medium" style={{ color: 'var(--color-text-soft)' }}>
+              <p className="text-[10px] font-medium" >
                 Total revenue
               </p>
               <p className="mt-1 text-xl font-semibold tracking-tight" style={{ color: 'var(--color-text)' }}>
