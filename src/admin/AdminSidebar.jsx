@@ -49,10 +49,7 @@ export default function AdminSidebar() {
         type="button"
         onClick={() => setMobileOpen(true)}
         className="fixed left-4 top-4 z-80 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 shadow-sm lg:hidden"
-        style={{
-          backgroundColor: 'var(--color-paper-raised)',
-          color: 'var(--color-text)',
-        }}
+
         aria-label="Open admin navigation"
         aria-expanded={mobileOpen}
       >
@@ -76,12 +73,10 @@ export default function AdminSidebar() {
           flex w-56 shrink-0 flex-col
           border-r border-gray-300 p-4
           transition-transform duration-200 ease-out
-          lg:translate-x-0
+          lg:translate-x-0 bg-white
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
         `}
-        style={{
-          backgroundColor: 'var(--color-paper-raised)',
-        }}
+
       >
         {/* Sidebar header */}
         <div className="flex items-center justify-between">
@@ -94,7 +89,7 @@ export default function AdminSidebar() {
             </p>
 
             <p
-              className="text-[10px] font-medium uppercase tracking-wider text-gray-600"
+              className="text-[10px] font-medium tracking-wider text-gray-600"
               
             >
               Admin Panel
@@ -106,7 +101,7 @@ export default function AdminSidebar() {
             type="button"
             onClick={closeMobileSidebar}
             className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-gray-100 lg:hidden"
-            style={{ color: 'var(--color-text-soft)' }}
+            
             aria-label="Close admin navigation"
           >
             <X className="h-5 w-5" />
@@ -126,7 +121,7 @@ export default function AdminSidebar() {
                 backgroundColor: isActive
                   ? 'var(--color-signal)'
                   : 'transparent',
-                color: isActive ? '#fff' : 'var(--color-text)',
+                color: isActive ? '#fff' : '#364153',
               })}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -140,7 +135,7 @@ export default function AdminSidebar() {
           type="button"
           onClick={handleLogout}
           className="mt-4 flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-gray-100"
-          style={{ color: 'var(--color-text-soft)' }}
+          
         >
           <LogOut className="h-4 w-4" />
           Log out
