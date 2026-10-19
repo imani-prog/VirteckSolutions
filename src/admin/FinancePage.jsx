@@ -630,16 +630,16 @@ export default function FinancePage() {
             </span>
           </div>
 
-          <div className="grid items-center gap-3 sm:grid-cols-[minmax(120px,0.8fr)_minmax(0,1.2fr)]">
-            <div className="h-32">
+          <div className="grid flex-1 items-center gap-4 sm:grid-cols-[minmax(155px,0.95fr)_minmax(0,1.05fr)]">
+            <div className="relative h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={paymentBreakdown}
                     dataKey="amount"
                     nameKey="method"
-                    innerRadius="58%"
-                    outerRadius="82%"
+                    innerRadius="56%"
+                    outerRadius="86%"
                     paddingAngle={3}
                     stroke="none"
                     isAnimationActive={false}
@@ -651,28 +651,32 @@ export default function FinancePage() {
                   <Tooltip formatter={(value) => formatKes(value)} />
                 </PieChart>
               </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-[10px] text-gray-400">Total</span>
+                <span className="mt-0.5 text-sm font-semibold text-gray-700">
+                  {formatKes(paymentBreakdown.reduce((sum, item) => sum + item.amount, 0))}
+                </span>
+              </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {paymentBreakdown.map((p, index) => (
-                <div key={p.method} className="flex items-center justify-between gap-2 text-xs">
+                <div key={p.method} className="rounded-md border border-gray-100 px-2.5 py-2">
+                  <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="flex min-w-0 items-center gap-1.5 font-medium text-gray-700">
                     <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: PAYMENT_METHOD_COLORS[index % PAYMENT_METHOD_COLORS.length] }} />
                     <span className="truncate">{p.method}</span>
                   </span>
-                  <span className="shrink-0 text-[10px] font-semibold text-gray-500">
-                    {formatKes(p.amount)} · {p.percent}%
-                  </span>
+                    <span className="shrink-0 text-[10px] font-semibold text-gray-500">{p.percent}%</span>
+                  </div>
+                  <p className="mt-1 text-[10px] text-gray-500">{formatKes(p.amount)} of tracked revenue</p>
                 </div>
               ))}
             </div>
           </div>
-
-          <div className="mt-3 border-t border-gray-200 pt-3">
-            <p className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
-              Method assigned per transaction — connect Paystack payouts to replace this with live data.
-            </p>
-          </div>
+          <p className="mt-3 border-t border-gray-100 pt-2 text-[10px] text-gray-400">
+            Method assigned per transaction · amounts reflect the current transaction ledger.
+          </p>
         </section>
       </div>
 
