@@ -23,6 +23,9 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
 } from 'recharts'
 import { getOrders } from './adminStore'
 import { formatKes } from '../config'
@@ -183,6 +186,7 @@ const PAYSTACK_STATS = [
 
 const TRANSACTION_STATUS_FILTERS = ['all', 'Paid', 'Pending', 'Refunded']
 const TRANSACTION_METHOD_FILTERS = ['all', ...PAYMENT_METHODS]
+const PAYMENT_METHOD_COLORS = ['#f15a24', '#2f6fed', '#16a34a']
 
 /*
  * Pick 12 evenly-spaced data points for the X-axis.
@@ -626,26 +630,42 @@ export default function FinancePage() {
             </span>
           </div>
 
-          <div className="space-y-2.5">
-            {paymentBreakdown.map((p) => (
-              <div key={p.method}>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <span className="text-xs font-medium" style={{ color: 'var(--color-text)' }}>
-                    {p.method}
+          <div className="grid items-center gap-3 sm:grid-cols-[minmax(120px,0.8fr)_minmax(0,1.2fr)]">
+            <div className="h-32">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={paymentBreakdown}
+                    dataKey="amount"
+                    nameKey="method"
+                    innerRadius="58%"
+                    outerRadius="82%"
+                    paddingAngle={3}
+                    stroke="none"
+                    isAnimationActive={false}
+                  >
+                    {paymentBreakdown.map((entry, index) => (
+                      <Cell key={entry.method} fill={PAYMENT_METHOD_COLORS[index % PAYMENT_METHOD_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(value) => formatKes(value)} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+
+            <div className="space-y-2">
+              {paymentBreakdown.map((p, index) => (
+                <div key={p.method} className="flex items-center justify-between gap-2 text-xs">
+                  <span className="flex min-w-0 items-center gap-1.5 font-medium text-gray-700">
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: PAYMENT_METHOD_COLORS[index % PAYMENT_METHOD_COLORS.length] }} />
+                    <span className="truncate">{p.method}</span>
                   </span>
-                  <span className="text-[10px] font-semibold" style={{ color: 'var(--color-text-soft)' }}>
+                  <span className="shrink-0 text-[10px] font-semibold text-gray-500">
                     {formatKes(p.amount)} · {p.percent}%
                   </span>
                 </div>
-
-                <div className="h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--color-paper)' }}>
-                  <div
-                    className="h-full rounded-full"
-                    style={{ width: `${p.percent}%`, backgroundColor: 'var(--color-signal)' }}
-                  />
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
           <div className="mt-3 border-t border-gray-200 pt-3">
