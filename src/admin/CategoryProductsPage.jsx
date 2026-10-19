@@ -210,27 +210,27 @@ export default function CategoryProductsPage() {
 
         {/* Stats */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="border border-gray-200 px-3 py-2">
-            <p className="v font-medium tracking-wide text-gray-500">Total</p>
+          <div className="border border-gray-200 rounded-lg px-3 py-2">
+            <p className="font-medium tracking-wide text-gray-500">Total</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{stats.total}</p>
           </div>
-          <div className="border border-gray-200 px-3 py-2">
+          <div className="border border-gray-200 rounded-lg px-3 py-2">
             <p className="text-sm font-medium tracking-wide text-gray-500">Units</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{stats.units}</p>
           </div>
-          <div className="border border-gray-200 px-3 py-2">
+          <div className="border border-gray-200 rounded-lg px-3 py-2">
             <p className="text-sm font-medium tracking-wide text-red-600">At risk</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{formatCompactKes(stats.atRiskValue)}</p>
           </div>
-          <div className="border border-gray-200 px-3 py-2">
+          <div className="border border-gray-200 rounded-lg px-3 py-2">
             <p className="text-sm font-medium tracking-wide text-green-600">In Stock</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{stats.inStock}</p>
           </div>
-          <div className="border border-gray-200 px-3 py-2">
+          <div className="border border-gray-200 rounded-lg px-3 py-2">
             <p className="text-sm font-medium tracking-wide text-amber-600">Low Stock</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{stats.lowStock}</p>
           </div>
-          <div className="border border-gray-200 px-3 py-2">
+          <div className="border border-gray-200 rounded-lg px-3 py-2">
             <p className="text-sm font-medium tracking-wide text-gray-500">Value</p>
             <p className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>{formatKes(stats.totalValue)}</p>
           </div>

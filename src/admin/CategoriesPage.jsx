@@ -38,19 +38,19 @@ function StatCard({ icon: Icon, iconClassName, value, label, detail }) {
 function Modal({ title, description, onClose, children }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button type="button" aria-label="Close modal" onClick={onClose} className="absolute inset-0 bg-black/40" />
+      <button type="button" aria-label="Close modal" onClick={onClose} className="absolute inset-0 backdrop-blur bg-black/40" />
 
       <div
-        className="relative z-10 w-full max-w-md overflow-hidden border border-gray-300 shadow-xl"
-        style={{ backgroundColor: 'var(--color-paper-raised)' }}
+        className="relative z-10 w-full max-w-md overflow-hidden bg-white border border-gray-300 rounded-lg shadow-xl"
+       
       >
         <div className="flex items-start justify-between gap-4 border-b border-gray-200 p-5">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold" style={{ color: 'var(--color-text)' }}>
+            <h2 className="text-base font-semibold">
               {title}
             </h2>
             {description && (
-              <p className="mt-1 text-xs leading-5" style={{ color: 'var(--color-text-soft)' }}>
+              <p className="mt-1 text-xs leading-5 text-gray-500">
                 {description}
               </p>
             )}
@@ -531,7 +531,7 @@ export default function CategoriesPage() {
 
       {/* Category cards grid */}
       {filteredCategories.length === 0 ? (
-        <div className="border border-gray-200 px-4 py-10 text-center">
+        <div className="border border-gray-200 rounded-lg px-4 py-10 text-center">
           <Tags className="mx-auto mb-2 h-6 w-6 text-gray-300" />
           <p className="text-xs font-medium text-gray-600">No categories found</p>
           <p className="mt-0.5 text-[11px] text-gray-400">
@@ -594,7 +594,7 @@ export default function CategoriesPage() {
             return (
               <div
                 key={categoryId}
-                className="group relative border border-gray-200 p-4 transition-all hover:border-gray-300 hover:shadow-sm"
+                className="group relative rounded-lg border border-gray-200 p-4 transition-all hover:border-gray-300 hover:shadow-sm"
                 style={{ backgroundColor: 'var(--color-paper-raised)' }}
               >
                 {/* Header */}
@@ -671,7 +671,7 @@ export default function CategoriesPage() {
         <Modal title="Rename category" description="Update this category's display name." onClose={closeEdit}>
           <form onSubmit={handleEditSubmit}>
             <label className="block">
-              <span className="text-xs font-semibold" style={{ color: 'var(--color-text-soft)' }}>
+              <span className="text-xs font-semibold">
                 Category name
               </span>
               <input
