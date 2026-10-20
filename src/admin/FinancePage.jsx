@@ -585,57 +585,57 @@ export default function FinancePage() {
         </section>
 
         {/* Revenue target */}
-        <section className="flex h-full flex-col rounded-lg border border-gray-200 p-3" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+        <section className="flex h-full flex-col rounded-lg border border-gray-200 p-3">
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Target className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
-              <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+              <h2 className="text-sm font-semibold">
                 Revenue
               </h2>
             </div>
 
-            <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+            <span className="text-[10px] text-gray-500">
               September 2026
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-2 border-b border-gray-100 pb-3">
             <div>
-              <p className="text-[10px] font-medium" >
+              <p className="text-[10px] font-medium text-gray-600" >
                 Total revenue
               </p>
-              <p className="mt-1 text-xl font-semibold tracking-tight" style={{ color: 'var(--color-text)' }}>
+              <p className="mt-1 text-xl font-semibold tracking-tight">
                 KSh 48,650
               </p>
               <div className="mt-1 flex items-center gap-1.5">
-                <span className="text-[10px] font-semibold" style={{ color: 'var(--color-signal)' }}>
+                <span className="text-[10px] font-semibold text-green-600">
                   +12.8%
                 </span>
-                <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+                <span className="text-[10px] text-gray-500">
                   vs last month
                 </span>
               </div>
             </div>
 
             <div className="border-t border-gray-200 pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-              <p className="text-[10px] font-medium" style={{ color: 'var(--color-text-soft)' }}>
+              <p className="text-[10px] font-medium text-gray-600">
                 Estimated profit
               </p>
-              <p className="mt-1 text-xl font-semibold tracking-tight" style={{ color: 'var(--color-text)' }}>
+              <p className="mt-1 text-xl font-semibold tracking-tight">
                 KSh 13,450
               </p>
               <div className="mt-1 flex items-center gap-1.5">
-                <span className="text-[10px] font-semibold" style={{ color: 'var(--color-signal)' }}>
+                <span className="text-[10px] font-semibold text-green-600">
                   27.6%
                 </span>
-                <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+                <span className="text-[10px] text-gray-500">
                   profit margin
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="mt-3">
+          {/* <div className="mt-3">
             <div className="mb-1.5 flex items-center justify-between gap-3">
               <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
                 Monthly revenue target
@@ -648,32 +648,32 @@ export default function FinancePage() {
             <p className="mt-1.5 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
               64.9% complete · KSh 26,350 remaining to reach the monthly target
             </p>
-          </div>
+          </div> */}
 
           <div className="mt-3 grid grid-cols-3 gap-3 pt-3">
             <div>
-              <p className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>
+              <p className="text-xs font-semibold">
                 KSh 8,420
               </p>
-              <p className="mt-0.5 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+              <p className="mt-0.5 text-[10px] text-gray-500">
                 Today
               </p>
             </div>
 
             <div>
-              <p className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>
+              <p className="text-xs font-semibold">
                 KSh 19,780
               </p>
-              <p className="mt-0.5 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+              <p className="mt-0.5 text-[10px] text-gray-500">
                 This week
               </p>
             </div>
 
             <div>
-              <p className="text-xs font-semibold" style={{ color: 'var(--color-text)' }}>
+              <p className="text-xs font-semibold">
                 KSh 26,300
               </p>
-              <p className="mt-0.5 text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+              <p className="mt-0.5 text-[10px] text-gray-500">
                 Last 7 days
               </p>
             </div>
@@ -681,25 +681,25 @@ export default function FinancePage() {
 
           <div className="mt-3 flex flex-1 flex-col justify-end border-t border-gray-100 pt-2.5">
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <span className="text-[10px] font-medium" style={{ color: 'var(--color-text-soft)' }}>
+              <span className="text-sm font-medium">
                 Revenue by category
               </span>
-              <span className="text-[10px]" style={{ color: 'var(--color-text-soft)' }}>
+              <span className="text-sm">
                 Share
               </span>
             </div>
 
             <div className="space-y-1">
               {REVENUE_BY_CATEGORY.map((item) => (
-                <div key={item.label} className="flex items-center justify-between gap-2 text-[10px]">
-                  <span className="truncate" style={{ color: 'var(--color-text-soft)' }}>
+                <div key={item.label} className="flex items-center justify-between gap-2 text-[10px] text-gray-600">
+                  <span className="truncate">
                     {item.label}
                   </span>
                   <span className="flex shrink-0 items-baseline gap-1.5">
-                    <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
+                    <span className="font-semibold" >
                       {formatKes(item.amount)}
                     </span>
-                    <span className="w-6 text-right text-[9px]" style={{ color: 'var(--color-text-soft)' }}>
+                    <span className="w-6 text-right text-[9px]">
                       {item.share}%
                     </span>
                   </span>
