@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { logoutAdmin } from './adminAuth'
+import { useAccent } from '../accentTheme'
 
 const LINKS = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -32,6 +33,7 @@ const LINKS = [
 export default function AdminSidebar() {
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { accent, accents, setAccent } = useAccent()
 
   const handleLogout = () => {
     logoutAdmin()
@@ -121,7 +123,7 @@ export default function AdminSidebar() {
                 backgroundColor: isActive
                   ? 'var(--color-signal)'
                   : 'transparent',
-                color: isActive ? '#fff' : '#364153',
+                color: isActive ? 'var(--color-signal-contrast)' : '#364153',
               })}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -129,6 +131,27 @@ export default function AdminSidebar() {
             </NavLink>
           ))}
         </nav>
+
+        <div className="mt-4 border-t border-gray-200 pt-4">
+          <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+            Accent color
+          </p>
+          <div className="mt-2 grid grid-cols-5 gap-1.5 px-3" role="group" aria-label="Choose accent color">
+            {accents.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                title={option.label}
+                aria-label={`${option.label} accent`}
+                aria-pressed={accent.id === option.id}
+                onClick={() => setAccent(option.id)}
+                className="h-6 w-6 rounded-full border-2 border-white shadow-sm ring-1 ring-gray-300 transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-[var(--color-signal)]"
+                style={{ backgroundColor: option.signal, outline: accent.id === option.id ? '2px solid var(--color-signal)' : undefined, outlineOffset: '2px' }}
+              />
+            ))}
+          </div>
+          <p className="mt-2 px-3 text-[10px] text-gray-500">{accent.label}</p>
+        </div>
 
         {/* Logout */}
         <button

@@ -29,6 +29,7 @@ import ProductDetailsPage from './admin/ProductDetailsModal'
 import { ProductFormPage } from './admin/ProductForm'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
+import { AccentProvider } from './accentTheme'
 
 function ScrollToTop() {
   const { pathname, search } = useLocation()
@@ -89,14 +90,11 @@ function ContactPage() {
 export default function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop />
-      
-      {/* ✅ Open the Provider tag */}
-      <StatusProvider>
-        {/* Now StatusContainer and Routes are INSIDE the Provider */}
-        <StatusContainer />
-        
-        <Routes>
+      <AccentProvider>
+        <ScrollToTop />
+        <StatusProvider>
+          <StatusContainer />
+          <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/shop" element={<ShopPage />} />
           <Route path="/product/:id" element={<Page includeFooter><ProductDetail /></Page>} />
@@ -129,9 +127,9 @@ export default function App() {
             <Route path="inventory" element={<InventoryPage />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>
-        </Routes>
-        
-      </StatusProvider> {/* ✅ Close the Provider tag */}
+          </Routes>
+        </StatusProvider>
+      </AccentProvider>
     </BrowserRouter>
   )
 }

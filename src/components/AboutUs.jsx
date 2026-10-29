@@ -30,7 +30,7 @@ import LgLogo from '../assets/LG Logo.jpeg'
 
 
 
-const orange = '#E8590C'
+const orange = 'var(--color-signal)'
 
 const services = [
   {

@@ -83,7 +83,7 @@ const ORDER_STATUS_FALLBACK = [
 ]
 
 const STATUS_COLORS = {
-  Pending: '#E8590C',
+  Pending: 'var(--color-signal)',
   Confirmed: '#2F6FED',
   Delivered: '#22C55E',
   Cancelled: '#94A3B8',
@@ -350,8 +350,8 @@ export default function Dashboard() {
                 <AreaChart data={WEEKLY_REVENUE} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#E8590C" stopOpacity={0.35} />
-                      <stop offset="100%" stopColor="#E8590C" stopOpacity={0} />
+                      <stop offset="0%" stopColor="var(--color-signal)" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="var(--color-signal)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" />
@@ -366,7 +366,7 @@ export default function Dashboard() {
                     tickFormatter={(v) => `${v / 1000}k`}
                   />
                   <Tooltip formatter={(v) => formatKes(v)} contentStyle={{ fontSize: '11px', padding: '6px' }} />
-                  <Area type="monotone" dataKey="revenue" stroke="#E8590C" strokeWidth={1} fill="url(#revenueFill)" />
+                  <Area type="monotone" dataKey="revenue" stroke="var(--color-signal)" strokeWidth={1} fill="url(#revenueFill)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
