@@ -64,6 +64,7 @@ import {
 
 import { getProducts, getCategories, getOrders } from './adminStore'
 import { formatKes } from '../config'
+import { useAccent } from '../accentTheme'
 
 const WEEKLY_REVENUE = [
   { day: 'Mon', revenue: 38500 },
@@ -81,13 +82,6 @@ const ORDER_STATUS_FALLBACK = [
   { status: 'Delivered', count: 21 },
   { status: 'Cancelled', count: 2 },
 ]
-
-const STATUS_COLORS = {
-  Pending: '#2563EB',
-  Confirmed: '#3B82F6',
-  Delivered: '#22C55E',
-  Cancelled: '#94A3B8',
-}
 
 const paystackStats = {
   transactionCount: 142,
@@ -160,9 +154,16 @@ return (
 
 export default function Dashboard() {
   const navigate = useNavigate()
+  const { accent } = useAccent()
   const [products] = useState(getProducts())
   const [categories] = useState(getCategories())
   const [orders] = useState(getOrders())
+  const statusColors = useMemo(() => ({
+    Pending: accent.chart[0],
+    Confirmed: accent.chart[1],
+    Delivered: accent.chart[2],
+    Cancelled: accent.chart[3],
+  }), [accent])
 
   const deals = products.filter((p) => p.badge === 'Deal').length
   const inventoryValue = products.reduce((sum, p) => sum + p.price, 0)
@@ -375,7 +376,7 @@ export default function Dashboard() {
         <div className="grid gap-2 lg:grid-cols-2">
               <div className="rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center gap-1.5">
-                  <ChartPie className="h-4.5 w-4.5" style={{ color: '#2563EB' }} />
+                  <ChartPie className="h-4.5 w-4.5" style={{ color: accent.signal }} />
                   <h2 className="text-sm font-semibold" >Order Status</h2>
                 </div>
                 <div className="h-58">
@@ -383,7 +384,7 @@ export default function Dashboard() {
                     <PieChart>
                       <Pie data={statusData} dataKey="count" nameKey="status" innerRadius={55} outerRadius={100} paddingAngle={2}>
                         {statusData.map((entry) => (
-                          <Cell key={entry.status} fill={STATUS_COLORS[entry.status] || '#CBD5E1'} />
+                          <Cell key={entry.status} fill={statusColors[entry.status] || '#CBD5E1'} />
                         ))}
 
                         <Label
@@ -427,7 +428,7 @@ export default function Dashboard() {
                 <div className="ml-10 pl-7.5 items-center justify-content text-center grid grid-cols-2 gap-1">
                   {statusData.map((s) => (
                     <div key={s.status} className="flex items-center gap-1 text-[10px]">
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[s.status] || '#CBD5E1' }} />
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: statusColors[s.status] || '#CBD5E1' }} />
                       <span className="font-medium text-gray-700">{s.status} --</span>
                       <span className="font-bold">{s.count}</span>
                     </div>
@@ -774,7 +775,7 @@ export default function Dashboard() {
                     <td className="py-1.5">
                       <span className="inline-flex px-1.5 py-0.5 text-xs font-medium" style={{ 
                        
-                        color: STATUS_COLORS[o.status]
+                        color: statusColors[o.status]
                       }}>
                         {o.status}
                       </span>

@@ -3,16 +3,16 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 const STORAGE_KEY = 'virteck-accent-color'
 
 export const ACCENTS = [
-  { id: 'blue', label: 'Blue', signal: '#2563eb', dim: '#1d4ed8', soft: '#dbeafe', contrast: '#ffffff' },
-  { id: 'green', label: 'Green', signal: '#16a34a', dim: '#15803d', soft: '#dcfce7', contrast: '#ffffff' },
-  { id: 'yellow', label: 'Yellow', signal: '#a16207', dim: '#854d0e', soft: '#fef9c3', contrast: '#ffffff' },
-  { id: 'brown', label: 'Brown', signal: '#92400e', dim: '#78350f', soft: '#ffedd5', contrast: '#ffffff' },
-  { id: 'orange', label: 'Orange', signal: '#e85d04', dim: '#b94300', soft: '#ffedd5', contrast: '#ffffff' },
-  { id: 'red', label: 'Red', signal: '#dc2626', dim: '#b91c1c', soft: '#fee2e2', contrast: '#ffffff' },
-  { id: 'pink', label: 'Pink', signal: '#db2777', dim: '#be185d', soft: '#fce7f3', contrast: '#ffffff' },
-  { id: 'purple', label: 'Purple', signal: '#9333ea', dim: '#7e22ce', soft: '#f3e8ff', contrast: '#ffffff' },
-  { id: 'indigo', label: 'Indigo', signal: '#4f46e5', dim: '#4338ca', soft: '#e0e7ff', contrast: '#ffffff' },
-  { id: 'teal', label: 'Teal', signal: '#0d9488', dim: '#0f766e', soft: '#ccfbf1', contrast: '#ffffff' },
+  { id: 'blue', label: 'Blue', signal: '#2563eb', dim: '#1d4ed8', soft: '#dbeafe', contrast: '#ffffff', chart: ['#2563eb', '#7c3aed', '#16a34a', '#64748b'] },
+  { id: 'green', label: 'Green', signal: '#16a34a', dim: '#15803d', soft: '#dcfce7', contrast: '#ffffff', chart: ['#16a34a', '#2563eb', '#d97706', '#64748b'] },
+  { id: 'yellow', label: 'Yellow', signal: '#a16207', dim: '#854d0e', soft: '#fef9c3', contrast: '#ffffff', chart: ['#a16207', '#2563eb', '#16a34a', '#64748b'] },
+  { id: 'brown', label: 'Brown', signal: '#92400e', dim: '#78350f', soft: '#ffedd5', contrast: '#ffffff', chart: ['#92400e', '#2563eb', '#16a34a', '#64748b'] },
+  { id: 'orange', label: 'Orange', signal: '#e85d04', dim: '#b94300', soft: '#ffedd5', contrast: '#ffffff', chart: ['#e85d04', '#2563eb', '#16a34a', '#64748b'] },
+  { id: 'red', label: 'Red', signal: '#dc2626', dim: '#b91c1c', soft: '#fee2e2', contrast: '#ffffff', chart: ['#dc2626', '#2563eb', '#16a34a', '#64748b'] },
+  { id: 'pink', label: 'Pink', signal: '#db2777', dim: '#be185d', soft: '#fce7f3', contrast: '#ffffff', chart: ['#db2777', '#2563eb', '#16a34a', '#64748b'] },
+  { id: 'purple', label: 'Purple', signal: '#9333ea', dim: '#7e22ce', soft: '#f3e8ff', contrast: '#ffffff', chart: ['#9333ea', '#2563eb', '#16a34a', '#64748b'] },
+  { id: 'indigo', label: 'Indigo', signal: '#4f46e5', dim: '#4338ca', soft: '#e0e7ff', contrast: '#ffffff', chart: ['#4f46e5', '#db2777', '#16a34a', '#64748b'] },
+  { id: 'teal', label: 'Teal', signal: '#0d9488', dim: '#0f766e', soft: '#ccfbf1', contrast: '#ffffff', chart: ['#0d9488', '#2563eb', '#d97706', '#64748b'] },
 ]
 
 const AccentContext = createContext(null)
