@@ -83,8 +83,8 @@ const ORDER_STATUS_FALLBACK = [
 ]
 
 const STATUS_COLORS = {
-  Pending: 'var(--color-signal)',
-  Confirmed: '#2F6FED',
+  Pending: '#2563EB',
+  Confirmed: '#3B82F6',
   Delivered: '#22C55E',
   Cancelled: '#94A3B8',
 }
@@ -375,7 +375,7 @@ export default function Dashboard() {
         <div className="grid gap-2 lg:grid-cols-2">
               <div className="rounded-lg border border-gray-200 p-3">
                 <div className="flex items-center gap-1.5">
-                  <ChartPie className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
+                  <ChartPie className="h-4.5 w-4.5" style={{ color: '#2563EB' }} />
                   <h2 className="text-sm font-semibold" >Order Status</h2>
                 </div>
                 <div className="h-58">
