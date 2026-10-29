@@ -2,19 +2,30 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
 const STORAGE_KEY = 'virteck-accent-color'
 
+
+
 export const ACCENTS = [
   { id: 'teal', label: 'Teal', signal: '#0d9488', dim: '#0f766e', soft: '#ccfbf1', contrast: '#ffffff', chart: ['#0d9488', '#2563eb', '#d97706', '#64748b'] },
-  { id: 'blue', label: 'Blue', signal: '#2563eb', dim: '#1d4ed8', soft: '#dbeafe', contrast: '#ffffff', chart: ['#2563eb', '#7c3aed', '#16a34a', '#64748b'] },
-  { id: 'green', label: 'Green', signal: '#16a34a', dim: '#15803d', soft: '#dcfce7', contrast: '#ffffff', chart: ['#16a34a', '#2563eb', '#d97706', '#64748b'] },
-  { id: 'yellow', label: 'Yellow', signal: '#a16207', dim: '#854d0e', soft: '#fef9c3', contrast: '#ffffff', chart: ['#a16207', '#2563eb', '#16a34a', '#64748b'] },
-  { id: 'brown', label: 'Brown', signal: '#92400e', dim: '#78350f', soft: '#ffedd5', contrast: '#ffffff', chart: ['#92400e', '#2563eb', '#16a34a', '#64748b'] },
-  { id: 'orange', label: 'Orange', signal: '#e85d04', dim: '#b94300', soft: '#ffedd5', contrast: '#ffffff', chart: ['#e85d04', '#2563eb', '#16a34a', '#64748b'] },
-  { id: 'red', label: 'Red', signal: '#dc2626', dim: '#b91c1c', soft: '#fee2e2', contrast: '#ffffff', chart: ['#dc2626', '#2563eb', '#16a34a', '#64748b'] },
-  { id: 'pink', label: 'Pink', signal: '#db2777', dim: '#be185d', soft: '#fce7f3', contrast: '#ffffff', chart: ['#db2777', '#2563eb', '#16a34a', '#64748b'] },
-  { id: 'purple', label: 'Purple', signal: '#9333ea', dim: '#7e22ce', soft: '#f3e8ff', contrast: '#ffffff', chart: ['#9333ea', '#2563eb', '#16a34a', '#64748b'] },
-  { id: 'indigo', label: 'Indigo', signal: '#4f46e5', dim: '#4338ca', soft: '#e0e7ff', contrast: '#ffffff', chart: ['#4f46e5', '#db2777', '#16a34a', '#64748b'] },
 
-]
+  { id: 'blue', label: 'Blue', signal: '#2563eb', dim: '#1d4ed8', soft: '#dbeafe', contrast: '#ffffff', chart: ['#2563eb', '#0ea5e9', '#16a34a', '#64748b'] },
+
+  { id: 'green', label: 'Green', signal: '#16a34a', dim: '#15803d', soft: '#dcfce7', contrast: '#ffffff', chart: ['#16a34a', '#2563eb', '#eab308', '#64748b'] },
+
+  { id: 'cyan', label: 'Cyan', signal: '#0891b2', dim: '#0e7490', soft: '#cffafe', contrast: '#ffffff', chart: ['#0891b2', '#2563eb', '#16a34a', '#64748b'] },
+
+  { id: 'amber', label: 'Amber', signal: '#b45309', dim: '#92400e', soft: '#fef3c7', contrast: '#ffffff', chart: ['#b45309', '#2563eb', '#16a34a', '#64748b'] },
+
+  { id: 'orange', label: 'Orange', signal: '#ea580c', dim: '#c2410c', soft: '#ffedd5', contrast: '#ffffff', chart: ['#ea580c', '#2563eb', '#16a34a', '#64748b'] },
+
+  { id: 'red', label: 'Red', signal: '#dc2626', dim: '#b91c1c', soft: '#fee2e2', contrast: '#ffffff', chart: ['#dc2626', '#2563eb', '#16a34a', '#64748b'] },
+
+  { id: 'indigo', label: 'Indigo', signal: '#4f46e5', dim: '#4338ca', soft: '#e0e7ff', contrast: '#ffffff', chart: ['#4f46e5', '#0891b2', '#16a34a', '#64748b'] },
+
+  { id: 'slate', label: 'Slate', signal: '#475569', dim: '#334155', soft: '#f1f5f9', contrast: '#ffffff', chart: ['#475569', '#2563eb', '#0891b2', '#94a3b8'] },
+
+  { id: 'olive', label: 'Olive', signal: '#4d7c0f', dim: '#3f6212', soft: '#ecfccb', contrast: '#ffffff', chart: ['#4d7c0f', '#16a34a', '#b45309', '#64748b'] },
+];
+
 
 const AccentContext = createContext(null)
 
