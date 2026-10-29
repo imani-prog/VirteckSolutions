@@ -657,7 +657,7 @@ export default function Dashboard() {
               />
 
               <Tooltip
-                cursor={{ fill: 'var(--color-blue-100)', opacity: 0.35 }}
+                cursor={{ fill: accent.soft, opacity: 0.35 }}
                 content={({ active, payload }) => {
                   if (!active || !payload?.length) return null
                   const item = payload[0].payload
@@ -675,7 +675,7 @@ export default function Dashboard() {
 
               <Bar
                 dataKey="count"
-                fill="var(--color-blue-900)"
+                fill={accent.signal}
                 radius={[0, 0, 0, 0]}
                 barSize={27}
                 isAnimationActive={false}
@@ -715,7 +715,7 @@ export default function Dashboard() {
                   tick={{ fontSize: 12, fill: '#1F2937', fontWeight: 600 }}
                 />
                 <Tooltip
-                  cursor={{ fill: 'var(--color-blue-100)', opacity: 0.35 }}
+                  cursor={{ fill: accent.soft, opacity: 0.35 }}
                   contentStyle={{ fontSize: '10px', padding: '6px' }}
                           content={({ active, payload }) => {
                   if (!active || !payload?.length) return null
@@ -731,7 +731,7 @@ export default function Dashboard() {
                   )
                 }}
                 />
-                <Bar dataKey="count" fill="#2F6FED" radius={[2, 2, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+                <Bar dataKey="count" fill={accent.signal} radius={[2, 2, 0, 0]} maxBarSize={28} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
