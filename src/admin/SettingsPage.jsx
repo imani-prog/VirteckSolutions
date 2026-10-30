@@ -20,41 +20,28 @@ import { saveOrders } from './adminStore'
 
 function CardHeader({ icon: Icon, title, description }) {
   return (
-    <div className="border-b border-gray-200 p-5">
-      <div className="flex items-start gap-3">
-        <div
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-          style={{ backgroundColor: 'var(--color-paper)', color: 'var(--color-signal)' }}
-        >
-          <Icon className="h-4 w-4" />
-        </div>
+    <div className="flex items-start gap-3 pb-4">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center">
+        <Icon className="h-4 w-4 accent-text" />
+      </div>
 
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
-            {title}
-          </h2>
-          <p className="mt-0.5 text-xs leading-5" style={{ color: 'var(--color-text-soft)' }}>
-            {description}
-          </p>
-        </div>
+      <div className="min-w-0">
+        <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+          {title}
+        </h2>
+        <p className="mt-0.5 text-xs leading-5" style={{ color: 'var(--color-text-soft)' }}>
+          {description}
+        </p>
       </div>
     </div>
   )
 }
 
-function SettingsSection({ icon, title, description, children, tone = 'default' }) {
-  const toneStyles =
-    tone === 'danger'
-      ? { borderColor: '#FCA5A5' }
-      : {}
-
+function SettingsSection({ icon, title, description, children }) {
   return (
-    <div
-      className="overflow-hidden rounded-xl border border-gray-300"
-      style={{ backgroundColor: 'var(--color-paper-raised)', ...toneStyles }}
-    >
+    <div>
       <CardHeader icon={icon} title={title} description={description} />
-      <div className="divide-y divide-gray-200">{children}</div>
+      <div>{children}</div>
     </div>
   )
 }
@@ -62,7 +49,7 @@ function SettingsSection({ icon, title, description, children, tone = 'default' 
 function Field({ label, children }) {
   return (
     <label className="block min-w-0">
-      <span className="text-xs font-semibold" style={{ color: 'var(--color-text-soft)' }}>
+      <span className="text-xs font-semibold">
         {label}
       </span>
       {children}
@@ -72,7 +59,7 @@ function Field({ label, children }) {
 
 function SettingToggle({ label, description, enabled, onToggle }) {
   return (
-    <div className="flex items-start gap-4 p-5">
+    <div className="flex items-start gap-4 py-4">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>
           {label}
@@ -103,7 +90,7 @@ function SettingToggle({ label, description, enabled, onToggle }) {
 
 function SettingRow({ label, value }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-3.5">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
       <span className="text-xs" style={{ color: 'var(--color-text-soft)' }}>
         {label}
       </span>
@@ -214,7 +201,7 @@ function ChangePasswordModal({ onClose, onSaved }) {
             {error && <p className="text-xs font-medium text-red-600">{error}</p>}
           </div>
 
-          <div className="mt-5 flex flex-col-reverse gap-2 border-t border-gray-200 pt-4 sm:flex-row sm:justify-end">
+          <div className="mt-5 flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
@@ -301,19 +288,16 @@ export default function SettingsPage() {
   return (
     <div>
       <div>
-        <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
+        <h1 className="text-xl font-semibold sm:text-2xl">
           Settings
         </h1>
-        <p className="mt-1 max-w-2xl text-sm" style={{ color: 'var(--color-text-soft)' }}>
-          Manage your administrator account, store configuration, order handling, notifications and security
-          preferences.
-        </p>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div className="space-y-5">
+      <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-8 xl:grid-cols-2">
+        <div className="space-y-6">
+          <div className="space-y-6 rounded-xl border border-gray-200 bg-white p-5">
           <SettingsSection icon={User} title="Admin Profile" description="Manage the administrator account information.">
-            <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Admin name">
                 <input
                   value="Administrator"
@@ -335,8 +319,7 @@ export default function SettingsPage() {
 
           <form
             onSubmit={handleSubmit}
-            className="rounded-xl border border-gray-300"
-            style={{ backgroundColor: 'var(--color-paper-raised)' }}
+            className="pb-5"
           >
             <CardHeader
               icon={Store}
@@ -344,7 +327,7 @@ export default function SettingsPage() {
               description="Manage the information displayed across the store."
             />
 
-            <div className="p-5">
+            <div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Business name">
                   <input
@@ -401,7 +384,7 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 border-t border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-5 flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-h-5">
                 {saved && (
                   <p className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--color-signal)' }}>
@@ -421,12 +404,14 @@ export default function SettingsPage() {
               </button>
             </div>
           </form>
+          </div>
 
-          <SettingsSection
-            icon={ShoppingCart}
-            title="Order Settings"
-            description="Control how orders are received and processed."
-          >
+          <div className="space-y-6 rounded-xl border border-gray-200 bg-white p-5">
+            <SettingsSection
+              icon={ShoppingCart}
+              title="Order Settings"
+              description="Control how orders are received and processed."
+            >
             <SettingToggle
               label="Accept new orders"
               description="Allow customers to place new orders."
@@ -447,16 +432,14 @@ export default function SettingsPage() {
               enabled={orderSettings.whatsappNotifications}
               onToggle={() => toggleOrderSetting('whatsappNotifications')}
             />
-          </SettingsSection>
+            </SettingsSection>
 
-          {/* Danger zone */}
-          <SettingsSection
-            icon={AlertTriangle}
-            title="Danger Zone"
-            description="Irreversible actions — proceed with caution."
-            tone="danger"
-          >
-            <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <SettingsSection
+              icon={AlertTriangle}
+              title="Danger Zone"
+              description="Irreversible actions — proceed with caution."
+            >
+            <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>
                   Clear order history
@@ -481,11 +464,13 @@ export default function SettingsPage() {
                 Clear orders
               </button>
             </div>
-          </SettingsSection>
+            </SettingsSection>
+          </div>
         </div>
 
-        <div className="space-y-5">
-          <SettingsSection icon={Bell} title="Notifications" description="Choose which events should notify administrators.">
+        <div className="space-y-6">
+          <div className="space-y-6 rounded-xl border border-gray-200 bg-white p-5">
+            <SettingsSection icon={Bell} title="Notifications" description="Choose which events should notify administrators.">
             <SettingToggle
               label="New order alerts"
               description="Get notified whenever a new order is received."
@@ -506,11 +491,11 @@ export default function SettingsPage() {
               enabled={notificationSettings.customerMessages}
               onToggle={() => toggleNotificationSetting('customerMessages')}
             />
-          </SettingsSection>
+            </SettingsSection>
 
-          <SettingsSection icon={MessageCircle} title="WhatsApp Orders" description="Manage customer communication through WhatsApp.">
-            <div className="p-5">
-              <div className="rounded-lg border border-gray-200 p-4">
+            <SettingsSection icon={MessageCircle} title="WhatsApp Orders" description="Manage customer communication through WhatsApp.">
+            <div className="py-4">
+              <div className="rounded-md bg-gray-50 px-3 py-3">
                 <p className="text-xs font-semibold" style={{ color: 'var(--color-text-soft)' }}>
                   Connected WhatsApp number
                 </p>
@@ -531,11 +516,13 @@ export default function SettingsPage() {
               enabled={whatsappEnabled}
               onToggle={() => setWhatsappEnabled((v) => !v)}
             />
-          </SettingsSection>
+            </SettingsSection>
+          </div>
 
-          <SettingsSection icon={Shield} title="Security" description="Manage administrator account security.">
-            <div className="p-5">
-              <div className="flex flex-col gap-3 rounded-lg border border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-6 rounded-xl border border-gray-200 bg-white p-5">
+            <SettingsSection icon={Shield} title="Security" description="Manage administrator account security.">
+            <div className="py-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>
                     Administrator password
@@ -564,7 +551,7 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="border-t border-gray-200 px-5 py-4">
+            <div className="py-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>
@@ -582,14 +569,15 @@ export default function SettingsPage() {
                 </span>
               </div>
             </div>
-          </SettingsSection>
+            </SettingsSection>
 
-          <SettingsSection icon={Settings} title="System Information" description="General configuration used by the admin system.">
-            <SettingRow label="Currency" value="KES" />
-            <SettingRow label="Timezone" value="Africa/Nairobi" />
-            <SettingRow label="Environment" value="Production" />
-            <SettingRow label="Configuration" value="Local" />
-          </SettingsSection>
+            <SettingsSection icon={Settings} title="System Information" description="General configuration used by the admin system.">
+              <SettingRow label="Currency" value="KES" />
+              <SettingRow label="Timezone" value="Africa/Nairobi" />
+              <SettingRow label="Environment" value="Production" />
+              <SettingRow label="Configuration" value="Local" />
+            </SettingsSection>
+          </div>
         </div>
       </div>
 
