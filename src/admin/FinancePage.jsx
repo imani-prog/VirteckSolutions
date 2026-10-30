@@ -33,6 +33,7 @@ import {
 } from 'recharts'
 import { getOrders } from './adminStore'
 import { formatKes } from '../config'
+import Pagination, { usePagination } from './Pagination'
 
 /*
  * Weekly revenue and order data for the full year.
@@ -402,6 +403,8 @@ export default function FinancePage() {
 
     return list
   }, [transactions, query, statusFilter, methodFilter, sort])
+
+  const transactionPagination = usePagination(filteredTransactions, 10)
 
   const toggleSort = (key) => {
     setSort((current) =>
@@ -944,7 +947,7 @@ export default function FinancePage() {
                   </td>
                 </tr>
               ) : (
-                filteredTransactions.map((t) => {
+                transactionPagination.pageItems.map((t) => {
                   const style = TRANSACTION_STATUS_STYLES[t.status] || { bg: '#F3F4F6', color: '#374151' }
 
                   return (
@@ -973,6 +976,7 @@ export default function FinancePage() {
             </tbody>
           </table>
         </div>
+         <Pagination {...transactionPagination} itemLabel="transactions" />
       </div>
     </div>
   )
