@@ -20,16 +20,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getProducts, getOrders, getCategories } from './adminStore'
 
-/* ------------------------------------------------------------
- * AdminSearchBox
- * ------------------------------------------------------------
- * Mirrors the storefront Header's SearchBox: ONE input, always
- * rendered. Suggestions expand directly beneath it on focus —
- * there is never a second input or a separate floating search
- * bar. The parent decides whether this gets shown inline
- * (desktop) or inside a toggled panel (mobile) — the component
- * itself never changes shape.
- * ------------------------------------------------------------ */
+
 function AdminSearchBox({
   inputId,
   searchQuery,
@@ -444,7 +435,7 @@ export default function AdminTopbar() {
 
   return (
     <header
-      className="sticky top-0 z-30 border-b border-gray-200 shadow-sm"
+      className="sticky top-0 z-30 border-b border-gray-300"
       style={{ backgroundColor: 'var(--color-paper-raised)' }}
     >
       {/* Main navbar */}
