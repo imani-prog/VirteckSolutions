@@ -35,19 +35,22 @@ function getPromoStatus(promo, today) {
   return 'Active'
 }
 
-function StatCard({ icon: Icon, iconClassName, value, label }) {
+function StatCard({ icon: Icon, value, label }) {
   return (
     <div
-      className="rounded-lg border border-gray-200 p-3.5"
-      
+      className="flex min-w-0 items-center gap-3 rounded-lg border border-gray-200 px-3 py-2.5"
     >
-      <Icon className={`h-4.5 w-4.5 ${iconClassName}`} />
-      <p className="mt-2.5 text-xl font-semibold">
-        {value}
-      </p>
-      <p className="mt-0.5 text-[11px]">
-        {label}
-      </p>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center">
+        <Icon className="h-4 w-4 accent-text" />
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-lg font-semibold leading-none" style={{ color: 'var(--color-text)' }}>
+          {value}
+        </p>
+        <p className="mt-1 truncate text-[11px] font-medium text-gray-600">
+          {label}
+        </p>
+      </div>
     </div>
   )
 }
@@ -397,15 +400,13 @@ export default function MarketingPage() {
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard
           icon={Megaphone}
-          iconClassName="accent-text"
           value={stats.activePromos}
           label="Active promotions"
         />
-        <StatCard icon={Tag} iconClassName="text-blue-600" value={stats.dealCount} label="Products on deal" />
-        <StatCard icon={Percent} iconClassName="text-amber-600" value={`${stats.avgDiscount}%`} label="Avg. discount" />
+        <StatCard icon={Tag} value={stats.dealCount} label="Products on deal" />
+        <StatCard icon={Percent} value={`${stats.avgDiscount}%`} label="Avg. discount" />
         <StatCard
           icon={Sparkles}
-          iconClassName="text-green-600"
           value={formatKes(stats.totalSavings)}
           label="Total savings offered"
         />
@@ -530,7 +531,7 @@ export default function MarketingPage() {
           Deals — linked to real products
       ------------------------------------------------------------ */}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
+        <h2 className="text-base font-semibold sm:text-lg">
           Products on deal
         </h2>
 
