@@ -219,9 +219,9 @@ export default function InventoryPage() {
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <StatCard icon={Boxes} value={totalUnits} label="Units on hand" detail={`${inventory.length} tracked products`} />
-        <StatCard icon={AlertTriangle} value={lowStock.length} label="Reorder attention" detail="At or below threshold" tone="text-amber-600" />
-        <StatCard icon={XCircle} value={outOfStock.length} label="Out of stock" detail="Needs immediate action" tone="text-red-600" />
-        <StatCard icon={Warehouse} value={formatKes(inventoryValue)} label="Inventory value" detail="At current catalog price" tone="text-blue-600" />
+        <StatCard icon={AlertTriangle} value={lowStock.length} label="Reorder attention" detail="At or below threshold" />
+        <StatCard icon={XCircle} value={outOfStock.length} label="Out of stock" detail="Needs immediate action" />
+        <StatCard icon={Warehouse} value={formatKes(inventoryValue)} label="Inventory value" detail="At current catalog price" />
       </div>
 
       <div className="grid gap-3 p-2.5 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
