@@ -29,7 +29,7 @@ function CardHeader({ icon: Icon, title, description }) {
         <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
           {title}
         </h2>
-        <p className="mt-0.5 text-xs leading-5" style={{ color: 'var(--color-text-soft)' }}>
+        <p className="mt-0.5 text-xs leading-5 text-gray-500">
           {description}
         </p>
       </div>
@@ -64,7 +64,7 @@ function SettingToggle({ label, description, enabled, onToggle }) {
         <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>
           {label}
         </p>
-        <p className="mt-1 max-w-xl text-xs leading-5" style={{ color: 'var(--color-text-soft)' }}>
+        <p className="mt-1 max-w-xl text-xs leading-5 text-gray-500">
           {description}
         </p>
       </div>
@@ -91,7 +91,7 @@ function SettingToggle({ label, description, enabled, onToggle }) {
 function SettingRow({ label, value }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
-      <span className="text-xs" style={{ color: 'var(--color-text-soft)' }}>
+      <span className="text-xs text-gray-500">
         {label}
       </span>
       <span className="break-all text-xs font-semibold" style={{ color: 'var(--color-text)' }}>
@@ -140,13 +140,13 @@ function ChangePasswordModal({ onClose, onSaved }) {
             <h2 className="text-base font-semibold" style={{ color: 'var(--color-text)' }}>
               Change password
             </h2>
-            <p className="mt-1 text-xs leading-5" style={{ color: 'var(--color-text-soft)' }}>
+            <p className="mt-1 text-xs leading-5 text-gray-500">
               Choose a strong password you don't use elsewhere.
             </p>
           </div>
 
           <button type="button" onClick={onClose} className="shrink-0 rounded-md p-1.5 hover:bg-gray-100">
-            <X className="h-4 w-4" style={{ color: 'var(--color-text-soft)' }} />
+            <X className="h-4 w-4 text-gray-500" />
           </button>
         </div>
 
@@ -444,7 +444,7 @@ export default function SettingsPage() {
                 <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>
                   Clear order history
                 </p>
-                <p className="mt-1 max-w-xl text-xs leading-5" style={{ color: 'var(--color-text-soft)' }}>
+                <p className="mt-1 max-w-xl text-xs leading-5 text-gray-500">
                   Permanently deletes all logged orders. Products and promotions are not affected.
                 </p>
                 {clearingOrders && (
@@ -496,7 +496,7 @@ export default function SettingsPage() {
             <SettingsSection icon={MessageCircle} title="WhatsApp Orders" description="Manage customer communication through WhatsApp.">
             <div className="py-4">
               <div className="rounded-md bg-gray-50 px-3 py-3">
-                <p className="text-xs font-semibold" style={{ color: 'var(--color-text-soft)' }}>
+                <p className="text-xs font-semibold text-gray-500">
                   Connected WhatsApp number
                 </p>
 
@@ -504,7 +504,7 @@ export default function SettingsPage() {
                   {form.whatsappNumber || 'Not configured'}
                 </p>
 
-                <p className="mt-1.5 text-xs leading-5" style={{ color: 'var(--color-text-soft)' }}>
+                <p className="mt-1.5 text-xs leading-5 text-gray-500">
                   Customers can use this number to communicate about their orders.
                 </p>
               </div>
@@ -528,7 +528,7 @@ export default function SettingsPage() {
                     Administrator password
                   </p>
 
-                  <p className="mt-1 text-xs leading-5" style={{ color: 'var(--color-text-soft)' }}>
+                  <p className="mt-1 text-xs leading-5 text-gray-500">
                     Change the password used to access the admin panel.
                   </p>
 
@@ -558,7 +558,7 @@ export default function SettingsPage() {
                     Current session
                   </p>
 
-                  <p className="mt-0.5 text-xs" style={{ color: 'var(--color-text-soft)' }}>
+                  <p className="mt-0.5 text-xs text-gray-500">
                     Your administrator session is currently active.
                   </p>
                 </div>
