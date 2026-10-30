@@ -54,7 +54,7 @@ export default function SortMenu({ id, value, onChange, options }) {
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
         onKeyDown={handleKeyDown}
-        className="flex w-full items-center justify-between rounded-md border bg-white px-2.5 py-2 text-left text-sm transition-colors hover:border-orange-400"
+        className="flex w-full items-center justify-between rounded-md border bg-white px-2.5 py-2 text-left text-sm transition-colors accent-hover-border"
         style={{ borderColor: open ? 'var(--color-signal)' : 'var(--color-line-soft)', color: 'var(--color-text)' }}
       >
         {selectedOption.label}

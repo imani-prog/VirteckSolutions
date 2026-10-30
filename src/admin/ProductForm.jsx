@@ -7,7 +7,7 @@ import { getFallbackStock } from './stock'
 
 const BADGES = ['', 'Deal', 'New']
 
-const inputClass = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2.5 sm:py-1.5 sm:px-2.5 text-base sm:text-sm outline-none transition-colors focus:border-orange-500 focus:ring-orange-500'
+const inputClass = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2.5 sm:py-1.5 sm:px-2.5 text-base sm:text-sm outline-none transition-colors accent-focus focus:accent-ring'
 
 const CATEGORY_SPECS = {
   laptops: ['Processor', 'RAM', 'Storage', 'Display', 'Graphics', 'Battery', 'Ports', 'Operating System', 'Condition', 'Warranty'],
@@ -180,10 +180,10 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
   return (
     <main className="w-full flex-1 px-4 py-5 sm:px-6">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-orange-600">
+        <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 accent-hover-text">
           <ArrowLeft className="h-4 w-4" /> Back to products
         </Link>
-        <button type="submit" form="product-form" className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
+        <button type="submit" form="product-form" className="inline-flex items-center gap-2 rounded-md accent-bg px-3 py-2 text-sm font-medium text-white accent-hover-bg">
           <Save className="h-4 w-4" /> {isEdit ? 'Save changes' : 'Add product'}
         </button>
       </div>
@@ -195,7 +195,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
             <h2 className="truncate text-sm font-bold sm:text-base">
               {isEdit ? 'Edit product' : 'Add product'}
             </h2>
-            <span className="shrink-0 rounded-full  px-2 py-0.5 text-sm font-medium text-orange-600 sm:text-sm">
+            <span className="shrink-0 rounded-full  px-2 py-0.5 text-sm font-medium accent-text sm:text-sm">
               {currentCategoryName}
             </span>
           </div>
@@ -373,7 +373,7 @@ export function ProductFormPage({ isNew = false }) {
   if (!isNew && !product) {
     return (
       <main className="w-full flex-1 px-4 py-8 sm:px-6">
-        <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-orange-600">
+        <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 accent-hover-text">
           <ArrowLeft className="h-4 w-4" /> Back to products
         </Link>
         <div className="mt-8 rounded-xl border border-gray-200 bg-white p-8 text-center">

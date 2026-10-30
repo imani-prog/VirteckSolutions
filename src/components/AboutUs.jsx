@@ -79,7 +79,7 @@ export default function AboutUs() {
     <div className="min-h-full">
       <section className="">
         <div className="mx-auto grid max-w-7xl gap-5 px-5 py-9 md:grid-cols-2 md:items-center md:gap-8 md:px-6 md:py-20">
-          <span className="text-center text-2xl font-medium text-orange-600 sm:text-4xl md:col-span-2">
+          <span className="text-center text-2xl font-medium accent-text sm:text-4xl md:col-span-2">
             About Virteck Solutions
           </span>
           <div className="text-left">
@@ -108,7 +108,7 @@ export default function AboutUs() {
           {services.map(({ Icon, title, body }) => (
             <div key={title} className="rounded-xl border border-gray-200 p-4 text-center sm:p-5" >
               <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg">
-                <Icon className="h-6 w-6 text-orange-600 font-medium" strokeWidth={1.75} />
+                <Icon className="h-6 w-6 accent-text font-medium" strokeWidth={1.75} />
               </span>
               <h3 className="mt-3 text-base font-semibold sm:mt-4">{title}</h3>
               <p className="mt-1.5 text-sm text-gray-700 leading-relaxed">{body}</p>
@@ -189,7 +189,7 @@ export default function AboutUs() {
       <section>
         <div className="mx-auto grid max-w-6xl items-center gap-6 px-5 py-10 sm:gap-10 sm:px-6 sm:py-16 md:grid-cols-2 md:gap-16">
           <div className="text-left">
-            <p className="text-sm font-semibold uppercase tracking-wide text-orange-600">Technology with purpose</p>
+            <p className="text-sm font-semibold uppercase tracking-wide accent-text">Technology with purpose</p>
             <h2 className="mt-2 max-w-xl text-2xl font-semibold leading-tight sm:mt-3 sm:text-4xl">
               Keeping our community connected and moving forward.
             </h2>
@@ -214,7 +214,7 @@ export default function AboutUs() {
               </a>
               <Link
                 to="/contact"
-                className="inline-flex w-full items-center justify-center rounded-full border border-orange-600 px-6 py-3 text-sm font-medium text-orange-700 transition-colors hover:bg-orange-600 hover:text-white sm:w-auto"
+                className="inline-flex w-full items-center justify-center rounded-full border accent-border px-6 py-3 text-sm font-medium accent-text transition-colors accent-hover-bg hover:text-white sm:w-auto"
               >
                 Contact us
               </Link>

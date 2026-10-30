@@ -31,13 +31,13 @@ export default function Footer() {
           </div>
 
           <div>
-            <p className="inline-block border-b-2 border-orange-500 pb-1 font-semibold">Shop</p>
+            <p className="inline-block border-b-2 accent-border pb-1 font-semibold">Shop</p>
             <ul className="mt-2 space-y-1.5 text-sm text-gray-700">
               {shopLinks.map(({ label, category }) => (
                 <li key={category}>
                   <Link
                     to={`/shop?category=${category}`}
-                    className="inline-block transition-colors duration-200 hover:translate-x-1 hover:text-orange-600"
+                    className="inline-block transition-colors duration-200 hover:translate-x-1 accent-hover-text"
                   >
                     {label}
                   </Link>
@@ -47,7 +47,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <p className="inline-block border-b-2 border-orange-500 pb-1 font-semibold">Reach us</p>
+            <p className="inline-block border-b-2 accent-border pb-1 font-semibold">Reach us</p>
             <ul className="mt-2 space-y-1.5 text-sm text-gray-700">
               <li className="inline-flex items-center gap-2">
                 <LocationIcon className="h-4 w-4" />
@@ -56,7 +56,7 @@ export default function Footer() {
               <li>
                 <a
                   href={`tel:+${SITE.phone}`}
-                  className="inline-flex items-center gap-2 transition-colors hover:text-orange-600"
+                  className="inline-flex items-center gap-2 transition-colors accent-hover-text"
                 >
                   <PhoneIcon className="h-4 w-4" />
                   {SITE.phoneDisplay}
@@ -65,7 +65,7 @@ export default function Footer() {
               <li>
                 <a
                   href={`mailto:${SITE.email}`}
-                  className="inline-flex items-center gap-2 transition-colors hover:text-orange-600"
+                  className="inline-flex items-center gap-2 transition-colors accent-hover-text"
                 >
                   <MailIcon className="h-4 w-4" />
                   {SITE.email}
@@ -85,20 +85,20 @@ export default function Footer() {
           </div>
 
           <div>
-            <p className="inline-block border-b-2 border-orange-500 pb-1 font-semibold">Legal</p>
+            <p className="inline-block border-b-2 accent-border pb-1 font-semibold">Legal</p>
             <ul className="mt-2 space-y-1.5 text-sm text-gray-700">
               <li>
-                <Link to="/privacy-policy" className="inline-block transition-colors hover:translate-x-1 hover:text-orange-600">
+                <Link to="/privacy-policy" className="inline-block transition-colors hover:translate-x-1 accent-hover-text">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/terms-and-conditions" className="inline-block transition-colors hover:translate-x-1 hover:text-orange-600">
+                <Link to="/terms-and-conditions" className="inline-block transition-colors hover:translate-x-1 accent-hover-text">
                   Terms & Conditions
                 </Link>
               </li>
               <li>
-                <Link to="/returns-policy" className="inline-block transition-colors hover:translate-x-1 hover:text-orange-600">
+                <Link to="/returns-policy" className="inline-block transition-colors hover:translate-x-1 accent-hover-text">
                   Returns & Refunds
                 </Link>
               </li>
@@ -118,7 +118,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span className="font-semibold text-orange-600 hover:underline">
+              <span className="font-semibold accent-text hover:underline">
                 Timothy Imani
               </span>
             </a>

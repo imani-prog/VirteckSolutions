@@ -36,7 +36,7 @@ export default function Hero() {
           <div className="mt-5 grid gap-2.5 sm:mt-7 sm:gap-3 sm:grid-cols-3 md:max-w-2xl">
             {services.map(({ Icon, title, description }) => (
               <div key={title} className="rounded-xl border border-gray-300 p-3">
-                <Icon className="h-5 w-5 text-orange-600" />
+                <Icon className="h-5 w-5 accent-text" />
                 <p className="mt-2 text-sm font-semibold sm:mt-3">{title}</p>
                 <p className="mt-1 text-xs leading-relaxed text-gray-600">{description}</p>
               </div>
@@ -56,7 +56,7 @@ export default function Hero() {
             </a>
             <Link
               to="/shop"
-              className="inline-flex justify-center items-center gap-2 rounded-full border border-orange-300 px-6 py-3 text-sm font-medium text-orange-500 transition-colors hover:bg-orange-500 hover:text-white hover:font-semibold"
+              className="inline-flex justify-center items-center gap-2 rounded-full border accent-border px-6 py-3 text-sm font-medium accent-text transition-colors accent-hover-bg hover:text-white hover:font-semibold"
               
             >
               Explore our services

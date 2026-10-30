@@ -184,7 +184,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
           key={filter.label}
           type="button"
           onClick={filter.onRemove}
-          className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors hover:border-orange-500 hover:text-orange-600"
+          className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors accent-hover-border accent-hover-text"
           style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
         >
           {filter.label}
@@ -194,7 +194,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
       <button
         type="button"
         onClick={clearAllFilters}
-        className="text-xs font-semibold text-orange-600 hover:text-orange-700"
+        className="text-xs font-semibold accent-text accent-hover-text"
       >
         Clear all
       </button>
@@ -235,7 +235,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
       <button
         type="button"
         onClick={() => selectCategory('all')}
-        className={`cursor-pointer rounded-md px-2 border border-gray-300 py-1.5 text-left text-xs hover:bg-orange-500 hover:text-white sm:px-2.5 sm:py-2 sm:text-sm ${category === 'all' ? 'font-medium text-white border border-gray-300' : ''} ${horizontalFilters ? 'border border-gray-300' : 'w-full'}`}
+        className={`cursor-pointer rounded-md px-2 border border-gray-300 py-1.5 text-left text-xs accent-hover-bg hover:text-white sm:px-2.5 sm:py-2 sm:text-sm ${category === 'all' ? 'font-medium text-white border border-gray-300' : ''} ${horizontalFilters ? 'border border-gray-300' : 'w-full'}`}
         style={{
           backgroundColor: category === 'all' ? 'var(--color-signal)' : undefined,
         }}
@@ -247,7 +247,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
           key={item.id}
           type="button"
           onClick={() => selectCategory(item.id)}
-          className={`cursor-pointer rounded-md px-2 py-1.5 text-left text-xs hover:bg-orange-500 hover:text-white sm:px-2.5 sm:py-2 sm:text-sm ${category === item.id ? 'font-medium text-white' : ''} ${horizontalFilters ? 'border border-gray-300' : 'w-full'}`}
+          className={`cursor-pointer rounded-md px-2 py-1.5 text-left text-xs accent-hover-bg hover:text-white sm:px-2.5 sm:py-2 sm:text-sm ${category === item.id ? 'font-medium text-white' : ''} ${horizontalFilters ? 'border border-gray-300' : 'w-full'}`}
           style={{
             backgroundColor: category === item.id ? 'var(--color-signal)' : undefined,
             borderColor: horizontalFilters ? 'var(--color-line-soft)' : undefined,
@@ -392,7 +392,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                             type="button"
                             onClick={() => toggleCompare(product.id)}
                             aria-label={`Remove ${product.name} from comparison`}
-                            className="flex h-4 w-4 items-center justify-center rounded-full hover:text-orange-600 hover:font-bold cursor-pointer"
+                            className="flex h-4 w-4 items-center justify-center rounded-full accent-hover-text hover:font-bold cursor-pointer"
                           >
                             <X className="h-4 w-4" />
                           </button>
@@ -407,12 +407,12 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                       >
                         Compare now
                       </button>
-                      <button type="button" onClick={clearComparison} className="px-2 py-1.5 text-xs font-semibold text-orange-600 cursor-pointer hover:text-underline">
+                      <button type="button" onClick={clearComparison} className="px-2 py-1.5 text-xs font-semibold accent-text cursor-pointer hover:text-underline">
                         Clear
                       </button>
                     </div>
                   </div>
-                  {compareNotice && <p className="mt-2 text-xs text-orange-700">{compareNotice}</p>}
+                  {compareNotice && <p className="mt-2 text-xs accent-text">{compareNotice}</p>}
                 </div>
               )}
               <div className={productCollectionClass}>
@@ -434,7 +434,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                   <button
                     type="button"
                     onClick={() => setVisibleCount((current) => current + getVisibleCountIncrement(viewMode))}
-                    className="rounded-md border-gray-300 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-orange-500 hover:text-orange-600"
+                    className="rounded-md border-gray-300 px-5 py-2.5 text-sm font-semibold transition-colors accent-hover-border accent-hover-text"
                   >
                     View more products
                   </button>
@@ -504,7 +504,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                     <h2 className="text-lg font-semibold sm:text-xl">Compare products</h2>
                     <p className="mt-0.5 text-xs text-gray-600">Review the selected products side by side.</p>
                   </div>
-                  <button type="button" onClick={() => setCompareOpen(false)} aria-label="Close comparison" className="flex h-9 w-9 items-center justify-center rounded-full hover:text-orange-600 cursor-pointer" >
+                  <button type="button" onClick={() => setCompareOpen(false)} aria-label="Close comparison" className="flex h-9 w-9 items-center justify-center rounded-full accent-hover-text cursor-pointer" >
                     <X className="h-7 w-7" />
                   </button>
                 </div>
@@ -660,14 +660,14 @@ function PersonalizedSections({ recentlyViewedProducts, recommendedProducts, fav
     <div className="mt-12 space-y-12 border-t border-gray-300 pt-10">
       {recentlyViewedProducts.length > 0 && (
         <section>
-          <p className="text-sm font-semibold uppercase tracking-wide text-orange-600">Pick up where you left off</p>
+          <p className="text-sm font-semibold uppercase tracking-wide accent-text">Pick up where you left off</p>
           <h2 className="mt-1  text-2xl font-semibold">Recently viewed</h2>
           <div className="mt-5">{renderProducts(recentlyViewedProducts)}</div>
         </section>
       )}
       {recommendedProducts.length > 0 && (
         <section>
-          <p className="text-sm font-semibold uppercase tracking-wide text-orange-600">Based on your browsing</p>
+          <p className="text-sm font-semibold uppercase tracking-wide accent-text">Based on your browsing</p>
           <h2 className="mt-1 text-2xl font-semibold">Recommended for you</h2>
           <div className="mt-5">{renderProducts(recommendedProducts)}</div>
         </section>

@@ -238,22 +238,22 @@ export default function CustomersPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
-        <StatCard icon={Users} iconClassName="text-orange-600" value={stats.total} label="Total customers" detail={`${stats.vip} VIP account${stats.vip === 1 ? '' : 's'}`} />
-        <StatCard icon={Star} iconClassName="text-orange-600" value={stats.repeat} label="Repeat customers" detail="More than one order" />
-        <StatCard icon={Wallet} iconClassName="text-orange-600" value={formatKes(stats.revenue)} label="Total revenue" detail="Across all orders" />
-        <StatCard icon={TrendingUp} iconClassName="text-orange-600" value={formatKes(Math.round(stats.avgOrderValue || 0))} label="Avg. order value" detail="Per completed order" />
-        <StatCard icon={ClipboardList} iconClassName="text-orange-600" value={orders.length} label="Orders placed" detail="Customer order history" />
+        <StatCard icon={Users} iconClassName=" accent-text" value={stats.total} label="Total customers" detail={`${stats.vip} VIP account${stats.vip === 1 ? '' : 's'}`} />
+        <StatCard icon={Star} iconClassName=" accent-text" value={stats.repeat} label="Repeat customers" detail="More than one order" />
+        <StatCard icon={Wallet} iconClassName=" accent-text" value={formatKes(stats.revenue)} label="Total revenue" detail="Across all orders" />
+        <StatCard icon={TrendingUp} iconClassName=" accent-text" value={formatKes(Math.round(stats.avgOrderValue || 0))} label="Avg. order value" detail="Per completed order" />
+        <StatCard icon={ClipboardList} iconClassName=" accent-text" value={orders.length} label="Orders placed" detail="Customer order history" />
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1 sm:max-w-sm">
           <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, phone or email..." className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none focus:border-orange-500" />
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, phone or email..." className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none accent-focus" />
         </div>
-        <select value={segmentFilter} onChange={(event) => setSegmentFilter(event.target.value)} aria-label="Filter customers by segment" className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500">
+        <select value={segmentFilter} onChange={(event) => setSegmentFilter(event.target.value)} aria-label="Filter customers by segment" className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus">
           {SEGMENT_FILTERS.map((segment) => <option key={segment} value={segment}>{segment === 'all' ? 'All segments' : segment}</option>)}
         </select>
-        {hasActiveFilters && <button type="button" onClick={() => { setQuery(''); setSegmentFilter('all') }} className="text-xs font-medium text-orange-600 hover:underline">Clear filters</button>}
+        {hasActiveFilters && <button type="button" onClick={() => { setQuery(''); setSegmentFilter('all') }} className="text-xs font-medium accent-text hover:underline">Clear filters</button>}
         <span className="text-[11px] text-gray-400 sm:ml-auto">{filteredCustomers.length} of {customers.length} customers</span>
       </div>
 
@@ -285,13 +285,13 @@ export default function CustomersPage() {
                 <td className="px-3 py-2.5"><SegmentBadge customer={customer} /></td>
                 <td className="px-3 py-2.5">
                   <div className="flex justify-end gap-1">
-                  <Link to={`/admin/customers/${encodeURIComponent(customer.name)}`} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 hover:bg-orange-500 hover:text-white hover:border-orange-500 hover:font-medium">
+                  <Link to={`/admin/customers/${encodeURIComponent(customer.name)}`} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 accent-hover-bg hover:text-white accent-hover-border hover:font-medium">
                   <Eye className="h-3 w-3" /> View</Link>
-                  {customer.phone !== '—' && <a href={`tel:${customer.phone}`} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 hover:bg-orange-500 hover:text-white hover:border-orange-500 hover:font-medium">
+                  {customer.phone !== '—' && <a href={`tel:${customer.phone}`} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 accent-hover-bg hover:text-white accent-hover-border hover:font-medium">
                   <Phone className="h-3 w-3" /> Call</a>}
-                  {customer.email && <a href={`mailto:${customer.email}`} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 hover:bg-orange-500 hover:text-white hover:border-orange-500 hover:font-medium">
+                  {customer.email && <a href={`mailto:${customer.email}`} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 accent-hover-bg hover:text-white accent-hover-border hover:font-medium">
                   <Mail className="h-3 w-3" /> Email</a>}
-                  <button type="button" onClick={() => navigate('/admin/orders/new')} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 hover:bg-orange-500 hover:text-white hover:border-orange-500 hover:font-medium cursor-pointer">
+                  <button type="button" onClick={() => navigate('/admin/orders/new')} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 accent-hover-bg hover:text-white accent-hover-border hover:font-medium cursor-pointer">
                   <ShoppingBag className="h-3 w-3" /> Order</button>
                 </div>
                 </td>
@@ -324,11 +324,11 @@ export function CustomerDetailsPage() {
     <main className="w-full flex-1 px-4 py-5 sm:px-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <button type="button" onClick={() => navigate('/admin/customers')} className="mb-3 inline-flex items-center gap-2 text-xs text-gray-500 hover:text-orange-600"><ArrowLeft className="h-3.5 w-3.5" /> Back to customers</button>
+          <button type="button" onClick={() => navigate('/admin/customers')} className="mb-3 inline-flex items-center gap-2 text-xs text-gray-500 accent-hover-text"><ArrowLeft className="h-3.5 w-3.5" /> Back to customers</button>
           <h1 className="text-xl font-semibold text-gray-800 sm:text-2xl">Customer account</h1>
           <p className="mt-1 text-xs text-gray-500">Review profile, activity and order history.</p>
         </div>
-        <button type="button" onClick={() => navigate('/admin/orders/new')} className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white hover:bg-orange-700"><ShoppingBag className="h-3.5 w-3.5" /> Create order</button>
+        <button type="button" onClick={() => navigate('/admin/orders/new')} className="inline-flex items-center gap-2 rounded-md accent-bg px-3 py-2 text-xs font-medium text-white accent-hover-bg"><ShoppingBag className="h-3.5 w-3.5" /> Create order</button>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.7fr)]">
@@ -350,7 +350,7 @@ export function CustomerDetailsPage() {
         </aside>
 
         <section className="rounded-lg border border-gray-200 bg-white">
-          <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3"><div><h2 className="text-sm font-semibold text-gray-800">Order history</h2><p className="mt-0.5 text-[11px] text-gray-400">{customerOrders.length} recorded order{customerOrders.length === 1 ? '' : 's'}</p></div><Link to="/admin/orders" className="text-xs font-medium text-orange-600 hover:underline">View all orders</Link></div>
+          <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3"><div><h2 className="text-sm font-semibold text-gray-800">Order history</h2><p className="mt-0.5 text-[11px] text-gray-400">{customerOrders.length} recorded order{customerOrders.length === 1 ? '' : 's'}</p></div><Link to="/admin/orders" className="text-xs font-medium accent-text hover:underline">View all orders</Link></div>
           {customerOrders.length === 0 ? <p className="p-8 text-center text-xs text-gray-500">No order history is available for this account.</p> : <div className="divide-y divide-gray-100">{customerOrders.map((order) => <Link key={order.id} to={`/admin/orders/${order.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50"><div className="min-w-0"><p className="truncate text-xs font-medium text-gray-700">{order.product || 'Order'} <span className="font-normal text-gray-400">· {order.id}</span></p><p className="mt-1 text-[10px] text-gray-400">{order.date || 'No date'} · {order.status || 'Pending'}</p></div><span className="shrink-0 text-xs font-semibold text-gray-700">{formatKes(orderValue(order))}</span></Link>)}</div>}
         </section>
       </div>
@@ -359,7 +359,7 @@ export function CustomerDetailsPage() {
 }
 
 function DetailRow({ icon: Icon, label, value, href }) {
-  const content = href ? <a href={href} className="font-medium text-gray-700 hover:text-orange-600">{value}</a> : <span className="font-medium text-gray-700">{value}</span>
+  const content = href ? <a href={href} className="font-medium text-gray-700 accent-hover-text">{value}</a> : <span className="font-medium text-gray-700">{value}</span>
   return <div className="flex items-center gap-2"><Icon className="h-3.5 w-3.5 shrink-0 text-gray-400" /><span className="text-gray-400">{label}</span><span className="ml-auto truncate">{content}</span></div>
 }
 
@@ -368,5 +368,5 @@ function MiniMetric({ label, value }) {
 }
 
 function CustomerNotFound({ onBack }) {
-  return <main className="w-full flex-1 px-4 py-5 sm:px-6"><div className="rounded-lg border border-gray-200 bg-white p-10 text-center"><Users className="mx-auto h-8 w-8 text-gray-300" /><h1 className="mt-3 text-sm font-semibold text-gray-700">Customer not found</h1><button type="button" onClick={onBack} className="mt-4 text-xs font-medium text-orange-600 hover:underline">Return to customers</button></div></main>
+  return <main className="w-full flex-1 px-4 py-5 sm:px-6"><div className="rounded-lg border border-gray-200 bg-white p-10 text-center"><Users className="mx-auto h-8 w-8 text-gray-300" /><h1 className="mt-3 text-sm font-semibold text-gray-700">Customer not found</h1><button type="button" onClick={onBack} className="mt-4 text-xs font-medium accent-text hover:underline">Return to customers</button></div></main>
 }

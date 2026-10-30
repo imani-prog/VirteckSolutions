@@ -61,7 +61,7 @@ export default function ProductDetail() {
     return (
       <div className="mx-auto max-w-2xl px-6 py-20 text-center">
         <p style={{ color: 'var(--color-text-soft)' }}>We couldn't find that product.</p>
-        <Link to="/shop" className="mt-4 inline-block text-sm font-semibold text-signal transition-colors hover:text-orange-500">
+        <Link to="/shop" className="mt-4 inline-block text-sm font-semibold accent-text transition-colors accent-hover-text">
           Back to shop
         </Link>
       </div>
@@ -82,7 +82,7 @@ export default function ProductDetail() {
     <div className="mx-auto max-w-7xl px-5 py-10">
       <Link
         to="/shop"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold transition-colors hover:text-orange-500"
+        className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold transition-colors accent-hover-text"
         
       >
         <ArrowLeft className="h-4 w-4" />
@@ -123,7 +123,7 @@ export default function ProductDetail() {
           )}
 
           <div className="mt-4 flex items-baseline gap-2">
-            <span className="text-2xl text-orange-600 font-bold">
+            <span className="text-2xl accent-text font-bold">
               {formatKes(product.price)}
             </span>
             {product.oldPrice && (
@@ -137,7 +137,7 @@ export default function ProductDetail() {
             type="button"
             onClick={toggleFavorite}
             aria-pressed={favoriteIds.includes(product.id)}
-            className="mt-3 inline-flex w-fit items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors hover:border-orange-500"
+            className="mt-3 inline-flex w-fit items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors accent-hover-border"
             style={{ borderColor: favoriteIds.includes(product.id) ? 'var(--color-signal)' : 'var(--color-line-soft)', color: favoriteIds.includes(product.id) ? 'var(--color-signal)' : 'var(--color-text)' }}
           >
             <Heart className="h-4 w-4" fill={favoriteIds.includes(product.id) ? 'currentColor' : 'none'} />
@@ -150,7 +150,7 @@ export default function ProductDetail() {
               <li key={spec} className="flex items-center gap-2 text-sm" >
                 {(() => {
                   const SpecIcon = getSpecIcon(spec)
-                  return <SpecIcon className="h-3.5 w-3.5 text-orange-600 shrink-0" />
+                  return <SpecIcon className="h-3.5 w-3.5 accent-text shrink-0" />
                 })()}
                 {spec}
               </li>
@@ -170,15 +170,15 @@ export default function ProductDetail() {
 
           <div className="mt-5 grid gap-2 border-gray-300 py-4 sm:grid-cols-3 sm:gap-3">
             <div className="flex items-start gap-2 text-xs">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" />
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 accent-text" />
               <span><strong className="block text-sm">{condition}</strong>Product condition</span>
             </div>
             <div className="flex items-start gap-2 text-xs">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" />
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 accent-text" />
               <span><strong className="block text-sm">{warranty}</strong>Warranty coverage</span>
             </div>
             <div className="flex items-start gap-2 text-xs">
-              <Truck className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" />
+              <Truck className="mt-0.5 h-4 w-4 shrink-0 accent-text" />
               <span><strong className="block text-sm">Countrywide</strong>Delivery available</span>
             </div>
           </div>
@@ -211,7 +211,7 @@ export default function ProductDetail() {
                         <dt className="flex items-center gap-2 text-gray-800">
                           {(() => {
                             const SpecIcon = getSpecIcon(label)
-                            return <SpecIcon className="h-3.5 w-3.5 shrink-0 text-orange-600" />
+                            return <SpecIcon className="h-3.5 w-3.5 shrink-0 accent-text" />
                           })()}
                           {label}
                         </dt>
@@ -221,7 +221,7 @@ export default function ProductDetail() {
                       <dd className="flex items-center gap-2">
                         {(() => {
                           const SpecIcon = getSpecIcon(value)
-                          return <SpecIcon className="h-3.5 w-3.5 shrink-0 text-orange-600" />
+                          return <SpecIcon className="h-3.5 w-3.5 shrink-0 accent-text" />
                         })()}
                         {value}
                       </dd>
@@ -238,10 +238,10 @@ export default function ProductDetail() {
         <section className="mt-14 border-t border-gray-300 pt-8">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-orange-600">Keep browsing</p>
+              <p className="text-sm font-semibold uppercase tracking-wide accent-text">Keep browsing</p>
               <h2 className="mt-1 text-2xl font-semibold">You may also like</h2>
             </div>
-            <Link to={`/shop?category=${product.category}`} className="text-sm font-semibold text-orange-600 hover:text-orange-700">
+            <Link to={`/shop?category=${product.category}`} className="text-sm font-semibold accent-text accent-hover-text">
               View all
             </Link>
           </div>

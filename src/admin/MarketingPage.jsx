@@ -400,7 +400,7 @@ export default function MarketingPage() {
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard
           icon={Megaphone}
-          iconClassName="text-[color:var(--color-signal)]"
+          iconClassName="accent-text"
           value={stats.activePromos}
           label="Active promotions"
         />
@@ -441,7 +441,7 @@ export default function MarketingPage() {
             value={promoQuery}
             onChange={(e) => setPromoQuery(e.target.value)}
             placeholder="Search promotions..."
-            className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+            className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors accent-focus"
             style={{ color: 'var(--color-text)' }}
           />
         </div>
@@ -449,7 +449,7 @@ export default function MarketingPage() {
         <select
           value={promoStatusFilter}
           onChange={(e) => setPromoStatusFilter(e.target.value)}
-          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
           style={{ color: 'var(--color-text)' }}
         >
           {PROMO_STATUS_FILTERS.map((s) => (
@@ -557,7 +557,7 @@ export default function MarketingPage() {
             value={dealQuery}
             onChange={(e) => setDealQuery(e.target.value)}
             placeholder="Search deals..."
-            className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+            className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors accent-focus"
             style={{ color: 'var(--color-text)' }}
           />
         </div>

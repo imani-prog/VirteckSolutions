@@ -497,7 +497,7 @@ export default function FinancePage() {
       {/* Overview stats */}
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
         {stats.map(({ label, value, icon: Icon }) => (
-          <StatCard key={label} icon={Icon} iconClassName="text-[color:var(--color-signal)]" value={value} label={label} />
+          <StatCard key={label} icon={Icon} iconClassName="accent-text" value={value} label={label} />
         ))}
       </div>
 
@@ -541,7 +541,7 @@ export default function FinancePage() {
             {PAYSTACK_STATS.map(({ icon: Icon, label, value, change, helper }) => (
               <div key={label} className="rounded-md border border-gray-100 px-2 py-1.5" title={helper}>
                 <p className="flex items-center gap-1 text-xs text-gray-500">
-                  <Icon className="h-3 w-3 shrink-0 text-orange-500" />
+                  <Icon className="h-3 w-3 shrink-0 accent-text" />
                   <span className="truncate">{label}</span>
                 </p>
 
@@ -561,7 +561,7 @@ export default function FinancePage() {
           <div className="mt-2 flex flex-1 flex-col justify-center rounded-md border border-gray-200  px-2.5 py-2">
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-1 text-xs text-gray-500 font-medium ">
-                <Landmark className="h-3 w-3 text-orange-600" />
+                <Landmark className="h-3 w-3 accent-text" />
                 Next payout
               </p>
               <p className="text-[10px] text-gray-500">{PAYSTACK_META.nextPayout.date}</p>
@@ -874,7 +874,7 @@ export default function FinancePage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search transactions..."
-              className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors accent-focus"
               style={{ color: 'var(--color-text)' }}
             />
           </div>
@@ -882,7 +882,7 @@ export default function FinancePage() {
           <select
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
-            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
             style={{ color: 'var(--color-text)' }}
           >
             {TRANSACTION_STATUS_FILTERS.map((s) => (
@@ -895,7 +895,7 @@ export default function FinancePage() {
           <select
             value={methodFilter}
             onChange={(event) => setMethodFilter(event.target.value)}
-            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
             style={{ color: 'var(--color-text)' }}
           >
             {TRANSACTION_METHOD_FILTERS.map((m) => (
@@ -909,7 +909,7 @@ export default function FinancePage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="text-xs font-medium text-orange-600 hover:underline"
+              className="text-xs font-medium accent-text hover:underline"
             >
               Clear filters
             </button>

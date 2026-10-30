@@ -67,7 +67,7 @@ function AdminSearchBox({
       }}
     >
       <div
-        className="flex h-8 items-center gap-2 rounded-md border border-gray-200 px-3 transition-colors focus-within:border-orange-500"
+        className="flex h-8 items-center gap-2 rounded-md border border-gray-200 px-3 transition-colors accent-focus-within"
         style={{ backgroundColor: 'var(--color-paper-raised)' }}
       >
         <Search className="h-3.5 w-3.5 shrink-0 text-gray-400" />
@@ -546,7 +546,7 @@ export default function AdminTopbar() {
                           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${
                             notification.priority === 'high'
                               ? 'bg-red-50 text-red-600'
-                              : 'bg-orange-50 text-orange-600'
+                              : 'accent-soft-bg accent-text'
                           }`}
                         >
                           <Icon className="h-3.5 w-3.5" />
@@ -577,7 +577,7 @@ export default function AdminTopbar() {
                         setNotificationOpen(false)
                         navigate('/admin/orders')
                       }}
-                      className="text-[10px] font-medium text-orange-600 hover:underline"
+                      className="text-[10px] font-medium accent-text hover:underline"
                     >
                       Review admin activity
                     </button>

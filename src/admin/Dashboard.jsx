@@ -104,7 +104,7 @@ function DashboardMiniCard({
 return (
     <div className="flex items-center gap-2 rounded-md border border-gray-200 px-2.5 py-2 transition-colors hover:border-gray-300">
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md">
-        <Icon className="h-4.5 w-4.5 text-orange-600" />
+        <Icon className="h-4.5 w-4.5 accent-text" />
       </span>
 
       <div className="min-w-0 flex-1">
@@ -285,7 +285,7 @@ export default function Dashboard() {
           </button>
           <Link
             to="/admin/orders"
-            className="flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium hover:bg-orange-600 hover:text-white hover:cursor-pointer hover:font-bold"
+            className="flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium accent-hover-bg hover:text-white hover:cursor-pointer hover:font-bold"
             
           >
             <ClipboardList className="h-3 w-3" />
@@ -293,7 +293,7 @@ export default function Dashboard() {
           </Link>
           <Link
             to="/admin/categories"
-            className="flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium hover:cursor-pointer hover:bg-orange-600 hover:text-white hover:font-bold"
+            className="flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium hover:cursor-pointer accent-hover-bg hover:text-white hover:font-bold"
            
           >
             <Tags className="h-3 w-3" />
@@ -303,7 +303,7 @@ export default function Dashboard() {
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium hover:cursor-pointer hover:bg-orange-600 hover:text-white hover:font-bold"
+            className="flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium hover:cursor-pointer accent-hover-bg hover:text-white hover:font-bold"
            
           >
             <Store className="h-3 w-3" />
@@ -327,7 +327,7 @@ export default function Dashboard() {
             <p className="mt-1 truncate text-sm font-bold sm:text-base">{value}</p>
 
             {delta && (
-              <p className={`mt-0.5 truncate text-[10px] font-medium ${trend === 'up' ? 'text-green-600' : trend === 'down' ? 'text-red-600' : ''}`} style={trend === 'neutral' ? { color: 'var(--color-orange-500)' } : undefined}>
+              <p className={`mt-0.5 truncate text-[10px] font-medium ${trend === 'up' ? 'text-green-600' : trend === 'down' ? 'text-red-600' : ''}`} style={trend === 'neutral' ? { color: 'var(--color-signal)' } : undefined}>
                 {delta}
               </p>
             )}
@@ -341,7 +341,7 @@ export default function Dashboard() {
           <div className="rounded-lg border border-gray-200 p-3" >
             <div className="mb-2 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <ChartSpline className="h-4.5 w-4.5 text-orange-700" />
+                <ChartSpline className="h-4.5 w-4.5 accent-text" />
                 <h2 className="text-sm font-semibold">Revenue This Week</h2>
               </div>
               <span className="text-xs text-gray-700" >Est. WhatsApp orders</span>
@@ -512,7 +512,7 @@ export default function Dashboard() {
           })
         }}
         aria-label="Scroll products left"
-        className="flex h-6 w-6 items-center justify-center transition-colors font-semibold cursor-pointer hover:text-orange-600 sm:h-7 sm:w-7"
+        className="flex h-6 w-6 items-center justify-center transition-colors font-semibold cursor-pointer accent-hover-text sm:h-7 sm:w-7"
       >
         <ChevronLeft className="h-4.5 w-4.5" />
       </button>
@@ -527,7 +527,7 @@ export default function Dashboard() {
           })
         }}
         aria-label="Scroll products right"
-        className="flex h-6 w-6 items-center justify-center font-semibold transition-colors cursor-pointer hover:text-orange-600 sm:h-7 sm:w-7"
+        className="flex h-6 w-6 items-center justify-center font-semibold transition-colors cursor-pointer accent-hover-text sm:h-7 sm:w-7"
       >
         <ChevronRight className="h-4.5 w-4.5 " />
       </button>
@@ -535,7 +535,7 @@ export default function Dashboard() {
       {/* View all */}
       <Link
         to="/admin/products"
-        className="ml-0.5 flex items-center gap-0.5 text-[11px] font-medium hover:text-orange-600 hover:underline sm:text-sm"
+        className="ml-0.5 flex items-center gap-0.5 text-[11px] font-medium accent-hover-text hover:underline sm:text-sm"
       >
         View all
         <ArrowRight className="h-2.5 w-2.5" />
@@ -753,7 +753,7 @@ export default function Dashboard() {
               <ShoppingCartPlus className="h-4.5 w-4.5" style={{ color: 'var(--color-signal)' }} />
               <h2 className="text-sm font-semibold">Recent Orders</h2>
             </div>
-            <Link to="/admin/orders" className="flex items-center gap-0.5 text-sm font-medium hover:text-orange-600 hover:underline">
+            <Link to="/admin/orders" className="flex items-center gap-0.5 text-sm font-medium accent-hover-text hover:underline">
               View all <ArrowRight className="h-2.5 w-2.5" />
             </Link>
           </div>
@@ -796,7 +796,7 @@ export default function Dashboard() {
               <Activity className="h-3.5 w-3.5" style={{ color: 'var(--color-signal)' }} />
               <h2 className="text-sm font-semibold">Recent Activity</h2>
             </div>
-            <Link to="/admin/orders" className="flex items-center gap-0.5 text-sm font-medium hover:text-orange-600 hover:underline">
+            <Link to="/admin/orders" className="flex items-center gap-0.5 text-sm font-medium accent-hover-text hover:underline">
               View all <ArrowRight className="h-2.5 w-2.5" />
             </Link>
           </div>

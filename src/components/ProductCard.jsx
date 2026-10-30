@@ -40,7 +40,7 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
                   onClick={() => onToggleFavorite(product.id)}
                   aria-pressed={isFavorite}
                   aria-label={`${isFavorite ? 'Remove' : 'Save'} ${product.name} ${isFavorite ? 'from' : 'to'} favorites`}
-                  className="flex h-7 w-7 items-center justify-center rounded-md border transition-colors hover:border-orange-500"
+                  className="flex h-7 w-7 items-center justify-center rounded-md border transition-colors accent-hover-border"
                   style={{ borderColor: isFavorite ? 'var(--color-signal)' : 'var(--color-line-soft)', color: isFavorite ? 'var(--color-signal)' : 'var(--color-text-soft)' }}
                 >
                   <Heart className="h-3.5 w-3.5" fill={isFavorite ? 'currentColor' : 'none'} />
@@ -54,7 +54,7 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
                   aria-pressed={isCompared}
                   aria-label={`${isCompared ? 'Remove' : 'Add'} ${product.name} ${isCompared ? 'from' : 'to'} comparison`}
                   title={compareDisabled && !isCompared ? 'Compare products from the same category' : undefined}
-                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-[0.6rem] font-medium transition-colors hover:border-orange-500 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40 sm:h-auto sm:w-auto sm:gap-1 sm:px-2 sm:py-1 sm:text-xs"
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-[0.6rem] font-medium transition-colors accent-hover-border accent-hover-text disabled:cursor-not-allowed disabled:opacity-40 sm:h-auto sm:w-auto sm:gap-1 sm:px-2 sm:py-1 sm:text-xs"
                   style={{
                     borderColor: isCompared ? 'var(--color-signal)' : 'var(--color-line-soft)',
                     color: isCompared ? 'var(--color-signal)' : 'var(--color-text-soft)',
@@ -71,7 +71,7 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
         </div>
 
         <div className="mt-auto flex items-baseline gap-1.5 pt-0.5 sm:gap-2 sm:pt-1">
-          <span className="text-xs font-bold text-orange-600 sm:text-sm">{formatKes(product.price)}</span>
+          <span className="text-xs font-bold accent-text sm:text-sm">{formatKes(product.price)}</span>
           {product.oldPrice && (
             <span className="text-[0.65rem] line-through text-gray-500 sm:text-xs">
               {formatKes(product.oldPrice)}
@@ -82,7 +82,7 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
         <div className="mt-0.5 grid grid-cols-2 gap-1.5 sm:mt-1 sm:flex sm:items-center sm:justify-between sm:gap-2">
           <Link
             to={`/product/${product.id}`}
-            className="inline-flex min-w-0 items-center justify-center gap-1 rounded-md border border-gray-300 px-1.5 py-1 text-[0.65rem] font-medium transition-colors hover:text-orange-500 hover:font-semibold sm:px-2.5 sm:py-1.5 sm:text-xs"
+            className="inline-flex min-w-0 items-center justify-center gap-1 rounded-md border border-gray-300 px-1.5 py-1 text-[0.65rem] font-medium transition-colors accent-hover-text hover:font-semibold sm:px-2.5 sm:py-1.5 sm:text-xs"
           >
             View details
             <ArrowIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
@@ -92,7 +92,7 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
               href={waLink(productOrderMessage(product))}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex min-w-0 items-center justify-center gap-1 rounded-md border border-gray-300 bg-orange-500 px-1.5 py-1 text-[0.65rem] font-medium text-white transition-colors hover:bg-green-500 hover:text-white sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs"
+              className="group inline-flex min-w-0 items-center justify-center gap-1 rounded-md border border-gray-300 accent-bg px-1.5 py-1 text-[0.65rem] font-medium text-white transition-colors hover:bg-green-500 hover:text-white sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs"
             >
               Shop Now
               <WhatsAppIcon className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100 sm:h-3.5 sm:w-3.5" />

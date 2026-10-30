@@ -49,7 +49,7 @@ const PAYMENT_STYLES = {
   Refunded: { bg: '#FEE2E2', color: '#DC2626' },
 }
 
-const orderInputClass = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-orange-500 focus:ring-0'
+const orderInputClass = 'mt-1 w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm outline-none accent-focus focus:ring-0'
 
 /* ------------------------------------------------------------
  * Order helpers
@@ -225,7 +225,7 @@ function exportOrdersCsv(list) {
 function StatCard({ icon: Icon, iconClassName, value, label, detail }) {
   return (
     <div className="flex min-w-0 items-start gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
-      <Icon className={`h-5 w-5 text-orange-600 shrink-0 ${iconClassName}`} />
+      <Icon className={`h-5 w-5 accent-text shrink-0 ${iconClassName}`} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <p className="wrap-break-word text-lg font-semibold leading-none">{value}</p>
@@ -246,7 +246,7 @@ function StatusSelect({ value, onChange, compact = false }) {
       onChange={onChange}
       className={`rounded-full border-0 font-medium outline-none ${
         compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1.5 text-xs'
-        } focus:border-orange-500 focus:outline-none focus:ring-0`}
+        } accent-focus focus:outline-none focus:ring-0`}
       style={{color: style.color }}
     >
       {STATUSES.map((s) => (
@@ -490,7 +490,7 @@ export default function OrdersPage() {
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-6">
         <StatCard
           icon={ClipboardList}
-          iconClassName="text-[color:var(--color-signal)]"
+          iconClassName="accent-text"
           value={stats.total}
           label="Total orders"
           detail={`${stats.confirmed} confirmed`}
@@ -510,7 +510,7 @@ export default function OrdersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search orders, customers, phone..."
-            className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500 focus:ring-0"
+            className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors accent-focus focus:ring-0"
             
           />
         </div>
@@ -519,7 +519,7 @@ export default function OrdersPage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter by status"
-          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500 focus:ring-0"
+          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus focus:ring-0"
           
         >
           {STATUS_FILTERS.map((s) => (
@@ -533,7 +533,7 @@ export default function OrdersPage() {
           value={paymentFilter}
           onChange={(e) => setPaymentFilter(e.target.value)}
           aria-label="Filter by payment status"
-          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500 focus:ring-0"
+          className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus focus:ring-0"
          
         >
           <option value="all">All payments</option>
@@ -548,7 +548,7 @@ export default function OrdersPage() {
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
             aria-label="From date"
-            className="h-9 rounded-md border border-gray-200 bg-transparent px-2 text-xs outline-none focus:border-orange-500 focus:ring-0"
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2 text-xs outline-none accent-focus focus:ring-0"
            
           />
           <span className="text-[11px] text-gray-400">to</span>
@@ -557,13 +557,13 @@ export default function OrdersPage() {
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
             aria-label="To date"
-            className="h-9 rounded-md border border-gray-200 bg-transparent px-2 text-xs outline-none focus:border-orange-500 focus:ring-0"
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2 text-xs outline-none accent-focus focus:ring-0"
           
           />
         </div>
 
         {hasActiveFilters && (
-          <button type="button" onClick={clearFilters} className="text-xs font-medium text-orange-600 hover:underline">
+          <button type="button" onClick={clearFilters} className="text-xs font-medium accent-text hover:underline">
             Clear filters
           </button>
         )}
@@ -573,13 +573,13 @@ export default function OrdersPage() {
       {/* Bulk actions */}
       {selectedIds.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 px-3 py-2">
-          <span className="text-xs font-semibold text-orange-700">{selectedIds.length} selected</span>
+          <span className="text-xs font-semibold accent-text">{selectedIds.length} selected</span>
 
           <select
             value=""
             onChange={(e) => applyBulkStatus(e.target.value)}
             aria-label="Change status for selected orders"
-            className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500"
+            className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none accent-focus"
           >
             <option value="">Change status…</option>
             {STATUSES.map((s) => (
@@ -975,7 +975,7 @@ export function OrderDetailsPage() {
             >
               <Copy className="h-3.5 w-3.5" /> Duplicate
             </button>
-            <Link to={`/admin/orders/${order.id}/edit`} className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white hover:bg-orange-700">
+            <Link to={`/admin/orders/${order.id}/edit`} className="inline-flex items-center gap-2 rounded-md accent-bg px-3 py-2 text-xs font-medium text-white accent-hover-bg">
               <Pencil className="h-3.5 w-3.5" /> Edit order
             </Link>
           </div>
@@ -1019,7 +1019,7 @@ export function OrderDetailsPage() {
               {STATUSES.filter((status) => status !== 'Cancelled').map((status, index) => {
                 const active = order.status === status
                 const complete = ['Confirmed', 'Delivered'].indexOf(order.status) >= index
-                return <div key={status} className="flex items-center gap-2 text-xs"><span className={`h-2.5 w-2.5 rounded-full ${active || complete ? 'bg-orange-500' : 'bg-gray-200'}`} /><span className={active || complete ? 'font-medium text-gray-700' : 'text-gray-400'}>{status}</span></div>
+                return <div key={status} className="flex items-center gap-2 text-xs"><span className={`h-2.5 w-2.5 rounded-full ${active || complete ? 'accent-bg' : 'bg-gray-200'}`} /><span className={active || complete ? 'font-medium text-gray-700' : 'text-gray-400'}>{status}</span></div>
               })}
             </div>
           </section>
@@ -1052,7 +1052,7 @@ export function OrderDetailsPage() {
             <div className="mt-3 space-y-3">
               {[...order.history].reverse().map((entry, index) => (
                 <div key={`${entry.status}-${index}`} className="flex items-start gap-2 text-xs">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-orange-500" />
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full accent-bg" />
                   <div className="min-w-0">
                     <p className="font-medium text-gray-700">{entry.status}</p>
                     <p className="text-[10px] text-gray-400">{formatMoment(entry.at)}</p>
@@ -1137,7 +1137,7 @@ export function OrderFormPage({ isNew = false }) {
           : 'Update the customer, pricing, payment, delivery and fulfilment details.'}
         backLabel={isNew ? 'Back to orders' : 'Back to order'}
         onBack={() => navigate(isNew ? '/admin/orders' : `/admin/orders/${orderId}`)}
-        action={<button type="submit" form="order-form" className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white hover:bg-orange-700">
+        action={<button type="submit" form="order-form" className="inline-flex items-center gap-2 rounded-md accent-bg px-3 py-2 text-xs font-medium text-white accent-hover-bg">
           <Save className="h-3.5 w-3.5" /> {isNew ? 'Log order' : 'Save changes'}</button>}
       />
       <form id="order-form" onSubmit={save} noValidate className="border border-gray-200 bg-white rounded-lg p-4 sm:p-6">
@@ -1154,7 +1154,7 @@ function OrderPageFrame({ children }) {
 function OrderPageHeader({ title, description, backLabel, onBack, action }) {
   return <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
     <div>
-      <button type="button" onClick={onBack} className="mb-3 inline-flex items-center gap-2 text-xs text-gray-500 hover:text-orange-600">
+      <button type="button" onClick={onBack} className="mb-3 inline-flex items-center gap-2 text-xs text-gray-500 accent-hover-text">
         <ArrowLeft className="h-3.5 w-3.5" /> {backLabel}</button>
         <p className="text-[11px] font-medium  tracking-wide text-gray-500"></p>
         <h1 className="text-xl font-semibold text-gray-800 sm:text-2xl">{title}</h1>
@@ -1166,7 +1166,7 @@ function EmptyOrderPage({ onBack }) {
   return <div className="border border-gray-200 rounded-lg bg-white p-8 text-center">
           <ClipboardList className="mx-auto h-8 w-8 text-gray-300" />
           <h1 className="mt-3 text-base font-semibold text-gray-700">Order not found</h1>
-          <button type="button" onClick={onBack} className="mt-4 text-xs font-medium text-orange-600 hover:underline">Return to orders</button>
+          <button type="button" onClick={onBack} className="mt-4 text-xs font-medium accent-text hover:underline">Return to orders</button>
           </div>
 }
 

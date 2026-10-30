@@ -81,7 +81,7 @@ function StockBadge({ stock }) {
 
   const styles = {
     in: 'text-green-700',
-    low: 'text-orange-700',
+    low: ' accent-text',
     out: 'text-red-700',
   }
 
@@ -100,9 +100,9 @@ function StockBadge({ stock }) {
 
 function StatCard({ icon: Icon, label, value, detail, tone = 'default' }) {
   const tones = {
-    default: { bg: '', text: 'text-orange-600' },
-    warning: { bg: '', text: 'text-orange-600' },
-    danger: { bg: '', text: 'text-orange-600' },
+    default: { bg: '', text: ' accent-text' },
+    warning: { bg: '', text: ' accent-text' },
+    danger: { bg: '', text: ' accent-text' },
   }
   const t = tones[tone]
 
@@ -523,7 +523,7 @@ export default function ProductsPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search products..."
-              className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors accent-focus"
               style={{ color: 'var(--color-text)' }}
             />
           </div>
@@ -533,7 +533,7 @@ export default function ProductsPage() {
             <select
               value={categoryFilter}
               onChange={(event) => setCategoryFilter(event.target.value)}
-              className="h-9 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs capitalize outline-none focus:border-orange-500"
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs capitalize outline-none accent-focus"
               style={{ color: 'var(--color-text)' }}
             >
               <option value="all">All categories</option>
@@ -551,7 +551,7 @@ export default function ProductsPage() {
             <select
               value={stockFilter}
               onChange={(event) => setStockFilter(event.target.value)}
-              className="h-9 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
               style={{ color: 'var(--color-text)' }}
             >
               {STOCK_FILTERS.map((filter) => (
@@ -563,7 +563,7 @@ export default function ProductsPage() {
             <select
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
-              className="h-9 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
               style={{ color: 'var(--color-text)' }}
             >
               {STATUS_FILTERS.map((filter) => (
@@ -578,7 +578,7 @@ export default function ProductsPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="text-xs font-medium text-orange-600 hover:underline"
+                className="text-xs font-medium accent-text hover:underline"
               >
                 Clear filters
               </button>
@@ -596,7 +596,7 @@ export default function ProductsPage() {
             <button
               type="button"
               onClick={handleExport}
-              className="flex w-full items-center justify-center gap-1.5 rounded-md border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:border-orange-500 hover:text-orange-600"
+              className="flex w-full items-center justify-center gap-1.5 rounded-md border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 accent-hover-border accent-hover-text"
             >
               <Download className="h-4 w-4" />
               Export CSV
@@ -613,7 +613,7 @@ export default function ProductsPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search products..."
-              className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors accent-focus"
               style={{ color: 'var(--color-text)' }}
             />
           </div>
@@ -621,7 +621,7 @@ export default function ProductsPage() {
           <select
             value={categoryFilter}
             onChange={(event) => setCategoryFilter(event.target.value)}
-            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs capitalize outline-none focus:border-orange-500"
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs capitalize outline-none accent-focus"
             style={{ color: 'var(--color-text)' }}
           >
             <option value="all">All categories</option>
@@ -639,7 +639,7 @@ export default function ProductsPage() {
           <select
             value={stockFilter}
             onChange={(event) => setStockFilter(event.target.value)}
-            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
             style={{ color: 'var(--color-text)' }}
           >
             {STOCK_FILTERS.map((filter) => (
@@ -652,7 +652,7 @@ export default function ProductsPage() {
           <select
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
-            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
             style={{ color: 'var(--color-text)' }}
           >
             {STATUS_FILTERS.map((filter) => (
@@ -664,7 +664,7 @@ export default function ProductsPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="whitespace-nowrap text-xs font-medium text-orange-600 hover:underline"
+              className="whitespace-nowrap text-xs font-medium accent-text hover:underline"
             >
               Clear filters
             </button>
@@ -673,7 +673,7 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={handleExport}
-            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:border-orange-500 hover:text-orange-600 cursor-pointer"
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 accent-hover-border accent-hover-text cursor-pointer"
           >
             <Download className="h-4 w-4" />
             Export CSV
@@ -694,7 +694,7 @@ export default function ProductsPage() {
         <button
           type="button"
           onClick={() => setMoreFiltersOpen((open) => !open)}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:text-orange-700"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold accent-text accent-hover-text"
           aria-expanded={moreFiltersOpen}
         >
           <Filter className="h-3.5 w-3.5" />
@@ -707,7 +707,7 @@ export default function ProductsPage() {
             <select
               value={brandFilter}
               onChange={(event) => setBrandFilter(event.target.value)}
-              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
               aria-label="Filter by brand"
             >
               <option value="all">All brands</option>
@@ -717,7 +717,7 @@ export default function ProductsPage() {
             <select
               value={badgeFilter}
               onChange={(event) => setBadgeFilter(event.target.value)}
-              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
               aria-label="Filter by badge"
             >
               <option value="all">All badges</option>
@@ -734,7 +734,7 @@ export default function ProductsPage() {
                 onChange={(event) => setPriceMin(event.target.value)}
                 placeholder="Min price"
                 aria-label="Minimum price"
-                className="h-9 min-w-0 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+                className="h-9 min-w-0 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
               />
               <span className="text-xs text-gray-400">to</span>
               <input
@@ -744,14 +744,14 @@ export default function ProductsPage() {
                 onChange={(event) => setPriceMax(event.target.value)}
                 placeholder="Max price"
                 aria-label="Maximum price"
-                className="h-9 min-w-0 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+                className="h-9 min-w-0 w-full rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
               />
             </div>
 
             <select
               value={completenessFilter}
               onChange={(event) => setCompletenessFilter(event.target.value)}
-              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
               aria-label="Filter by product completeness"
             >
               <option value="all">All content</option>
@@ -762,7 +762,7 @@ export default function ProductsPage() {
             <select
               value={recentFilter}
               onChange={(event) => setRecentFilter(event.target.value)}
-              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
               aria-label="Filter by date added"
             >
               <option value="all">Any date added</option>
@@ -772,7 +772,7 @@ export default function ProductsPage() {
             <select
               value={sort.key}
               onChange={(event) => setSort({ key: event.target.value, direction: 'desc' })}
-              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+              className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
               aria-label="Sort products by"
             >
               <option value="name">Sort by name</option>
@@ -786,7 +786,7 @@ export default function ProductsPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="h-9 rounded-md border border-gray-200 px-2.5 text-xs font-medium text-gray-600 hover:border-orange-500 hover:text-orange-600"
+              className="h-9 rounded-md border border-gray-200 px-2.5 text-xs font-medium text-gray-600 accent-hover-border accent-hover-text"
             >
               Reset all filters
             </button>
@@ -818,7 +818,7 @@ export default function ProductsPage() {
               setBulkCategory(event.target.value)
               handleBulkUpdate('category', event.target.value)
             }}
-            className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500"
+            className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none accent-focus"
           >
             <option value="">Change category</option>
             {categories.map((category) => {
@@ -841,7 +841,7 @@ export default function ProductsPage() {
               onChange={(event) => setBulkStock(event.target.value)}
               placeholder="Stock"
               aria-label="New stock quantity"
-              className="h-8 w-20 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500"
+              className="h-8 w-20 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none accent-focus"
             />
             <button
               type="button"
@@ -859,7 +859,7 @@ export default function ProductsPage() {
               setBulkBadge(event.target.value)
               handleBulkUpdate('badge', event.target.value)
             }}
-            className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500"
+            className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none accent-focus"
           >
             <option value="">Apply/remove badge</option>
             <option value="Deal">Deal</option>
@@ -873,7 +873,7 @@ export default function ProductsPage() {
               setBulkStatus(event.target.value)
               handleBulkUpdate('status', event.target.value)
             }}
-            className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500"
+            className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none accent-focus"
           >
             <option value="">Set visibility</option>
             {STATUS_FILTERS.filter((filter) => filter.id !== 'all').map((filter) => (
@@ -884,7 +884,7 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 cursor-pointer hover:text-orange-600"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 cursor-pointer accent-hover-text"
           >
             <Download className="h-3.5 w-3.5" />
             Export selected
@@ -900,7 +900,7 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={() => setSelectedIds([])}
-            className="ml-auto text-xs font-medium hover:text-orange-700 hover:underline cursor-pointer"
+            className="ml-auto text-xs font-medium accent-hover-text hover:underline cursor-pointer"
           >
             Clear selection
           </button>
@@ -930,7 +930,7 @@ export default function ProductsPage() {
                   checked={allVisibleSelected}
                   onChange={toggleVisibleSelection}
                   aria-label="Select visible products"
-                  className="accent-orange-600"
+                  className="accent-control"
                 />
               </th>
               <SortHeader label="Product" sortKey="name" />
@@ -973,7 +973,7 @@ export default function ProductsPage() {
                         checked={selectedIds.includes(p.id)}
                         onChange={() => toggleSelection(p.id)}
                         aria-label={`Select ${p.name}`}
-                        className="accent-orange-600"
+                        className="accent-control"
                       />
                     </td>
                     <td className="px-3 py-2">

@@ -96,7 +96,7 @@ export default function Header() {
               <Link
                 key={item.href}
                 to={item.href}
-                className="font-semibold transition-colors hover:text-orange-400"
+                className="font-semibold transition-colors accent-hover-text"
                 style={{
                   color: location.pathname === item.href || (item.href !== '/' && location.pathname.startsWith(item.href))
                     ? 'var(--color-signal)'
@@ -111,7 +111,7 @@ export default function Header() {
           {/* Desktop search — always-visible input */}
           <form onSubmit={handleSearchSubmit} className="hidden md:block">
             <div
-              className="flex items-center gap-2 rounded-full border px-3.5 py-2 border-gray-300 outline-none focus-within:border-orange-500"
+              className="flex items-center gap-2 rounded-full border px-3.5 py-2 border-gray-300 outline-none accent-focus-within"
               
             >
               <SearchBox
@@ -175,7 +175,7 @@ export default function Header() {
       >
         <form onSubmit={handleSearchSubmit} className="px-5 py-3">
           <div
-            className="flex items-center gap-2 rounded-full border px-3.5 py-2.5 focus-within:border-orange-500!"
+            className="flex items-center gap-2 rounded-full border px-3.5 py-2.5 accent-focus-within!"
             style={{ borderColor: 'var(--color-line-soft)' }}
           >
             <SearchBox
@@ -206,7 +206,7 @@ export default function Header() {
             <Link
               key={item.href}
               to={item.href}
-              className="py-3 text-base font-semibold transition-colors hover:text-orange-400"
+              className="py-3 text-base font-semibold transition-colors accent-hover-text"
             >
               {item.label}
             </Link>
@@ -266,9 +266,9 @@ function SearchBox({ products, query, setQuery, recentSearches, setRecentSearche
               type="button"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onSelectSearch(product.name)}
-              className="flex w-full items-start gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-orange-50"
+              className="flex w-full items-start gap-2 rounded-lg px-3 py-2 text-left transition-colors accent-hover-soft-bg"
             >
-              <Search className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-600" />
+              <Search className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-text" />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">{product.name}</span>
                 <span className="block text-xs text-gray-500">{product.brand} · {product.category}</span>
@@ -280,7 +280,7 @@ function SearchBox({ products, query, setQuery, recentSearches, setRecentSearche
             <>
               <div className="flex items-center justify-between px-3 py-2 text-[0.65rem] font-semibold uppercase tracking-wide text-gray-500">
                 Recent searches
-                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={clearRecentSearches} className="normal-case tracking-normal text-orange-600 hover:text-orange-700">
+                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={clearRecentSearches} className="normal-case tracking-normal accent-text accent-hover-text">
                   Clear
                 </button>
               </div>
@@ -290,7 +290,7 @@ function SearchBox({ products, query, setQuery, recentSearches, setRecentSearche
                   type="button"
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => onSelectSearch(search)}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-orange-50"
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors accent-hover-soft-bg"
                 >
                   <Search className="h-3.5 w-3.5 text-gray-400" />
                   {search}

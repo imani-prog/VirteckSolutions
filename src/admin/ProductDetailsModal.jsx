@@ -19,7 +19,7 @@ function Metric({ icon: Icon, label, value, detail }) {
   return (
     <div className="border border-gray-200 rounded-lg p-3">
       <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-gray-500">
-        <Icon className="h-3.5 w-3.5 text-orange-600" />
+        <Icon className="h-3.5 w-3.5 accent-text" />
         {label}
       </div>
       <p className="mt-1 text-base font-semibold text-gray-800">{value}</p>
@@ -39,7 +39,7 @@ export default function ProductDetailsPage() {
   if (!product) {
     return (
       <main className="w-full flex-1 px-4 py-8 sm:px-6">
-        <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-orange-600">
+        <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 accent-hover-text">
           <ArrowLeft className="h-4 w-4" /> Back to products
         </Link>
         <div className="mt-8 rounded-xl border border-gray-200 bg-white p-8 text-center">
@@ -80,10 +80,10 @@ export default function ProductDetailsPage() {
   return (
     <main className="-mx-4 w-[calc(100%+2rem)] flex-1 px-4 py-5 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-orange-600">
+        <Link to="/admin/products" className="inline-flex items-center gap-2 text-sm text-gray-600 accent-hover-text">
           <ArrowLeft className="h-4 w-4" /> Back to products
         </Link>
-        <button type="button" onClick={() => navigate(`/admin/products/${product.id}/edit`)} className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-700">
+        <button type="button" onClick={() => navigate(`/admin/products/${product.id}/edit`)} className="inline-flex items-center gap-2 rounded-md accent-bg px-3 py-2 text-sm font-medium text-white accent-hover-bg">
           <Edit className="h-4 w-4" /> Edit product
         </button>
       </div>
@@ -108,8 +108,8 @@ export default function ProductDetailsPage() {
                   onClick={() => setSelectedImageIndex(index)}
                   className={`flex h-16 items-center justify-center overflow-hidden rounded-lg border p-1 transition-colors sm:h-20 ${
                     index === selectedImageIndex
-                      ? 'border-orange-500 ring-1 ring-orange-500'
-                      : 'border-gray-200 hover:border-orange-300'
+                      ? 'accent-border ring-1 accent-ring'
+                      : 'border-gray-200 accent-hover-border'
                   }`}
                   aria-label={`View ${product.name} image ${index + 1}`}
                 >
@@ -123,9 +123,9 @@ export default function ProductDetailsPage() {
           <div className="space-y-6 p-4 sm:p-6 lg:p-8">
             <section>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-2xl font-bold text-orange-600">{formatKes(product.price)}</span>
+                <span className="text-2xl font-bold accent-text">{formatKes(product.price)}</span>
                 {product.oldPrice && <span className="text-sm text-gray-500 line-through">{formatKes(product.oldPrice)}</span>}
-                {product.badge && <span className="rounded-full  px-2 py-0.5 text-xs font-medium text-orange-700">{product.badge}</span>}
+                {product.badge && <span className="rounded-full  px-2 py-0.5 text-xs font-medium accent-text">{product.badge}</span>}
                 <span className="rounded-full  px-2 py-0.5 text-xs font-medium text-gray-700">{PRODUCT_STATUS_LABELS[getProductStatus(product)]}</span>
               </div>
               <p className="mt-1 text-xs text-gray-500">Catalog price · {completed.length ? `Average completed sale ${formatKes(average)}` : 'No completed sales yet'}</p>

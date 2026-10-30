@@ -98,7 +98,7 @@ export default function Pagination({
           <select
             value={pageSize}
             onChange={(e) => setPageSize(Number(e.target.value))}
-            className="h-7 rounded-md border border-gray-200 bg-transparent px-1.5 text-[11px] outline-none focus:border-orange-500"
+            className="h-7 rounded-md border border-gray-200 bg-transparent px-1.5 text-[11px] outline-none accent-focus"
             style={{ color: 'var(--color-text)' }}
             aria-label="Rows per page"
           >

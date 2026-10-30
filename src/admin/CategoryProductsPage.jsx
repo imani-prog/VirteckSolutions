@@ -148,7 +148,7 @@ export default function CategoryProductsPage() {
       <div className="space-y-4">
         <button
           onClick={() => navigate('/admin/categories')}
-          className="flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-orange-600"
+          className="flex items-center gap-2 text-sm font-medium text-gray-600 accent-hover-text"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Categories
@@ -181,7 +181,7 @@ export default function CategoryProductsPage() {
         
         <button
           onClick={() => navigate('/admin/categories')}
-          className="flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium transition-colors hover:text-orange-500 cursor-pointer"
+          className="flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium transition-colors accent-hover-text cursor-pointer"
           
         >
           <ArrowLeft className="h-4 w-4" />
@@ -247,7 +247,7 @@ export default function CategoryProductsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search products..."
-              className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors focus:border-orange-500"
+              className="h-9 w-full rounded-md border border-gray-200 bg-transparent pl-8 pr-3 text-xs outline-none transition-colors accent-focus"
               style={{ color: 'var(--color-text)' }}
             />
           </div>
@@ -255,7 +255,7 @@ export default function CategoryProductsPage() {
           <select
             value={stockFilter}
             onChange={(e) => setStockFilter(e.target.value)}
-            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none focus:border-orange-500"
+            className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs outline-none accent-focus"
             style={{ color: 'var(--color-text)' }}
           >
             <option value="all">All stock</option>
@@ -263,11 +263,11 @@ export default function CategoryProductsPage() {
             <option value="low-stock">Low stock</option>
             <option value="out-of-stock">Out of stock</option>
           </select>
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs focus:outline-none focus:border-orange-500" style={{ color: 'var(--color-text)' }}>
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs focus:outline-none accent-focus" style={{ color: 'var(--color-text)' }}>
             <option value="all">All visibility</option>
             {Object.entries(PRODUCT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
-          <select value={sort} onChange={(event) => setSort(event.target.value)} className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs focus:outline-none focus:border-orange-500" style={{ color: 'var(--color-text)' }}>
+          <select value={sort} onChange={(event) => setSort(event.target.value)} className="h-9 rounded-md border border-gray-200 bg-transparent px-2.5 text-xs focus:outline-none accent-focus" style={{ color: 'var(--color-text)' }}>
             <option value="name">Sort: Name</option>
             <option value="price">Sort: Price</option>
             <option value="stock">Sort: Stock</option>
@@ -281,7 +281,7 @@ export default function CategoryProductsPage() {
                 setStockFilter('all')
                 setStatusFilter('all')
               }}
-              className="flex items-center gap-1 text-xs font-medium text-orange-600 hover:underline"
+              className="flex items-center gap-1 text-xs font-medium accent-text hover:underline"
             >
               <X className="h-3 w-3" />
               Clear

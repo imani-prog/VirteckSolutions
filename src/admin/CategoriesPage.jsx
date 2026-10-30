@@ -425,10 +425,10 @@ export default function CategoriesPage() {
       <section aria-label="Category overview">
        
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard icon={Tags} iconClassName="text-[color:var(--color-signal)]" value={stats.total} label="Total categories" detail={`${stats.inUse} currently in use`} />
-          <StatCard icon={Package} iconClassName="text-orange-600" value={stats.units} label="Inventory units" detail={`${stats.active} active products`} />
-          <StatCard icon={Wallet} iconClassName="text-orange-600" value={formatCompactKes(stats.value)} label="Inventory value" detail="Estimated retail value" />
-          <StatCard icon={AlertTriangle} iconClassName="text-orange-600" value={stats.empty} label="Empty categories" detail="Ready for products" />
+          <StatCard icon={Tags} iconClassName="accent-text" value={stats.total} label="Total categories" detail={`${stats.inUse} currently in use`} />
+          <StatCard icon={Package} iconClassName=" accent-text" value={stats.units} label="Inventory units" detail={`${stats.active} active products`} />
+          <StatCard icon={Wallet} iconClassName=" accent-text" value={formatCompactKes(stats.value)} label="Inventory value" detail="Estimated retail value" />
+          <StatCard icon={AlertTriangle} iconClassName=" accent-text" value={stats.empty} label="Empty categories" detail="Ready for products" />
         </div>
       </section>
 
@@ -444,7 +444,7 @@ export default function CategoriesPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search categories..."
-                className="h-9 w-full rounded-md border border-gray-300 pl-8 pr-3 text-sm outline-none transition-colors focus:border-orange-500"
+                className="h-9 w-full rounded-md border border-gray-300 pl-8 pr-3 text-sm outline-none transition-colors accent-focus"
                 style={{ color: 'var(--color-text)' }}
               />
             </div>
@@ -457,7 +457,7 @@ export default function CategoriesPage() {
                 }}
                 placeholder="New category name"
                 aria-label="New category name"
-                className="h-9 w-52 rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-orange-500"
+                className="h-9 w-52 rounded-md border border-gray-300 px-3 text-sm outline-none accent-focus"
               />
               <button
                 type="submit"
@@ -472,7 +472,7 @@ export default function CategoriesPage() {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="h-9 w-36 shrink-0 rounded-md border border-gray-200 bg-transparent px-2.5 text-sm outline-none focus:border-orange-500 cursor-pointer"
+              className="h-9 w-36 shrink-0 rounded-md border border-gray-200 bg-transparent px-2.5 text-sm outline-none accent-focus cursor-pointer"
               style={{ color: 'var(--color-text)' }}
             >
               <option value="all">All categories</option>
@@ -486,10 +486,10 @@ export default function CategoriesPage() {
           <Download className="h-3.5 w-3.5" /> Export CSV
             </button>
             <div className="inline-flex h-9 shrink-0 rounded-md border border-gray-200 p-0.5" aria-label="Category layout">
-          <button type="button" onClick={() => setViewMode('cards')} className={`inline-flex items-center gap-1 hover:cursor-pointer rounded px-2 py-1.5 text-xs ${viewMode === 'cards' ? ' text-orange-700 font-semibold' : 'text-gray-500 hover:bg-gray-50'}`} aria-pressed={viewMode === 'cards'}>
+          <button type="button" onClick={() => setViewMode('cards')} className={`inline-flex items-center gap-1 hover:cursor-pointer rounded px-2 py-1.5 text-xs ${viewMode === 'cards' ? ' accent-text font-semibold' : 'text-gray-500 hover:bg-gray-50'}`} aria-pressed={viewMode === 'cards'}>
             <LayoutGrid className="h-3.5 w-3.5" /> Cards
           </button>
-          <button type="button" onClick={() => setViewMode('list')} className={`inline-flex items-center gap-1 hover:cursor-pointer rounded px-2 py-1.5 text-xs ${viewMode === 'list' ? 'text-orange-700 font-semibold' : 'text-gray-500 hover:bg-gray-50'}`} aria-pressed={viewMode === 'list'}>
+          <button type="button" onClick={() => setViewMode('list')} className={`inline-flex items-center gap-1 hover:cursor-pointer rounded px-2 py-1.5 text-xs ${viewMode === 'list' ? ' accent-text font-semibold' : 'text-gray-500 hover:bg-gray-50'}`} aria-pressed={viewMode === 'list'}>
             <List className="h-3.5 w-3.5" /> List
           </button>
             </div>
@@ -507,23 +507,23 @@ export default function CategoriesPage() {
           <button type="button" onClick={() => setSort((current) => ({ ...current, direction: current.direction === 'asc' ? 'desc' : 'asc' }))} className="h-8 rounded-md border border-gray-200 px-2 text-xs">
             {sort.direction === 'asc' ? 'Ascending' : 'Descending'}
           </button>
-          {(query || filterStatus !== 'all') && <button type="button" onClick={clearFilters} className="text-xs font-medium text-orange-600 hover:underline">Clear filters</button>}
+          {(query || filterStatus !== 'all') && <button type="button" onClick={clearFilters} className="text-xs font-medium accent-text hover:underline">Clear filters</button>}
         </div>
       )}
 
       {selectedIds.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 p-3">
-          <span className="text-xs font-semibold text-orange-600">{selectedIds.length} selected</span>
-          <select value={bulkAction} onChange={(event) => setBulkAction(event.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500 focus:ring-none focus:ring-orange-500">
+          <span className="text-xs font-semibold accent-text">{selectedIds.length} selected</span>
+          <select value={bulkAction} onChange={(event) => setBulkAction(event.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none accent-focus focus:ring-none focus:accent-ring">
             <option value="">Bulk action</option>
             <option value="status">Change status</option>
             <option value="delete">Delete selected</option>
           </select>
-          {bulkAction === 'status' && <select value={bulkStatus} onChange={(event) => setBulkStatus(event.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-orange-500 focus:ring-none focus:ring-orange-500">
+          {bulkAction === 'status' && <select value={bulkStatus} onChange={(event) => setBulkStatus(event.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none accent-focus focus:ring-none focus:accent-ring">
             {Object.entries(PRODUCT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>}
-          <button type="button" disabled={!bulkAction} onClick={handleBulkAction} className="rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white disabled:opacity-40">Apply</button>
-          <button type="button" onClick={() => setSelectedIds([])} className="text-sm text-orange-700 hover:underline cursor-pointer hover:font-semibold">Clear selection</button>
+          <button type="button" disabled={!bulkAction} onClick={handleBulkAction} className="rounded-md accent-bg px-3 py-2 text-xs font-medium text-white disabled:opacity-40">Apply</button>
+          <button type="button" onClick={() => setSelectedIds([])} className="text-sm accent-text hover:underline cursor-pointer hover:font-semibold">Clear selection</button>
         </div>
       )}
 
@@ -561,11 +561,11 @@ export default function CategoriesPage() {
                 return (
                   <tr key={categoryId} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60">
                     <td className="px-3 py-3">
-                      <input type="checkbox" checked={selectedIds.includes(categoryId)} onChange={() => toggleSelection(categoryId)} aria-label={`Select ${getCategoryName(category)}`} className="accent-orange-600" />
+                      <input type="checkbox" checked={selectedIds.includes(categoryId)} onChange={() => toggleSelection(categoryId)} aria-label={`Select ${getCategoryName(category)}`} className="accent-control" />
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-8 w-8 items-center justify-center text-orange-600"><CategoryIcon className="h-4 w-4" /></span>
+                        <span className="flex h-8 w-8 items-center justify-center accent-text"><CategoryIcon className="h-4 w-4" /></span>
                         <div>
                           <p className="font-semibold" style={{ color: 'var(--color-text)' }}>{getCategoryName(category)}</p>
                           <p className="text-[10px] text-gray-400">ID: {categoryId}</p>
@@ -606,7 +606,7 @@ export default function CategoriesPage() {
                         checked={selectedIds.includes(categoryId)}
                         onChange={() => toggleSelection(categoryId)}
                         aria-label={`Select ${categoryName}`}
-                        className="accent-orange-600"
+                        className="accent-control"
                       />
                     </label>
                     <span
@@ -711,7 +711,7 @@ export default function CategoriesPage() {
       {undoState && (
         <div className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-lg bg-gray-900 px-4 py-3 text-xs text-white shadow-xl">
           <span>Category deletion completed.</span>
-          <button type="button" onClick={undoDelete} className="font-semibold text-orange-300 hover:text-orange-200">Undo</button>
+          <button type="button" onClick={undoDelete} className="font-semibold accent-text accent-hover-text">Undo</button>
         </div>
       )}
 

@@ -7,7 +7,7 @@ export default function LegalLayout({ title, lastUpdated, children }) {
     <div className="mx-auto max-w-3xl px-5 py-12">
       <Link
         to="/"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold transition-colors hover:text-orange-600"
+        className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold transition-colors accent-hover-text"
         
       >
         <ArrowLeft className="h-4 w-4" />

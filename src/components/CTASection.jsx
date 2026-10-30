@@ -82,26 +82,26 @@ export default function CTASection() {
       <div className="mx-auto max-w-5xl px-0 lg:px-6">
         <div className="max-w-xl">
           <h1 className="text-3xl font-semibold sm:text-4xl">Get in Touch</h1>
-          <div className="mt-3 h-1 w-20 bg-orange-600 sm:mt-5 sm:w-24" />
+          <div className="mt-3 h-1 w-20 accent-bg sm:mt-5 sm:w-24" />
           <div className="mt-5 grid gap-2 text-sm text-gray-700 sm:mt-8 sm:gap-3 sm:text-base">
             <a
               className="inline-flex w-fit items-center gap-3 transition-colors"
             >
-              <MapPin className="h-5 w-5 text-orange-600" />
+              <MapPin className="h-5 w-5 accent-text" />
               {SITE.city}
             </a>
             <a
               href={`tel:+${SITE.phone}`}
-              className="inline-flex w-fit items-center gap-3 transition-colors hover:text-orange-600"
+              className="inline-flex w-fit items-center gap-3 transition-colors accent-hover-text"
             >
-              <Phone className="h-5 w-5 text-orange-600" />
+              <Phone className="h-5 w-5 accent-text" />
               {SITE.phoneDisplay}
             </a>
             <a
               href={`mailto:${SITE.email}`}
-              className="inline-flex w-fit items-center gap-3 transition-colors hover:text-orange-600"
+              className="inline-flex w-fit items-center gap-3 transition-colors accent-hover-text"
             >
-              <Mail className="h-5 w-5 text-orange-600" />
+              <Mail className="h-5 w-5 accent-text" />
               {SITE.email}
             </a>
           </div>
@@ -157,7 +157,7 @@ export default function CTASection() {
                 type="text"
                 value={form.name}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
-                className="mt-2 w-full border border-gray-300 rounded-xl px-3 py-2.5 outline-none focus:border-orange-500"
+                className="mt-2 w-full border border-gray-300 rounded-xl px-3 py-2.5 outline-none accent-focus"
               />
             </label>
             <label className="text-sm text-gray-700">
@@ -167,7 +167,7 @@ export default function CTASection() {
                 type="email"
                 value={form.email}
                 onChange={(event) => setForm({ ...form, email: event.target.value })}
-                className="mt-2 w-full border border-gray-300 rounded-xl px-3 py-2.5 outline-none focus:border-orange-500"
+                className="mt-2 w-full border border-gray-300 rounded-xl px-3 py-2.5 outline-none accent-focus"
               />
             </label>
             <label className="text-sm text-gray-700">
@@ -177,7 +177,7 @@ export default function CTASection() {
                 type="tel"
                 value={form.phone}
                 onChange={(event) => setForm({ ...form, phone: event.target.value })}
-                className="mt-2 w-full border border-gray-300 rounded-xl px-3 py-2.5 outline-none focus:border-orange-500"
+                className="mt-2 w-full border border-gray-300 rounded-xl px-3 py-2.5 outline-none accent-focus"
               />
             </label>
             <label className="text-sm text-gray-700">
@@ -186,7 +186,7 @@ export default function CTASection() {
                 type="text"
                 value={form.company}
                 onChange={(event) => setForm({ ...form, company: event.target.value })}
-                className="mt-2 w-full border border-gray-300 rounded-xl px-3 py-2.5 outline-none focus:border-orange-500"
+                className="mt-2 w-full border border-gray-300 rounded-xl px-3 py-2.5 outline-none accent-focus"
               />
             </label>
             <label className="text-sm text-gray-700 sm:col-span-2">
@@ -196,12 +196,12 @@ export default function CTASection() {
                 rows="4"
                 value={form.message}
                 onChange={(event) => setForm({ ...form, message: event.target.value })}
-                className="mt-2 w-full resize-y border border-gray-300 rounded-xl px-3 py-2.5 outline-none focus:border-orange-500"
+                className="mt-2 w-full resize-y border border-gray-300 rounded-xl px-3 py-2.5 outline-none accent-focus"
               />
             </label>
             <button
               type="submit"
-              className="inline-flex w-fit items-center gap-2 bg-orange-600 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-700"
+              className="inline-flex w-fit items-center gap-2 accent-bg rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors accent-hover-bg"
             >
               <Mail className="h-4 w-4" />
               Submit
