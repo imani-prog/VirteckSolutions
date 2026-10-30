@@ -39,13 +39,13 @@ function StatCard({ icon: Icon, iconClassName, value, label }) {
   return (
     <div
       className="rounded-lg border border-gray-200 p-3.5"
-      style={{ backgroundColor: 'var(--color-paper-raised)' }}
+      
     >
       <Icon className={`h-4.5 w-4.5 ${iconClassName}`} />
-      <p className="mt-2.5 text-xl font-semibold" style={{ color: 'var(--color-text)' }}>
+      <p className="mt-2.5 text-xl font-semibold">
         {value}
       </p>
-      <p className="mt-0.5 text-[11px]" style={{ color: 'var(--color-text-soft)' }}>
+      <p className="mt-0.5 text-[11px]">
         {label}
       </p>
     </div>
@@ -392,9 +392,6 @@ export default function MarketingPage() {
       <h1 className="text-xl font-semibold sm:text-2xl" style={{ color: 'var(--color-text)' }}>
         Marketing
       </h1>
-      <p className="mt-1 text-sm" style={{ color: 'var(--color-text-soft)' }}>
-        Manage promotions and deal pricing across your product catalog.
-      </p>
 
       {/* Stat cards */}
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
