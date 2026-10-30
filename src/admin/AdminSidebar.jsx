@@ -145,7 +145,7 @@ export default function AdminSidebar() {
                 aria-label={`${option.label} accent`}
                 aria-pressed={accent.id === option.id}
                 onClick={() => setAccent(option.id)}
-                className="h-6 w-6 rounded-full border-2 border-white shadow-sm ring-1 ring-gray-300 transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-[var(--color-signal)]"
+                className="h-6 w-6 rounded-full border-2 border-white shadow-sm ring-1 ring-gray-300 transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-signal"
                 style={{ backgroundColor: option.signal, outline: accent.id === option.id ? '2px solid var(--color-signal)' : undefined, outlineOffset: '2px' }}
               />
             ))}

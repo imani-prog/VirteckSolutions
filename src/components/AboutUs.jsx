@@ -96,7 +96,7 @@ export default function AboutUs() {
             <img
               src={LaptopAboutImage}
               alt="Laptops and technology products in the Virteck Solutions showroom"
-              className="aspect-[4/3] h-full w-full object-cover"
+              className="aspect-4/3 h-full w-full object-cover"
             />
           </div>
         </div>
@@ -123,7 +123,7 @@ export default function AboutUs() {
             <img
               src={SmartwatchImage}
               alt="Smartwatch and technology accessories"
-              className="aspect-[4/3] h-full w-full object-contain"
+              className="aspect-4/3 h-full w-full object-contain"
             />
           </div>
 
@@ -140,7 +140,7 @@ export default function AboutUs() {
             <img
               src={OurImage}
               alt="Smartphones and technology products"
-              className="aspect-[4/3] h-full w-full object-contain"
+              className="aspect-4/3 h-full w-full object-contain"
             />
           </div>
         </div>
@@ -224,7 +224,7 @@ export default function AboutUs() {
             <img
               src={HardwareRepairImage}
               alt="Technician repairing a laptop"
-              className="aspect-[4/3] h-full w-full object-contain"
+              className="aspect-4/3 h-full w-full object-contain"
             />
           </div>
         </div>
