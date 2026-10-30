@@ -779,13 +779,13 @@ export default function FinancePage() {
         style={{ backgroundColor: 'var(--color-paper-raised)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold sm:text-lg" style={{ color: 'var(--color-text)' }}>
-            Revenue &amp; orders — full year
+          <h2 className="text-base font-semibold sm:text-lg">
+            Revenue &amp; orders - full year
           </h2>
 
-          <div className="flex items-center gap-4 text-xs" style={{ color: 'var(--color-text-soft)' }}>
+          <div className="flex items-center gap-4 text-xs">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: 'var(--color-signal)' }} />
+              <span className="h-2 w-2 rounded-sm" />
               Revenue
             </span>
 
@@ -799,7 +799,7 @@ export default function FinancePage() {
         <div className="mt-2 h-60">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={FULL_YEAR_REVENUE} margin={{ top: 10, right: 10, left: 0, bottom: 18 }}>
-              <CartesianGrid vertical={false} stroke="var(--color-line-soft)" />
+              <CartesianGrid vertical={false}/>
 
               <XAxis
                 dataKey="date"
@@ -808,14 +808,14 @@ export default function FinancePage() {
                 interval="preserveStartEnd"
                 ticks={monthTicks}
                 tickFormatter={formatMonth}
-                tick={{ fontSize: 12, fill: 'var(--color-text-soft)' }}
+                tick={{ fontSize: 12, fill: 'var(--color-)' }}
               />
 
               <YAxis
                 yAxisId="revenue"
                 tickLine={false}
                 interval="preserveStartEnd"
-                tick={{ fontSize: 11, fill: 'var(--color-text-soft)' }}
+                tick={{ fontSize: 11, fill: 'var(--color-)' }}
                 tickFormatter={(value) => `${value / 1000}k`}
               />
 
@@ -824,17 +824,17 @@ export default function FinancePage() {
                 orientation="right"
                 tickLine={false}
                 interval="preserveStartEnd"
-                tick={{ fontSize: 11, fill: 'var(--color-text-soft)' }}
+                tick={{ fontSize: 11, fill: 'var(--color-)' }}
               />
 
-              <Tooltip content={<FinanceChartTooltip />} cursor={{ fill: 'var(--color-line-soft)', opacity: 0.4 }} />
+              <Tooltip content={<FinanceChartTooltip />} cursor={{ fill: 'var(--color-', opacity: 0.4 }} />
 
               <Bar
                 yAxisId="revenue"
                 dataKey="revenue"
                 name="Revenue"
                 fill="var(--color-signal)"
-                radius={[4, 4, 0, 0]}
+                radius={[2, 2, 0, 0]}
                 maxBarSize={8}
                 isAnimationActive={false}
               />
