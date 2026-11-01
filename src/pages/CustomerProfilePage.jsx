@@ -140,14 +140,14 @@ export default function CustomerProfilePage() {
           {orders.length ? (
             <div className="divide-y divide-gray-100">
               {orders.slice(0, 5).map((order) => (
-                <button type="button" key={order.id} onClick={() => setSelectedOrder(selectedOrder?.id === order.id ? null : order)} className="block w-full px-5 py-4 text-left transition-colors hover:bg-gray-50">
+                <div key={order.id} role="button" tabIndex="0" onClick={() => setSelectedOrder(selectedOrder?.id === order.id ? null : order)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setSelectedOrder(selectedOrder?.id === order.id ? null : order) }} className="block w-full cursor-pointer px-5 py-4 text-left transition-colors hover:bg-gray-50">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0"><p className="text-xs font-semibold">#{order.id}</p><p className="mt-1 truncate text-xs text-gray-500">{order.product}{order.items?.length > 1 ? ` · ${order.items.length} products` : ''}</p></div>
                     <div className="flex items-center gap-3"><span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium ${statusStyle(order.status)}`}><StatusIcon status={order.status} /> {order.status}</span><ChevronRight className={`h-4 w-4 text-gray-400 transition-transform ${selectedOrder?.id === order.id ? 'rotate-90' : ''}`} /></div>
                   </div>
                   <div className="mt-3 flex flex-wrap justify-between gap-2 text-[11px] text-gray-500"><span>{formatDate(order.createdAt || order.date)}</span><strong className="text-gray-800">{formatKes(order.amount)}</strong></div>
-                  {selectedOrder?.id === order.id && <div className="mt-4 grid gap-3 border-t border-gray-100 pt-4 text-xs sm:grid-cols-2"><div><p className="font-semibold text-gray-700">Delivery</p><p className="mt-1 text-gray-500">{order.shippingAddress?.address || 'Address pending'}, {order.shippingAddress?.city || 'Nairobi'}</p></div><div><p className="font-semibold text-gray-700">Payment</p><p className="mt-1 capitalize text-gray-500">{order.paymentMethod === 'mpesa' ? 'M-Pesa' : order.paymentMethod}</p></div>{order.items?.length > 0 && <div className="sm:col-span-2"><p className="font-semibold text-gray-700">Items</p><p className="mt-1 text-gray-500">{order.items.map((item) => `${item.name} × ${item.quantity}`).join(', ')}</p></div>}</div>}
-                </button>
+                  {selectedOrder?.id === order.id && <div className="mt-4 grid gap-3 border-t border-gray-100 pt-4 text-xs sm:grid-cols-2"><div><p className="font-semibold text-gray-700">Delivery</p><p className="mt-1 text-gray-500">{order.shippingAddress?.address || 'Address pending'}, {order.shippingAddress?.city || 'Nairobi'}</p></div><div><p className="font-semibold text-gray-700">Payment</p><p className="mt-1 capitalize text-gray-500">{order.paymentMethod === 'mpesa' ? 'M-Pesa' : order.paymentMethod}</p></div>{order.items?.length > 0 && <div className="sm:col-span-2"><p className="font-semibold text-gray-700">Items</p><p className="mt-1 text-gray-500">{order.items.map((item) => `${item.name} × ${item.quantity}`).join(', ')}</p></div>}<Link to={`/customer/orders/${order.id}`} onClick={(event) => event.stopPropagation()} className="font-medium accent-text hover:underline sm:col-span-2">Track this order</Link></div>}
+                </div>
               ))}
             </div>
           ) : (

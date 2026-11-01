@@ -40,6 +40,7 @@ import { CustomerForgotPasswordPage, CustomerLoginPage, CustomerRegisterPage } f
 import CustomerProfilePage from './pages/CustomerProfilePage'
 import CheckoutPage from './pages/CheckoutPage'
 import WishlistPage from './pages/WishlistPage'
+import CustomerOrderTrackingPage from './pages/CustomerOrderTrackingPage'
 
 function ScrollToTop() {
   const { pathname, search } = useLocation()
@@ -120,6 +121,7 @@ export default function App() {
           <Route path="/customer/forgot-password" element={<CustomerForgotPasswordPage />} />
           <Route path="/customer/profile" element={<Page includeFooter><CustomerProfilePage /></Page>} />
           <Route path="/customer/wishlist" element={<Page includeFooter><WishlistPage /></Page>} />
+          <Route path="/customer/orders/:orderId" element={<Page includeFooter><CustomerOrderTrackingPage /></Page>} />
           <Route path="/privacy-policy" element={<Page includeFooter><PrivacyPolicy /></Page>} />
           <Route path="/terms-and-conditions" element={<Page includeFooter><TermsConditions /></Page>} />
           <Route path="/returns-policy" element={<Page includeFooter><ReturnsPolicy /></Page>} />
