@@ -26,7 +26,7 @@ export function CustomerLoginPage() {
     setLoading(false)
     if (!result.success) return setError(result.error)
     notifyCustomerSessionChanged()
-    navigate(new URLSearchParams(location.search).get('redirect') || '/customer/shop', { replace: true })
+    navigate(new URLSearchParams(location.search).get('redirect') || '/customer/home', { replace: true })
   }
   return <CustomerAuthShell title="Welcome back" subtitle="Sign in to save your cart and manage your shopping experience."><form onSubmit={submit} className="space-y-4"><AuthField required type="email" autoComplete="email" label="Email address" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /><AuthField required type="password" autoComplete="current-password" label="Password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />{error && <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>}<button disabled={loading} className="w-full rounded-md py-3 text-sm font-medium text-white accent-bg accent-hover-bg disabled:opacity-60">{loading ? 'Signing in...' : 'Sign in'}</button></form><div className="mt-5 flex justify-between text-xs"><Link to={redirect ? `/customer/forgot-password?redirect=${encodeURIComponent(redirect)}` : '/customer/forgot-password'} className="accent-text hover:underline">Forgot password?</Link><Link to={redirect ? `/customer/register?redirect=${encodeURIComponent(redirect)}` : '/customer/register'} className="accent-text hover:underline">Create account</Link></div></CustomerAuthShell>
 }
@@ -48,7 +48,7 @@ export function CustomerRegisterPage() {
     const login = await loginCustomer(form.email, form.password)
     if (login.success) {
       notifyCustomerSessionChanged()
-      navigate(new URLSearchParams(location.search).get('redirect') || '/customer/shop', { replace: true })
+      navigate(new URLSearchParams(location.search).get('redirect') || '/customer/home', { replace: true })
     }
   }
   return <CustomerAuthShell title="Create your account" subtitle="Save your cart, track orders, and enjoy a more personal store experience."><form onSubmit={submit} className="space-y-3"><AuthField required label="Full name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /><AuthField required type="email" autoComplete="email" label="Email address" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /><AuthField required minLength={8} type="password" autoComplete="new-password" label="Password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} /><AuthField required type="password" autoComplete="new-password" label="Confirm password" value={form.confirm} onChange={(event) => setForm({ ...form, confirm: event.target.value })} />{error && <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>}<button disabled={loading} className="mt-2 w-full rounded-md py-3 text-sm font-medium text-white accent-bg accent-hover-bg disabled:opacity-60">{loading ? 'Creating account...' : 'Create account'}</button></form><p className="mt-5 text-center text-xs text-gray-500">Already have an account? <Link to={redirect ? `/customer/login?redirect=${encodeURIComponent(redirect)}` : '/customer/login'} className="accent-text hover:underline">Sign in</Link></p></CustomerAuthShell>

@@ -9,7 +9,7 @@ export default function CartPage() {
   const { items, subtotal, updateQuantity, removeFromCart, clearCart } = useCart()
   const location = useLocation()
   const portal = location.pathname.startsWith('/customer/')
-  const shopPath = portal ? '/customer/shop' : '/shop'
+  const shopPath = portal ? '/customer/home' : '/shop'
   const remaining = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal)
   const progress = Math.min(100, (subtotal / FREE_DELIVERY_THRESHOLD) * 100)
 

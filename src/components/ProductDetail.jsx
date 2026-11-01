@@ -39,7 +39,7 @@ export default function ProductDetail() {
   const { id } = useParams()
   const location = useLocation()
   const customerPortal = location.pathname.startsWith('/customer/')
-  const shopPath = location.pathname.startsWith('/customer/catalog') ? '/customer/catalog' : customerPortal ? '/customer/shop' : '/shop'
+  const shopPath = location.pathname.startsWith('/customer/catalog') ? '/customer/catalog' : customerPortal ? '/customer/home' : '/shop'
   const products = getProducts()
   const product = products.find((item) => item.id === id && isPublicProduct(item))
   const [specsOpen, setSpecsOpen] = useState(false)

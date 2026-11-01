@@ -42,9 +42,9 @@ import CheckoutPage from './pages/CheckoutPage'
 import WishlistPage from './pages/WishlistPage'
 import CustomerOrderTrackingPage from './pages/CustomerOrderTrackingPage'
 import CustomerLayout from './customer/CustomerLayout'
-import CustomerShopPage from './customer/CustomerShopPage'
 import CustomerOrdersPage from './customer/CustomerOrdersPage'
 import CustomerCatalogPage from './customer/CustomerCatalogPage'
+import CustomerHomePage from './customer/CustomerHomePage'
 
 function ScrollToTop() {
   const { pathname, search } = useLocation()
@@ -124,8 +124,9 @@ export default function App() {
           <Route path="/customer/register" element={<CustomerRegisterPage />} />
           <Route path="/customer/forgot-password" element={<CustomerForgotPasswordPage />} />
           <Route path="/customer" element={<CustomerLayout />}>
-            <Route index element={<Navigate to="shop" replace />} />
-            <Route path="shop" element={<CustomerShopPage />} />
+            <Route index element={<Navigate to="home" replace />} />
+            <Route path="home" element={<CustomerHomePage />} />
+            <Route path="shop" element={<Navigate to="/customer/home" replace />} />
             <Route path="catalog" element={<CustomerCatalogPage />} />
             <Route path="product/:id" element={<ProductDetail />} />
             <Route path="dashboard" element={<CustomerProfilePage />} />
