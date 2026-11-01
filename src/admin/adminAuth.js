@@ -77,13 +77,24 @@ export function isAdminAuthed() {
 
 export async function loginAdmin(email, password) {
   const normalizedEmail = email.trim().toLowerCase()
-  const users = await syncAuthUsers(await getAuthUsers())
-  const user = users.find((item) => item.email === normalizedEmail)
   const passwordHash = await hashPassword(password)
+  let users = await syncAuthUsers(await getAuthUsers())
+  let user = users.find((item) => item.email === normalizedEmail)
 
   if (!user || user.status !== 'Active' || user.passwordHash !== passwordHash) {
     if (user) recordAudit('Failed admin sign in', 'Admin session', 'Invalid password', { eventType: 'LOGIN', status: 'Failed', entityType: 'Admin session', entityId: user.id })
     return { success: false, error: 'Invalid email or password.' }
+  }
+
+  // Accounts created by the prototype registration form are admin operators,
+  // not read-only viewers. Migrate older self-registered viewer accounts too.
+  const defaultPasswordHash = await hashPassword(DEFAULT_PASSWORD)
+  if (user.authType === 'self-registered' || (user.id.startsWith('team-') && user.role === 'Viewer' && user.passwordHash !== defaultPasswordHash)) {
+    user = { ...user, role: 'Manager', authType: 'self-registered' }
+    users = users.map((item) => item.id === user.id ? user : item)
+    write(AUTH_USERS_KEY, users)
+    const members = getTeamMembers().map((member) => member.id === user.id ? { ...member, role: 'Manager' } : member)
+    saveTeamMembers(members)
   }
 
   const currentAdmin = { id: user.id, name: user.name, email: user.email, role: user.role, status: user.status }
@@ -103,8 +114,8 @@ export async function registerAdmin({ name, email, password }) {
   if (users.some((user) => user.email === normalizedEmail)) return { success: false, error: 'An account with this email already exists.' }
   if (password.length < 8) return { success: false, error: 'Password must be at least 8 characters.' }
 
-  const member = { id: `team-${Date.now()}`, name: name.trim(), email: normalizedEmail, role: 'Viewer', status: 'Active' }
-  const account = accountForMember(member, await hashPassword(password))
+  const member = { id: `team-${Date.now()}`, name: name.trim(), email: normalizedEmail, role: 'Manager', status: 'Active' }
+  const account = { ...accountForMember(member, await hashPassword(password)), authType: 'self-registered' }
   write(AUTH_USERS_KEY, [...users, account])
   saveTeamMembers([...getTeamMembers(), member])
   recordAudit('Registered admin account', 'Team member', 'Viewer account created', { eventType: 'CREATE', entityType: 'Team member', entityId: member.id })
