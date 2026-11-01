@@ -42,6 +42,7 @@ ChevronRight,
   CheckCircle2,
   AlertTriangle,
   Users,
+  CalendarDays,
   Command,
   Search,
   X,
@@ -73,16 +74,6 @@ import { getProducts, getCategories, getOrders } from './adminStore'
 import { formatKes } from '../config'
 import { useAccent } from '../accentTheme'
 
-const WEEKLY_REVENUE = [
-  { day: 'Mon', revenue: 38500 },
-  { day: 'Tue', revenue: 92700 },
-  { day: 'Wed', revenue: 47500 },
-  { day: 'Thu', revenue: 81000 },
-  { day: 'Fri', revenue: 53500 },
-  { day: 'Sat', revenue: 89000 },
-  { day: 'Sun', revenue: 20500 },
-]
-
 const ORDER_STATUS_FALLBACK = [
   { status: 'Pending', count: 4 },
   { status: 'Confirmed', count: 9 },
@@ -98,6 +89,35 @@ const paystackStats = {
 }
 
 const estimateUnitsSold = (price) => Math.max(3, Math.round(180000 / price))
+
+const ORDER_DATE_FORMAT = new Intl.DateTimeFormat('en-KE', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
+
+function toDate(value) {
+  if (!value) return null
+  const date = new Date(`${String(value).slice(0, 10)}T00:00:00`)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+function toDateInputValue(date) {
+  return date.toISOString().slice(0, 10)
+}
+
+function getOrderDate(order) {
+  return toDate(order.date || order.createdAt || order.updatedAt)
+}
+
+function isRevenueOrder(order) {
+  return !['cancelled', 'refunded', 'failed'].includes(String(order.status || '').toLowerCase())
+}
+
+function percentChange(current, previous) {
+  if (previous === 0) return current > 0 ? 100 : 0
+  return Math.round(((current - previous) / previous) * 100)
+}
 
 function CommandPalette({ open, onClose, onNavigate }) {
   const [query, setQuery] = useState('')
@@ -344,6 +364,15 @@ export default function Dashboard() {
   const [products] = useState(getProducts())
   const [categories] = useState(getCategories())
   const [orders] = useState(getOrders())
+  const [period, setPeriod] = useState('30d')
+  const latestOrderDate = useMemo(() => {
+    const dates = orders.map(getOrderDate).filter(Boolean)
+    return dates.sort((a, b) => b - a)[0] || new Date()
+  }, [orders])
+  const [customRange, setCustomRange] = useState({
+    start: toDateInputValue(new Date(latestOrderDate.getTime() - 29 * 86400000)),
+    end: toDateInputValue(latestOrderDate),
+  })
   const statusColors = useMemo(() => ({
     Pending: accent.chart[0],
     Confirmed: accent.chart[1],
@@ -357,7 +386,86 @@ export default function Dashboard() {
   const missingFullSpecs = products.filter((p) => !p.fullSpecs)
   const lowStockProducts = products.filter((p) => p.availability === 'low-stock')
   const outOfStockProducts = products.filter((p) => p.availability === 'out-of-stock')
-  const whatsappOrdersThisWeek = orders.length || 27
+  const selectedBounds = useMemo(() => {
+    if (period === 'all') {
+      const dates = orders.map(getOrderDate).filter(Boolean)
+      return {
+        start: dates.sort((a, b) => a - b)[0] || latestOrderDate,
+        end: latestOrderDate,
+      }
+    }
+
+    if (period === 'custom') {
+      return {
+        start: toDate(customRange.start) || latestOrderDate,
+        end: toDate(customRange.end) || latestOrderDate,
+      }
+    }
+
+    const days = Number(period.replace('d', '')) || 30
+    return {
+      start: new Date(latestOrderDate.getTime() - (days - 1) * 86400000),
+      end: latestOrderDate,
+    }
+  }, [customRange.end, customRange.start, latestOrderDate, orders, period])
+
+  const filteredOrders = useMemo(() => {
+    const start = Math.min(selectedBounds.start.getTime(), selectedBounds.end.getTime())
+    const end = Math.max(selectedBounds.start.getTime(), selectedBounds.end.getTime()) + 86400000 - 1
+    return orders.filter((order) => {
+      const date = getOrderDate(order)
+      return date && date.getTime() >= start && date.getTime() <= end
+    })
+  }, [orders, selectedBounds])
+
+  const previousBounds = useMemo(() => {
+    if (period === 'all') return null
+    const start = Math.min(selectedBounds.start.getTime(), selectedBounds.end.getTime())
+    const end = Math.max(selectedBounds.start.getTime(), selectedBounds.end.getTime())
+    const duration = end - start + 86400000
+    return { start: new Date(start - duration), end: new Date(start - 86400000) }
+  }, [period, selectedBounds])
+
+  const previousOrders = useMemo(() => {
+    if (!previousBounds) return []
+    return orders.filter((order) => {
+      const date = getOrderDate(order)
+      return date && date >= previousBounds.start && date <= previousBounds.end
+    })
+  }, [orders, previousBounds])
+
+  const revenue = useMemo(() => filteredOrders
+    .filter(isRevenueOrder)
+    .reduce((sum, order) => sum + (Number(order.amount) || 0), 0), [filteredOrders])
+  const previousRevenue = useMemo(() => previousOrders
+    .filter(isRevenueOrder)
+    .reduce((sum, order) => sum + (Number(order.amount) || 0), 0), [previousOrders])
+  const revenueOrderCount = filteredOrders.filter(isRevenueOrder).length
+  const averageOrderValue = revenueOrderCount ? Math.round(revenue / revenueOrderCount) : 0
+  const orderCountChange = percentChange(filteredOrders.length, previousOrders.length)
+  const revenueChange = percentChange(revenue, previousRevenue)
+  const periodLabel = period === 'all'
+    ? 'All time'
+    : `${ORDER_DATE_FORMAT.format(selectedBounds.start)} - ${ORDER_DATE_FORMAT.format(selectedBounds.end)}`
+  const chartData = useMemo(() => {
+    const start = Math.min(selectedBounds.start.getTime(), selectedBounds.end.getTime())
+    const end = Math.max(selectedBounds.start.getTime(), selectedBounds.end.getTime())
+    const days = Math.max(1, Math.round((end - start) / 86400000) + 1)
+    const bucketCount = Math.min(days, 7)
+    const bucketSize = Math.ceil(days / bucketCount)
+    return Array.from({ length: bucketCount }, (_, index) => {
+      const bucketStart = new Date(start + index * bucketSize * 86400000)
+      const bucketEnd = new Date(Math.min(end, start + ((index + 1) * bucketSize - 1) * 86400000))
+      const bucketOrders = filteredOrders.filter((order) => {
+        const date = getOrderDate(order)
+        return date && date >= bucketStart && date <= bucketEnd
+      })
+      return {
+        day: bucketCount <= 7 ? ORDER_DATE_FORMAT.format(bucketStart).replace(/, 2026$/, '') : `Period ${index + 1}`,
+        revenue: bucketOrders.filter(isRevenueOrder).reduce((sum, order) => sum + (Number(order.amount) || 0), 0),
+      }
+    })
+  }, [filteredOrders, selectedBounds])
   const averagePrice = products.length ? Math.round(inventoryValue / products.length) : 0
   const catalogCompletion = products.length
     ? Math.round(((products.length - missingImages.length + products.length - missingFullSpecs.length) / (products.length * 2)) * 100)
@@ -367,11 +475,11 @@ export default function Dashboard() {
     .sort((a, b) => b.count - a.count)[0]
 
   const statusData = useMemo(() => {
-    if (orders.length === 0) return ORDER_STATUS_FALLBACK
+    if (filteredOrders.length === 0) return ORDER_STATUS_FALLBACK.map((item) => ({ ...item, count: 0 }))
     const counts = {}
-    orders.forEach((o) => { counts[o.status] = (counts[o.status] || 0) + 1 })
+    filteredOrders.forEach((o) => { counts[o.status] = (counts[o.status] || 0) + 1 })
     return Object.entries(counts).map(([status, count]) => ({ status, count }))
-  }, [orders])
+  }, [filteredOrders])
 
   const topProducts = useMemo(() => {
     return [...products]
@@ -440,10 +548,10 @@ export default function Dashboard() {
     { label: 'Total Products', value: products.length, icon: Package, delta: '+3', trend: 'up' },
     { label: 'Categories', value: categories.length, icon: Tags, delta: 'stable', trend: 'neutral' },
     { label: 'Active Deals', value: deals, icon: Percent, delta: '+2', trend: 'up' },
-    { label: 'Orders (7d)', value: whatsappOrdersThisWeek, icon: ShoppingCartPlus, delta: '+18%', trend: 'up' },
+    { label: 'Orders', value: filteredOrders.length, icon: ShoppingCartPlus, delta: period === 'all' ? 'all time' : `${orderCountChange >= 0 ? '+' : ''}${orderCountChange}%`, trend: orderCountChange >= 0 ? 'up' : 'down' },
     { label: 'Catalog Value', value: formatKes(inventoryValue), icon: Wallet, delta: '+12%', trend: 'up' },
-    { label: 'Revenue', value: formatKes( 487650), icon: HandCoins, delta: '+8%', trend: 'up' },
-    { label: 'Profit', value: formatKes(  125000), icon: WalletCards, delta: '+5%', trend: 'up' },
+    { label: 'Revenue', value: formatKes(revenue), icon: HandCoins, delta: period === 'all' ? 'all time' : `${revenueChange >= 0 ? '+' : ''}${revenueChange}%`, trend: revenueChange >= 0 ? 'up' : 'down' },
+    { label: 'Average Order', value: formatKes(averageOrderValue), icon: WalletCards, delta: 'per order', trend: 'neutral' },
     { label: 'Catalog Health', value: `${catalogCompletion}%`, icon: Boxes, delta: catalogCompletion >= 80 ? 'good' : 'needs work', trend: catalogCompletion >= 80 ? 'up' : 'down' },
   ]
 
@@ -468,9 +576,45 @@ export default function Dashboard() {
           <h1 className="text-lg font-bold sm:text-xl" >
             Dashboard
           </h1>
+          <p className="mt-0.5 text-[11px] text-gray-500">{periodLabel}</p>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
+          <div className="flex items-center gap-1.5 rounded-md border border-gray-300 px-2 py-1.5">
+            <CalendarDays className="h-3.5 w-3.5 text-gray-500" />
+            <select
+              value={period}
+              onChange={(event) => setPeriod(event.target.value)}
+              aria-label="Dashboard date range"
+              className="bg-transparent text-xs font-medium outline-none"
+              style={{ color: 'var(--color-text)' }}
+            >
+              <option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="90d">Last 90 days</option>
+              <option value="all">All time</option>
+              <option value="custom">Custom range</option>
+            </select>
+          </div>
+          {period === 'custom' && (
+            <div className="flex items-center gap-1 rounded-md border border-gray-300 px-1.5 py-1">
+              <input
+                type="date"
+                value={customRange.start}
+                onChange={(event) => setCustomRange((range) => ({ ...range, start: event.target.value }))}
+                aria-label="Start date"
+                className="w-[105px] bg-transparent text-[10px] outline-none"
+              />
+              <span className="text-gray-400">-</span>
+              <input
+                type="date"
+                value={customRange.end}
+                onChange={(event) => setCustomRange((range) => ({ ...range, end: event.target.value }))}
+                aria-label="End date"
+                className="w-[105px] bg-transparent text-[10px] outline-none"
+              />
+            </div>
+          )}
           <QuickAddMenu onNavigate={navigate} />
           <button
             type="button"
@@ -547,13 +691,13 @@ export default function Dashboard() {
             <div className="mb-2 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <ChartSpline className="h-4.5 w-4.5 accent-text" />
-                <h2 className="text-sm font-semibold">Revenue This Week</h2>
+                <h2 className="text-sm font-semibold">Revenue</h2>
               </div>
-              <span className="text-xs text-gray-700" >Est. WhatsApp orders</span>
+              <span className="text-xs text-gray-700" >{filteredOrders.length} orders</span>
             </div>
             <div className="h-58">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={WEEKLY_REVENUE} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                <AreaChart data={chartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="var(--color-signal)" stopOpacity={0.35} />
@@ -951,7 +1095,7 @@ export default function Dashboard() {
         </div>
 
               {/* Recent orders */}
-      {orders.length > 0 && (
+      {filteredOrders.length > 0 && (
         <div className=" border border-gray-200 rounded-lg p-3">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
@@ -973,7 +1117,7 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {orders.slice(0, 5).map((o) => (
+                {filteredOrders.slice(0, 5).map((o) => (
                   <tr key={o.id}>
                     <td className="py-1.5 font-bold" style={{ color: 'var(--color-gray-950)' }}>{o.customer}</td>
                     <td className="py-1.5 text-gray-700 font-medium">{o.product}</td>
