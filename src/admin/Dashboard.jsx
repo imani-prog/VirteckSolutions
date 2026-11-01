@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   Package,
@@ -21,6 +21,7 @@ ChevronRight,
   XCircle, 
   Landmark,
   Store,
+  ChevronDown,
   HandCoins,
   Boxes,
   ChartPie,
@@ -40,6 +41,12 @@ ChevronRight,
   Sparkles,
   CheckCircle2,
   AlertTriangle,
+  Users,
+  Command,
+  Search,
+  X,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react'
 import {
   AreaChart,
@@ -91,6 +98,184 @@ const paystackStats = {
 }
 
 const estimateUnitsSold = (price) => Math.max(3, Math.round(180000 / price))
+
+function CommandPalette({ open, onClose, onNavigate }) {
+  const [query, setQuery] = useState('')
+  const [activeIndex, setActiveIndex] = useState(0)
+  const inputRef = useRef(null)
+
+  const actions = useMemo(() => [
+    { id: 'product', label: 'Add product', description: 'Create a new product listing', path: '/admin/products/new', icon: Plus, keywords: 'product listing catalog' },
+    { id: 'category', label: 'Add category', description: 'Organize products with a new category', path: '/admin/categories', icon: Tags, keywords: 'category collection' },
+    { id: 'promotion', label: 'Create promotion', description: 'Set up a discount or campaign', path: '/admin/marketing', icon: Percent, keywords: 'discount sale campaign marketing' },
+    { id: 'order', label: 'View orders', description: 'Review and process customer orders', path: '/admin/orders', icon: ClipboardList, keywords: 'order fulfillment sales' },
+    { id: 'inventory', label: 'Manage inventory', description: 'Check stock levels and movements', path: '/admin/inventory', icon: Boxes, keywords: 'stock warehouse inventory' },
+    { id: 'customer', label: 'View customers', description: 'Open customer profiles and segments', path: '/admin/customers', icon: Users, keywords: 'customer crm buyers' },
+    { id: 'store', label: 'Open storefront', description: 'Preview the customer-facing store', path: '/', icon: Store, keywords: 'shop preview storefront' },
+  ], [])
+
+  const filteredActions = useMemo(() => {
+    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    if (terms.length === 0) return actions
+    return actions.filter((action) => terms.every((term) =>
+      `${action.label} ${action.description} ${action.keywords}`.toLowerCase().includes(term)
+    ))
+  }, [actions, query])
+
+  useEffect(() => {
+    if (!open) return
+    setQuery('')
+    setActiveIndex(0)
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 0)
+    return () => window.clearTimeout(timer)
+  }, [open])
+
+  useEffect(() => {
+    setActiveIndex(0)
+  }, [query])
+
+  if (!open) return null
+
+  const selectAction = (action) => {
+    onClose()
+    onNavigate(action.path)
+  }
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      onClose()
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActiveIndex((index) => Math.min(index + 1, Math.max(filteredActions.length - 1, 0)))
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActiveIndex((index) => Math.max(index - 1, 0))
+    } else if (event.key === 'Enter' && filteredActions[activeIndex]) {
+      event.preventDefault()
+      selectAction(filteredActions[activeIndex])
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/35 px-4 pt-[12vh]">
+      <button type="button" aria-label="Close command palette" onClick={onClose} className="absolute inset-0" />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="command-palette-title"
+        className="relative w-full max-w-xl overflow-hidden rounded-xl border border-gray-200 shadow-2xl"
+        style={{ backgroundColor: 'var(--color-paper-raised)' }}
+      >
+        <div className="flex items-center gap-2 border-b border-gray-200 px-3">
+          <Search className="h-4 w-4 shrink-0 text-gray-400" />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Search actions..."
+            aria-label="Search admin actions"
+            className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
+            style={{ color: 'var(--color-text)' }}
+          />
+          <kbd className="hidden rounded border border-gray-200 px-1.5 py-0.5 text-[10px] text-gray-400 sm:block">Esc</kbd>
+          <button type="button" onClick={onClose} aria-label="Close command palette" className="p-1 text-gray-400 hover:text-gray-700">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="max-h-80 overflow-y-auto p-2">
+          <p id="command-palette-title" className="px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+            Admin actions
+          </p>
+          {filteredActions.length > 0 ? filteredActions.map((action, index) => {
+            const Icon = action.icon
+            const isActive = index === activeIndex
+            return (
+              <button
+                key={action.id}
+                type="button"
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => selectAction(action)}
+                className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-left ${isActive ? 'accent-soft-bg' : 'hover:bg-gray-50'}`}
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-gray-100">
+                  <Icon className="h-4 w-4 text-gray-500" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-semibold" style={{ color: 'var(--color-text)' }}>{action.label}</span>
+                  <span className="mt-0.5 block truncate text-[11px] text-gray-400">{action.description}</span>
+                </span>
+                {isActive && <kbd className="hidden text-[10px] text-gray-400 sm:block">Enter</kbd>}
+              </button>
+            )
+          }) : (
+            <p className="px-2 py-8 text-center text-xs text-gray-400">No actions match &quot;{query}&quot;.</p>
+          )}
+        </div>
+
+        <div className="flex items-center gap-3 border-t border-gray-200 px-3 py-2 text-[10px] text-gray-400">
+          <span className="flex items-center gap-1"><ArrowUp className="h-3 w-3" /><ArrowDown className="h-3 w-3" /> Navigate</span>
+          <span>Enter Select</span>
+          <span>Esc Close</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function QuickAddMenu({ onNavigate }) {
+  const [open, setOpen] = useState(false)
+  const menuRef = useRef(null)
+  const options = [
+    { label: 'Product', path: '/admin/products/new', icon: Package },
+    { label: 'Category', path: '/admin/categories', icon: Tags },
+    { label: 'Promotion', path: '/admin/marketing', icon: Percent },
+    { label: 'Order', path: '/admin/orders', icon: ClipboardList },
+  ]
+
+  useEffect(() => {
+    if (!open) return
+    const handleClickOutside = (event) => {
+      if (!menuRef.current?.contains(event.target)) setOpen(false)
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [open])
+
+  return (
+    <div ref={menuRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className="flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-white"
+        style={{ backgroundColor: 'var(--color-signal)' }}
+      >
+        <Plus className="h-3 w-3" />
+        Quick Add
+        <ChevronDown className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full z-30 mt-1.5 w-44 overflow-hidden rounded-lg border border-gray-200 p-1 shadow-xl" style={{ backgroundColor: 'var(--color-paper-raised)' }}>
+          {options.map(({ label, path, icon: Icon }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => { setOpen(false); onNavigate(path) }}
+              className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs hover:bg-gray-50"
+              style={{ color: 'var(--color-text)' }}
+            >
+              <Icon className="h-3.5 w-3.5 text-gray-500" />
+              Add {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 function DashboardMiniCard({
   label,
@@ -155,6 +340,7 @@ return (
 export default function Dashboard() {
   const navigate = useNavigate()
   const { accent } = useAccent()
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const [products] = useState(getProducts())
   const [categories] = useState(getCategories())
   const [orders] = useState(getOrders())
@@ -263,6 +449,17 @@ export default function Dashboard() {
 
   const topProductsScrollRef = useRef(null)
 
+  useEffect(() => {
+    const handleShortcut = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'p') {
+        event.preventDefault()
+        setCommandPaletteOpen(true)
+      }
+    }
+    document.addEventListener('keydown', handleShortcut)
+    return () => document.removeEventListener('keydown', handleShortcut)
+  }, [])
+
   return (
     <div className="space-y-3">
       {/* Header + quick actions */}
@@ -274,14 +471,16 @@ export default function Dashboard() {
         </div>
 
         <div className="flex flex-wrap gap-1.5">
+          <QuickAddMenu onNavigate={navigate} />
           <button
             type="button"
-            onClick={() => navigate('/admin/products/new')}
-            className="flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-white cursor-pointer"
-            style={{ backgroundColor: 'var(--color-signal)' }}
+            onClick={() => setCommandPaletteOpen(true)}
+            className="hidden items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium hover:bg-gray-50 sm:flex"
+            style={{ color: 'var(--color-text)' }}
           >
-            <Plus className="h-3 w-3" />
-            Add Product
+            <Command className="h-3 w-3" />
+            <span>Command palette</span>
+            <kbd className="ml-1 rounded border border-gray-200 px-1 py-0.5 text-[9px] text-gray-400">Ctrl Shift P</kbd>
           </button>
           <Link
             to="/admin/orders"
@@ -310,6 +509,12 @@ export default function Dashboard() {
             Store
           </a>
         </div>
+
+        <CommandPalette
+          open={commandPaletteOpen}
+          onClose={() => setCommandPaletteOpen(false)}
+          onNavigate={navigate}
+        />
       </div>
 
       {/* KPI cards - more compact */}
