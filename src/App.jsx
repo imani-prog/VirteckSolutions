@@ -24,6 +24,7 @@ import InventoryPage from './admin/InventoryPage'
 import SettingsPage from './admin/SettingsPage'
 import AdminTeamPage from './admin/AdminTeamPage'
 import AuditLogsPage from './admin/AuditLogsPage'
+import AdminProfilePage from './admin/AdminProfilePage'
 import { StatusProvider } from './components/status/StatusContext'
 import StatusContainer from './components/status/StatusContainer'
 import CategoryProductsPage from './admin/CategoryProductsPage'
@@ -130,6 +131,7 @@ export default function App() {
             <Route path="settings" element={<SettingsPage />} />
             <Route path="team" element={<AdminTeamPage />} />
             <Route path="audit-logs" element={<AuditLogsPage />} />
+            <Route path="profile" element={<AdminProfilePage />} />
           </Route>
           </Routes>
         </StatusProvider>

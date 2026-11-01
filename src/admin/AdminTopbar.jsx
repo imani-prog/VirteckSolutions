@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getProducts, getOrders, getCategories } from './adminStore'
+import { logoutAdmin } from './adminAuth'
 
 
 function AdminSearchBox({
@@ -206,6 +207,12 @@ export default function AdminTopbar() {
   const [notificationOpen, setNotificationOpen] = useState(false)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+
+  const handleLogout = () => {
+    logoutAdmin()
+    setProfileOpen(false)
+    navigate('/admin/login', { replace: true })
+  }
 
   const notificationRef = useRef(null)
   const profileRef = useRef(null)
@@ -657,6 +664,7 @@ export default function AdminTopbar() {
 
                   <button
                     type="button"
+                    onClick={handleLogout}
                     className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs hover:bg-gray-100"
                     style={{ color: 'var(--color-text)' }}
                   >
