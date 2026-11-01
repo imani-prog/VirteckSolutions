@@ -17,6 +17,7 @@ import {
 ChevronRight,
   ArrowRight,
   CreditCard, 
+  Activity,
   BadgeDollarSign,
   XCircle,
   Landmark,
@@ -37,10 +38,8 @@ ChevronRight,
   TrendingDown as TrendDown,
   BarChart3,
   Layers,
-  Activity,
   Sparkles,
   CheckCircle2,
-  AlertTriangle,
   Users,
   CalendarDays,
   Command,
@@ -384,8 +383,6 @@ export default function Dashboard() {
   const inventoryValue = products.reduce((sum, p) => sum + p.price, 0)
   const missingImages = products.filter((p) => !p.image)
   const missingFullSpecs = products.filter((p) => !p.fullSpecs)
-  const lowStockProducts = products.filter((p) => p.availability === 'low-stock')
-  const outOfStockProducts = products.filter((p) => p.availability === 'out-of-stock')
   const selectedBounds = useMemo(() => {
     if (period === 'all') {
       const dates = orders.map(getOrderDate).filter(Boolean)

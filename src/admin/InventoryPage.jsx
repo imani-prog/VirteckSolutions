@@ -224,6 +224,52 @@ export default function InventoryPage() {
         <StatCard icon={Warehouse} value={formatKes(inventoryValue)} label="Inventory value" detail="At current catalog price" />
       </div>
 
+      <section className="grid gap-3 lg:grid-cols-2">
+        <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <h2 className="text-sm font-semibold text-gray-800">Low-stock products</h2>
+            </div>
+            <span className="text-[11px] text-gray-500">{lowStock.length} need review</span>
+          </div>
+          {lowStock.length > 0 ? (
+            <div className="grid gap-1.5 sm:grid-cols-2">
+              {lowStock.slice(0, 6).map((product) => (
+                <div key={product.id} className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-amber-100 bg-white px-2.5 py-2">
+                  <span className="min-w-0 truncate text-xs font-medium text-gray-700" title={product.name}>{product.name}</span>
+                  <span className="shrink-0 text-[10px] font-semibold text-amber-700">{product.stock} left</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-emerald-700">No low-stock products.</p>
+          )}
+        </div>
+
+        <div className="rounded-lg border border-red-200 bg-red-50/40 p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <XCircle className="h-4 w-4 text-red-600" />
+              <h2 className="text-sm font-semibold text-gray-800">Out-of-stock products</h2>
+            </div>
+            <span className="text-[11px] text-gray-500">{outOfStock.length} unavailable</span>
+          </div>
+          {outOfStock.length > 0 ? (
+            <div className="grid gap-1.5 sm:grid-cols-2">
+              {outOfStock.slice(0, 6).map((product) => (
+                <div key={product.id} className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-red-100 bg-white px-2.5 py-2">
+                  <span className="min-w-0 truncate text-xs font-medium text-gray-700" title={product.name}>{product.name}</span>
+                  <span className="shrink-0 text-[10px] font-semibold text-red-700">Restock now</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-emerald-700">No out-of-stock products.</p>
+          )}
+        </div>
+      </section>
+
       <div className="grid gap-3 p-2.5 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
         <section className="min-w-0 bg-white px-3 py-2.5">
           <div className="flex items-center gap-2">
