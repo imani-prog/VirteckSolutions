@@ -19,7 +19,8 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
     ? products.filter((product) => product.badge === 'Deal')
     : products
   const customerShop = location.pathname.startsWith('/customer/')
-  const routeBase = customerShop ? '/customer/shop' : catalogMode === 'deals' ? '/deals' : '/shop'
+  const customerCatalog = location.pathname.startsWith('/customer/catalog')
+  const routeBase = customerCatalog ? '/customer/catalog' : customerShop ? '/customer/shop' : catalogMode === 'deals' ? '/deals' : '/shop'
   const queryCategory = searchParams.get('category') || 'all'
   const query = searchParams.get('q')?.trim() || ''
   const savedPreferences = readLocalStorage(PERSONALIZATION_KEYS.shopPreferences, {})
