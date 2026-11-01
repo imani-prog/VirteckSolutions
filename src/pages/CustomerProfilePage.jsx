@@ -11,6 +11,7 @@ import {
   ShoppingBag,
   User,
   XCircle,
+  Heart,
 } from 'lucide-react'
 import { formatKes } from '../config'
 import { getOrders } from '../admin/adminStore'
@@ -22,6 +23,7 @@ import {
 import { logoutCustomer } from '../store/customerAuth'
 import { notifyCustomerSessionChanged } from '../store/CartContext'
 import { useCart } from '../store/CartContext'
+import { PERSONALIZATION_KEYS, readLocalStorage } from '../utils/personalization'
 
 const emptyProfile = {
   phone: '',
@@ -54,6 +56,7 @@ function formatDate(value) {
 export default function CustomerProfilePage() {
   const customer = getCustomerSession()
   const { cartCount } = useCart()
+  const wishlistCount = readLocalStorage(PERSONALIZATION_KEYS.favoriteProducts, []).length
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -172,6 +175,10 @@ export default function CustomerProfilePage() {
           <Link to="/cart" className="block rounded-lg border border-gray-200 bg-white p-5 transition-colors hover:border-gray-400">
             <div className="flex items-center justify-between"><div className="flex items-center gap-2"><ShoppingBag className="h-5 w-5 accent-text" /><h2 className="text-sm font-semibold">Shopping cart</h2></div><ChevronRight className="h-4 w-4 text-gray-400" /></div>
             <p className="mt-3 text-xs text-gray-500">{cartCount ? `${cartCount} item${cartCount === 1 ? '' : 's'} ready for checkout.` : 'Your saved cart is currently empty.'}</p>
+          </Link>
+          <Link to="/customer/wishlist" className="block rounded-lg border border-gray-200 bg-white p-5 transition-colors hover:border-gray-400">
+            <div className="flex items-center justify-between"><div className="flex items-center gap-2"><Heart className="h-5 w-5 accent-text" /><h2 className="text-sm font-semibold">Wishlist</h2></div><ChevronRight className="h-4 w-4 text-gray-400" /></div>
+            <p className="mt-3 text-xs text-gray-500">{wishlistCount ? `${wishlistCount} saved product${wishlistCount === 1 ? '' : 's'} waiting for you.` : 'Save products you want to revisit later.'}</p>
           </Link>
         </div>
       </div>
