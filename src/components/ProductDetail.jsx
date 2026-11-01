@@ -104,20 +104,20 @@ export default function ProductDetail() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-5 sm:py-10">
       <Link
         to="/shop"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold transition-colors accent-hover-text"
+        className="mb-5 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold transition-colors accent-hover-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] sm:mb-6"
         
       >
         <ArrowLeft className="h-4 w-4" />
         Back to shop
       </Link>
 
-      <div className="grid gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+      <div className="grid gap-7 md:gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         {/* Image */}
         <div
-          className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-tr-4xl rounded-bl-4xl border border-gray-300"
+          className="flex aspect-square items-center justify-center overflow-hidden rounded-tr-3xl rounded-bl-3xl border border-gray-300 sm:aspect-4/3 sm:rounded-tr-4xl sm:rounded-bl-4xl"
           style={{
             
             backgroundImage: product.image ? 'none' : 'radial-gradient(var(--color-line-soft) 1px, transparent 1px)',
@@ -125,7 +125,7 @@ export default function ProductDetail() {
           }}
         >
           {product.image ? (
-            <img src={product.image} alt={product.name} className="h-full w-full object-contain p-4" />
+            <img src={product.image} alt={product.name} className="h-full w-full object-contain p-3 sm:p-4" />
           ) : (
             <Icon className="h-24 w-24" style={{ color: 'var(--color-text)', opacity: 0.6 }} />
           )}
@@ -134,7 +134,7 @@ export default function ProductDetail() {
         {/* Details */}
         <div className="flex flex-col">
           <p className="">{product.brand}</p>
-          <h1 className="mt-1 text-2xl font-semibold" >
+          <h1 className="mt-1 break-words text-2xl font-semibold sm:text-3xl" >
             {product.name}
           </h1>
 
@@ -162,7 +162,7 @@ export default function ProductDetail() {
             type="button"
             onClick={toggleFavorite}
             aria-pressed={favoriteIds.includes(product.id)}
-            className="mt-3 inline-flex w-fit items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors accent-hover-border"
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors accent-hover-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] sm:w-fit"
             style={{ borderColor: favoriteIds.includes(product.id) ? 'var(--color-signal)' : 'var(--color-line-soft)', color: favoriteIds.includes(product.id) ? 'var(--color-signal)' : 'var(--color-text)' }}
           >
             <Heart className="h-4 w-4" fill={favoriteIds.includes(product.id) ? 'currentColor' : 'none'} />
@@ -170,9 +170,9 @@ export default function ProductDetail() {
           </button>
 
           {/* Highlight specs (always visible) */}
-          <ul className="mt-5 space-y-1.5 border-t pt-4 border-gray-300">
+          <ul className="mt-5 space-y-2 border-t pt-4 border-gray-300">
             {product.specs.map((spec) => (
-              <li key={spec} className="flex items-center gap-2 text-sm" >
+              <li key={spec} className="flex items-start gap-2 text-sm leading-5" >
                 {(() => {
                   const SpecIcon = getSpecIcon(spec)
                   return <SpecIcon className="h-3.5 w-3.5 accent-text shrink-0" />
@@ -186,13 +186,13 @@ export default function ProductDetail() {
             href={waLink(productOrderMessage(product))}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 inline-flex items-center justify-center gap-2 rounded-full py-3 text-sm font-medium text-white transition-transform hover:scale-[1.01]"
+            className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full py-3 text-sm font-medium text-white transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] focus-visible:ring-offset-2"
             style={{ backgroundColor: 'var(--color-order)' }}
           >
             <WhatsAppIcon className="h-4 w-4" />
             Order on WhatsApp
           </a>
-          <button type="button" onClick={() => addToCart(product)} className="mt-3 inline-flex items-center justify-center rounded-full border border-gray-300 py-3 text-sm font-medium accent-hover-border accent-hover-text">
+          <button type="button" onClick={() => addToCart(product)} className="mt-3 inline-flex min-h-12 items-center justify-center rounded-full border border-gray-300 py-3 text-sm font-medium accent-hover-border accent-hover-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)]">
             Add to cart
           </button>
 
@@ -262,14 +262,14 @@ export default function ProductDetail() {
         </div>
       </div>
 
-      <section className="mt-14 border-t border-gray-300 pt-8">
+      <section className="mt-10 border-t border-gray-300 pt-6 sm:mt-14 sm:pt-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div><p className="text-sm font-semibold uppercase tracking-wide accent-text">Customer feedback</p><h2 className="mt-1 text-2xl font-semibold">Reviews</h2></div>
           <div className="flex items-center gap-2 text-sm"><Star className="h-4 w-4 text-amber-500" fill="currentColor" /><strong>{averageRating ? averageRating.toFixed(1) : 'New'}</strong><span className="text-gray-500">({reviews.length})</span></div>
         </div>
-        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-3">{reviews.length ? reviews.map((review) => <article key={review.id} className="rounded-lg border border-gray-200 bg-white p-4"><div className="flex items-center justify-between gap-3"><p className="text-xs font-semibold">{review.customerName}</p><div className="flex">{[1, 2, 3, 4, 5].map((star) => <Star key={star} className={`h-3.5 w-3.5 ${star <= review.rating ? 'text-amber-500' : 'text-gray-300'}`} fill={star <= review.rating ? 'currentColor' : 'none'} />)}</div></div><p className="mt-2 text-xs leading-5 text-gray-600">{review.comment}</p></article>) : <div className="rounded-lg border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">Be the first to review this product.</div>}</div>
-          <form onSubmit={submitReview} className="h-fit rounded-lg border border-gray-200 bg-white p-4"><h3 className="text-sm font-semibold">{customer ? 'Share your experience' : 'Join the conversation'}</h3><div className="mt-4 flex gap-1">{[1, 2, 3, 4, 5].map((star) => <button type="button" key={star} onClick={() => setReviewForm({ ...reviewForm, rating: star })} aria-label={`${star} star${star > 1 ? 's' : ''}`}><Star className={`h-5 w-5 ${star <= reviewForm.rating ? 'text-amber-500' : 'text-gray-300'}`} fill={star <= reviewForm.rating ? 'currentColor' : 'none'} /></button>)}</div><textarea value={reviewForm.comment} onChange={(event) => setReviewForm({ ...reviewForm, comment: event.target.value })} rows="4" placeholder="What did you think?" className="mt-3 w-full resize-none rounded-md border border-gray-300 px-3 py-2 text-xs outline-none accent-focus" />{reviewMessage && <p className="mt-2 text-[11px] text-gray-600">{reviewMessage}</p>}<button type="submit" className="mt-3 w-full rounded-md py-2.5 text-xs font-medium text-white accent-bg">{customer ? 'Submit review' : 'Sign in to review'}</button></form>
+          <form onSubmit={submitReview} className="h-fit rounded-lg border border-gray-200 bg-white p-4 sm:p-5"><h3 className="text-sm font-semibold">{customer ? 'Share your experience' : 'Join the conversation'}</h3><div className="mt-4 flex gap-2">{[1, 2, 3, 4, 5].map((star) => <button type="button" key={star} onClick={() => setReviewForm({ ...reviewForm, rating: star })} aria-label={`${star} star${star > 1 ? 's' : ''}`} className="flex h-9 w-9 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)]"><Star className={`h-5 w-5 ${star <= reviewForm.rating ? 'text-amber-500' : 'text-gray-300'}`} fill={star <= reviewForm.rating ? 'currentColor' : 'none'} /></button>)}</div><textarea value={reviewForm.comment} onChange={(event) => setReviewForm({ ...reviewForm, comment: event.target.value })} rows="4" placeholder="What did you think?" className="mt-3 w-full resize-none rounded-md border border-gray-300 px-3 py-2 text-xs outline-none accent-focus" />{reviewMessage && <p role="status" className="mt-2 text-[11px] text-gray-600">{reviewMessage}</p>}<button type="submit" className="mt-3 min-h-11 w-full rounded-md py-2.5 text-xs font-medium text-white accent-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)]">{customer ? 'Submit review' : 'Sign in to review'}</button></form>
         </div>
       </section>
 
