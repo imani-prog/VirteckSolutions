@@ -27,7 +27,9 @@ import {
   getTeamMembers,
   recordAudit,
   saveTeamMembers,
+  getCurrentAdmin,
 } from './adminAccess'
+import { Link } from 'react-router-dom'
 
 function CardHeader({ icon: Icon, title, description }) {
   return (
@@ -236,6 +238,7 @@ function ChangePasswordModal({ onClose, onSaved }) {
 }
 
 export default function SettingsPage() {
+  const currentAdmin = getCurrentAdmin()
   const [form, setForm] = useState({
     name: SITE.name,
     tagline: SITE.tagline,
@@ -350,24 +353,13 @@ export default function SettingsPage() {
       <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-8 xl:grid-cols-2">
         <div className="space-y-6">
           <div className="space-y-6 rounded-xl border border-gray-200 bg-white p-5">
-          <SettingsSection icon={User} title="Admin Profile" description="Manage the administrator account information.">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Admin name">
-                <input
-                  value="Administrator"
-                  readOnly
-                  className="mt-1 w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm outline-none"
-                />
-              </Field>
-
-              <Field label="Admin email">
-                <input
-                  type="email"
-                  value={form.email}
-                  onChange={update('email')}
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none"
-                />
-              </Field>
+          <SettingsSection icon={User} title="Administrator account" description="Your personal identity and security preferences are managed from the admin profile.">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-gray-50 px-3 py-3">
+              <div>
+                <p className="text-sm font-medium">{currentAdmin.name}</p>
+                <p className="mt-0.5 text-xs text-gray-500">{currentAdmin.email} <span className="mx-1 text-gray-300">·</span> {currentAdmin.role}</p>
+              </div>
+              <Link to="/admin/profile" className="rounded-md border border-gray-200 bg-white px-3 py-2 text-xs font-medium hover:bg-gray-50">Open admin profile</Link>
             </div>
           </SettingsSection>
 
