@@ -28,7 +28,8 @@ const FALLBACK_CUSTOMERS = [
 ]
 
 const VIP_THRESHOLD = 100000
-const SEGMENT_FILTERS = ['all', 'New', 'Repeat', 'VIP']
+const SEGMENT_FILTERS = ['all', 'New', 'Repeat', 'VIP', 'At risk']
+const CUSTOMER_NOTES_KEY = 'Virteck-admin-customer-notes'
 const CUSTOMER_PHONE_NUMBERS = {
   'Brian Otieno': '+254 712 345 678',
   'Mary Wanjiku': '+254 701 234 567',
@@ -82,9 +83,32 @@ function initialsFor(name) {
 }
 
 function segmentFor(customer) {
+  if (customer.segment === 'At risk') return { label: 'At risk', bg: '#FEE2E2', color: '#B91C1C' }
   if (customer.totalSpent >= VIP_THRESHOLD) return { label: 'VIP', bg: '#FEF3C7', color: '#B45309' }
   if (customer.orders > 1) return { label: 'Repeat', bg: '#DBEAFE', color: '#1D4ED8' }
   return { label: 'New', bg: '#F3F4F6', color: '#374151' }
+}
+
+function getCustomerLifecycle(customer, referenceDate) {
+  if (customer.orders <= 1 || !customer.lastOrder || !referenceDate) return segmentFor(customer)
+  const daysSinceOrder = Math.max(0, (referenceDate.getTime() - new Date(`${customer.lastOrder}T00:00:00`).getTime()) / 86400000)
+  return segmentFor({ ...customer, segment: daysSinceOrder >= 45 ? 'At risk' : undefined })
+}
+
+function loadCustomerNotes() {
+  try {
+    return JSON.parse(localStorage.getItem(CUSTOMER_NOTES_KEY) || '{}')
+  } catch {
+    return {}
+  }
+}
+
+function saveCustomerNotes(notes) {
+  try {
+    localStorage.setItem(CUSTOMER_NOTES_KEY, JSON.stringify(notes))
+  } catch {
+    // Notes remain available for the current session if storage is unavailable.
+  }
 }
 
 function orderValue(order) {
@@ -156,8 +180,8 @@ function StatCard({ icon: Icon, iconClassName, value, label, detail }) {
   )
 }
 
-function SegmentBadge({ customer }) {
-  const segment = segmentFor(customer)
+function SegmentBadge({ customer, referenceDate }) {
+  const segment = referenceDate ? getCustomerLifecycle(customer, referenceDate) : segmentFor(customer)
   return <span className="inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium" style={{color: segment.color }}>{segment.label}</span>
 }
 
@@ -188,7 +212,14 @@ function SortHeader({ label, sortKey, sort, onSort, align = 'left' }) {
 export default function CustomersPage() {
   const navigate = useNavigate()
   const orders = getOrders()
-  const customers = useMemo(() => buildCustomers(orders), [orders])
+  const referenceDate = useMemo(() => {
+    const dates = orders.map((order) => new Date(`${String(order.date || '').slice(0, 10)}T00:00:00`)).filter((date) => !Number.isNaN(date.getTime()))
+    return dates.sort((a, b) => b - a)[0] || new Date()
+  }, [orders])
+  const customers = useMemo(() => buildCustomers(orders).map((customer) => ({
+    ...customer,
+    segment: getCustomerLifecycle(customer, referenceDate).label,
+  })), [orders, referenceDate])
   const [query, setQuery] = useState('')
   const [segmentFilter, setSegmentFilter] = useState('all')
   const [sort, setSort] = useState({ key: 'totalSpent', direction: 'desc' })
@@ -197,15 +228,24 @@ export default function CustomersPage() {
     const repeat = customers.filter((customer) => customer.orders > 1).length
     const revenue = customers.reduce((sum, customer) => sum + customer.totalSpent, 0)
     const orderCount = customers.reduce((sum, customer) => sum + customer.orders, 0)
-    const vip = customers.filter((customer) => segmentFor(customer).label === 'VIP').length
-    return { total: customers.length, repeat, revenue, vip, avgOrderValue: orderCount ? revenue / orderCount : 0 }
+    const vip = customers.filter((customer) => customer.segment === 'VIP').length
+    const atRisk = customers.filter((customer) => customer.segment === 'At risk').length
+    return {
+      total: customers.length,
+      repeat,
+      revenue,
+      vip,
+      atRisk,
+      repeatRate: customers.length ? Math.round((repeat / customers.length) * 100) : 0,
+      avgOrderValue: orderCount ? revenue / orderCount : 0,
+    }
   }, [customers])
 
   const filteredCustomers = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
     return [...customers]
       .filter((customer) => {
-        if (segmentFilter !== 'all' && segmentFor(customer).label !== segmentFilter) return false
+        if (segmentFilter !== 'all' && customer.segment !== segmentFilter) return false
         return !normalizedQuery || [customer.name, customer.phone, customer.email].join(' ').toLowerCase().includes(normalizedQuery)
       })
       .sort((a, b) => {
@@ -238,11 +278,11 @@ export default function CustomersPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
-        <StatCard icon={Users} iconClassName=" accent-text" value={stats.total} label="Total customers" detail={`${stats.vip} VIP account${stats.vip === 1 ? '' : 's'}`} />
-        <StatCard icon={Star} iconClassName=" accent-text" value={stats.repeat} label="Repeat customers" detail="More than one order" />
+        <StatCard icon={Users} iconClassName=" accent-text" value={stats.total} label="Total customers" detail={`${stats.atRisk} at-risk account${stats.atRisk === 1 ? '' : 's'}`} />
+        <StatCard icon={Star} iconClassName=" accent-text" value={`${stats.repeatRate}%`} label="Repeat rate" detail={`${stats.repeat} returning customer${stats.repeat === 1 ? '' : 's'}`} />
         <StatCard icon={Wallet} iconClassName=" accent-text" value={formatKes(stats.revenue)} label="Total revenue" detail="Across all orders" />
         <StatCard icon={TrendingUp} iconClassName=" accent-text" value={formatKes(Math.round(stats.avgOrderValue || 0))} label="Avg. order value" detail="Per completed order" />
-        <StatCard icon={ClipboardList} iconClassName=" accent-text" value={orders.length} label="Orders placed" detail="Customer order history" />
+        <StatCard icon={Star} iconClassName=" accent-text" value={stats.vip} label="VIP customers" detail="High-value accounts" />
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -282,7 +322,7 @@ export default function CustomersPage() {
                 <td className="px-3 py-2.5 text-right font-medium" style={{ color: 'var(--color-text)' }}>{formatKes(customer.totalSpent)}</td>
                 <td className="px-3 py-2.5 text-gray-500">{customer.lastOrder || '—'}</td>
                 <td className="px-3 py-2.5 text-gray-500">{customer.lastStatus || '—'}</td>
-                <td className="px-3 py-2.5"><SegmentBadge customer={customer} /></td>
+                <td className="px-3 py-2.5"><SegmentBadge customer={customer} referenceDate={referenceDate} /></td>
                 <td className="px-3 py-2.5">
                   <div className="flex justify-end gap-1">
                   <Link to={`/admin/customers/${encodeURIComponent(customer.name)}`} className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 accent-hover-bg hover:text-white accent-hover-border hover:font-medium">
@@ -310,6 +350,8 @@ export function CustomerDetailsPage() {
   const orders = getOrders()
   const customerName = decodeURIComponent(customerId || '')
   const customerOrders = orders.filter((order) => order.customer === customerName).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+  const [notes, setNotes] = useState(() => loadCustomerNotes()[customerName] || '')
+  const [notesSaved, setNotesSaved] = useState(false)
 
   if (customerOrders.length === 0) {
     const fallback = FALLBACK_CUSTOMERS.find((customer) => customer.name === customerName)
@@ -319,6 +361,9 @@ export function CustomerDetailsPage() {
   const customer = customerOrders.length > 0 ? buildCustomers(customerOrders)[0] : FALLBACK_CUSTOMERS.find((item) => item.name === customerName)
   const totalSpent = customerOrders.reduce((sum, order) => sum + orderValue(order), 0) || customer.totalSpent
   const average = customerOrders.length ? totalSpent / customerOrders.length : customer.totalSpent / Math.max(customer.orders, 1)
+  const customerReferenceDate = customerOrders.length
+    ? new Date(`${String(customerOrders[0].date || '').slice(0, 10)}T00:00:00`)
+    : new Date()
 
   return (
     <main className="w-full flex-1 px-4 py-5 sm:px-6">
@@ -334,7 +379,7 @@ export function CustomerDetailsPage() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.7fr)]">
         <aside className="space-y-4">
           <section className="rounded-lg border border-gray-200 bg-white p-4">
-            <div className="flex items-center gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-full text-sm font-semibold text-white" style={{ backgroundColor: 'var(--color-signal)' }}>{initialsFor(customer.name)}</span><div className="min-w-0"><h2 className="truncate text-sm font-semibold text-gray-800">{customer.name}</h2><SegmentBadge customer={customer} /></div></div>
+            <div className="flex items-center gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-full text-sm font-semibold text-white" style={{ backgroundColor: 'var(--color-signal)' }}>{initialsFor(customer.name)}</span><div className="min-w-0"><h2 className="truncate text-sm font-semibold text-gray-800">{customer.name}</h2><SegmentBadge customer={customer} referenceDate={customerReferenceDate} /></div></div>
             <div className="mt-4 space-y-2.5 border-t border-gray-100 pt-4 text-xs">
               <DetailRow icon={Phone} label="Phone" value={customer.phone} href={customer.phone !== '—' ? `tel:${customer.phone}` : undefined} />
               <DetailRow icon={Mail} label="Email" value={customer.email || 'Not captured'} href={customer.email ? `mailto:${customer.email}` : undefined} />
@@ -346,6 +391,34 @@ export function CustomerDetailsPage() {
             <MiniMetric label="Total spent" value={formatKes(totalSpent)} />
             <MiniMetric label="Avg. order" value={formatKes(Math.round(average))} />
             <MiniMetric label="Account tier" value={segmentFor(customer).label} />
+          </section>
+          <section className="rounded-lg border border-gray-200 bg-white p-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-semibold tracking-wide text-gray-800">CRM notes</h2>
+              {notesSaved && <span className="text-[10px] text-emerald-600">Saved</span>}
+            </div>
+            <textarea
+              value={notes}
+              onChange={(event) => {
+                setNotes(event.target.value)
+                setNotesSaved(false)
+              }}
+              rows={4}
+              placeholder="Add preferences, follow-up reminders or support context..."
+              className="mt-2 w-full resize-y rounded-md border border-gray-200 px-2.5 py-2 text-xs outline-none accent-focus"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const allNotes = loadCustomerNotes()
+                allNotes[customerName] = notes.trim()
+                saveCustomerNotes(allNotes)
+                setNotesSaved(true)
+              }}
+              className="mt-2 rounded-md px-2.5 py-1.5 text-[11px] font-medium text-white accent-bg accent-hover-bg"
+            >
+              Save notes
+            </button>
           </section>
         </aside>
 
