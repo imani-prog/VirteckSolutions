@@ -1,9 +1,11 @@
-import { ArrowIcon, WhatsAppIcon } from './Icons'
-import { formatKes, productOrderMessage, waLink } from '../config'
+import { ArrowIcon } from './Icons'
+import { formatKes } from '../config'
 import { Link } from 'react-router-dom'
 import { Heart, Scale } from 'lucide-react'
+import { useCart } from '../store/CartContext'
 
 export default function ProductCard({ product, isCompared = false, compareDisabled = false, isFavorite = false, onToggleFavorite, onToggleCompare, viewMode = 'grid' }) {
+  const { addToCart } = useCart()
   return (
     <div className={`flex overflow-hidden rounded-lg border border-gray-300 transition-shadow hover:shadow-xl ${viewMode === 'list' ? 'flex-row' : 'flex-col'}`}>
       <div
@@ -88,15 +90,9 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
             <ArrowIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
           </Link>
 
-            <a
-              href={waLink(productOrderMessage(product))}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex min-w-0 items-center justify-center gap-1 rounded-md border border-gray-300 accent-bg px-1.5 py-1 text-[0.65rem] font-medium text-white transition-colors hover:bg-green-500 hover:text-white sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs"
-            >
-              Shop Now
-              <WhatsAppIcon className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100 sm:h-3.5 sm:w-3.5" />
-            </a>
+            <button type="button" onClick={() => addToCart(product)} className="inline-flex min-w-0 items-center justify-center gap-1 rounded-md border border-gray-300 accent-bg px-1.5 py-1 text-[0.65rem] font-medium text-white transition-colors hover:opacity-90 sm:px-2.5 sm:py-1.5 sm:text-xs">
+              Add to cart
+            </button>
         </div>
       </div>
     </div>

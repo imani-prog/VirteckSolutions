@@ -30,6 +30,7 @@ import { categoryIcon, WhatsAppIcon } from './Icons'
 import { formatKes, productOrderMessage, waLink } from '../config'
 import ProductCard from './ProductCard'
 import { PERSONALIZATION_KEYS, readLocalStorage, writeLocalStorage } from '../utils/personalization'
+import { useCart } from '../store/CartContext'
 
 export default function ProductDetail() {
   const { id } = useParams()
@@ -37,6 +38,7 @@ export default function ProductDetail() {
   const product = products.find((item) => item.id === id && isPublicProduct(item))
   const [specsOpen, setSpecsOpen] = useState(false)
   const [favoriteIds, setFavoriteIds] = useState(() => readLocalStorage(PERSONALIZATION_KEYS.favoriteProducts, []))
+  const { addToCart } = useCart()
 
   useEffect(() => {
     if (!product) return
@@ -167,6 +169,9 @@ export default function ProductDetail() {
             <WhatsAppIcon className="h-4 w-4" />
             Order on WhatsApp
           </a>
+          <button type="button" onClick={() => addToCart(product)} className="mt-3 inline-flex items-center justify-center rounded-full border border-gray-300 py-3 text-sm font-medium accent-hover-border accent-hover-text">
+            Add to cart
+          </button>
 
           <div className="mt-5 grid gap-2 border-gray-300 py-4 sm:grid-cols-3 sm:gap-3">
             <div className="flex items-start gap-2 text-xs">

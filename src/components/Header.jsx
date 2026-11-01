@@ -5,6 +5,7 @@ import Logo from '../assets/Logo.png'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { isPublicProduct } from '../data/products'
 import { getProducts } from '../admin/adminStore'
+import { useCart } from '../store/CartContext'
 
 const NAV = [
   { label: 'Home', href: '/' },
@@ -24,6 +25,7 @@ export default function Header() {
   const [products, setProducts] = useState(() => getProducts().filter(isPublicProduct))
   const location = useLocation()
   const navigate = useNavigate()
+  const { cartCount } = useCart()
 
   useEffect(() => {
     setOpen(false)
@@ -146,9 +148,10 @@ export default function Header() {
           </IconPopover>
 
           {/* Cart — visible on all screen sizes */}
-          <IconPopover label="Cart" icon={<ShoppingCart className="h-5 w-5" />}>
-            Online cart & checkout are coming soon. For now, tap "Order on WhatsApp" on any product.
-          </IconPopover>
+          <Link to="/cart" aria-label={`Cart with ${cartCount} items`} className="relative flex h-10 w-10 items-center justify-center rounded-md accent-hover-text">
+            <ShoppingCart className="h-5 w-5" />
+            {cartCount > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold text-white accent-bg">{cartCount > 99 ? '99+' : cartCount}</span>}
+          </Link>
 
           {/* Mobile menu toggle */}
           <button

@@ -34,6 +34,8 @@ import { ProductFormPage } from './admin/ProductForm'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { AccentProvider } from './accentTheme'
+import CartPage from './pages/CartPage'
+import { CartProvider } from './store/CartContext'
 
 function ScrollToTop() {
   const { pathname, search } = useLocation()
@@ -96,9 +98,10 @@ export default function App() {
     <BrowserRouter>
       <AccentProvider>
         <ScrollToTop />
-        <StatusProvider>
-          <StatusContainer />
-          <Routes>
+        <CartProvider>
+          <StatusProvider>
+            <StatusContainer />
+            <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/shop" element={<ShopPage />} />
           <Route path="/product/:id" element={<Page includeFooter><ProductDetail /></Page>} />
@@ -106,6 +109,7 @@ export default function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/why" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/cart" element={<Page includeFooter><CartPage /></Page>} />
           <Route path="/privacy-policy" element={<Page includeFooter><PrivacyPolicy /></Page>} />
           <Route path="/terms-and-conditions" element={<Page includeFooter><TermsConditions /></Page>} />
           <Route path="/returns-policy" element={<Page includeFooter><ReturnsPolicy /></Page>} />
@@ -136,8 +140,9 @@ export default function App() {
             <Route path="audit-logs" element={<AuditLogsPage />} />
             <Route path="profile" element={<AdminProfilePage />} />
           </Route>
-          </Routes>
-        </StatusProvider>
+            </Routes>
+          </StatusProvider>
+        </CartProvider>
       </AccentProvider>
     </BrowserRouter>
   )
