@@ -22,6 +22,8 @@ import CustomersPage, { CustomerDetailsPage } from './admin/CustomersPage'
 import MarketingPage from './admin/MarketingPage'
 import InventoryPage from './admin/InventoryPage'
 import SettingsPage from './admin/SettingsPage'
+import AdminTeamPage from './admin/AdminTeamPage'
+import AuditLogsPage from './admin/AuditLogsPage'
 import { StatusProvider } from './components/status/StatusContext'
 import StatusContainer from './components/status/StatusContainer'
 import CategoryProductsPage from './admin/CategoryProductsPage'
@@ -126,6 +128,8 @@ export default function App() {
             <Route path="marketing" element={<MarketingPage />} />
             <Route path="inventory" element={<InventoryPage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="team" element={<AdminTeamPage />} />
+            <Route path="audit-logs" element={<AuditLogsPage />} />
           </Route>
           </Routes>
         </StatusProvider>

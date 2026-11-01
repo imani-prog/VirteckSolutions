@@ -14,9 +14,20 @@ import {
   EyeOff,
   AlertTriangle,
   Trash2,
+  UserPlus,
+  History,
 } from 'lucide-react'
 import { SITE, WHATSAPP_NUMBER } from '../config'
 import { saveOrders } from './adminStore'
+import {
+  ROLE_DESCRIPTIONS,
+  ROLE_PERMISSIONS,
+  clearAuditLog,
+  getAuditLog,
+  getTeamMembers,
+  recordAudit,
+  saveTeamMembers,
+} from './adminAccess'
 
 function CardHeader({ icon: Icon, title, description }) {
   return (
@@ -253,6 +264,49 @@ export default function SettingsPage() {
   const [passwordUpdated, setPasswordUpdated] = useState(false)
 
   const [clearingOrders, setClearingOrders] = useState(false)
+  const [teamMembers, setTeamMembers] = useState(() => getTeamMembers())
+  const [auditLog, setAuditLog] = useState(() => getAuditLog())
+  const [teamForm, setTeamForm] = useState({ name: '', email: '', role: 'Viewer' })
+
+  const addTeamMember = (event) => {
+    event.preventDefault()
+    if (!teamForm.name.trim() || !teamForm.email.trim()) return
+    const member = {
+      id: `team-${Date.now()}`,
+      name: teamForm.name.trim(),
+      email: teamForm.email.trim(),
+      role: teamForm.role,
+      status: 'Active',
+    }
+    const updated = [...teamMembers, member]
+    setTeamMembers(updated)
+    saveTeamMembers(updated)
+    const entry = recordAudit('Added team member', 'Team member', `${member.role} role`, { eventType: 'CREATE', entityType: 'Team member', entityId: member.id })
+    setAuditLog((current) => [entry, ...current])
+    setTeamForm({ name: '', email: '', role: 'Viewer' })
+  }
+
+  const removeTeamMember = (member) => {
+    if (member.role === 'Owner') return
+    const updated = teamMembers.filter((item) => item.id !== member.id)
+    setTeamMembers(updated)
+    saveTeamMembers(updated)
+    const entry = recordAudit('Removed team member', 'Team member', `Removed ${member.email}`, { eventType: 'DELETE', entityType: 'Team member', entityId: member.id })
+    setAuditLog((current) => [entry, ...current])
+  }
+
+  const updateMemberRole = (member, role) => {
+    const updated = teamMembers.map((item) => item.id === member.id ? { ...item, role } : item)
+    setTeamMembers(updated)
+    saveTeamMembers(updated)
+    const entry = recordAudit('Changed team role', 'Team member', `${member.role} to ${role}`, { eventType: 'UPDATE', entityType: 'Team member', entityId: member.id })
+    setAuditLog((current) => [entry, ...current])
+  }
+
+  const handleClearAuditLog = () => {
+    clearAuditLog()
+    setAuditLog([])
+  }
 
   const update = (key) => (e) => {
     setForm((f) => ({ ...f, [key]: e.target.value }))
@@ -432,6 +486,93 @@ export default function SettingsPage() {
               enabled={orderSettings.whatsappNotifications}
               onToggle={() => toggleOrderSetting('whatsappNotifications')}
             />
+            </SettingsSection>
+
+            <SettingsSection
+              icon={Shield}
+              title="Roles and permissions"
+              description="Control what each team member can access in the admin panel."
+            >
+              <form onSubmit={addTeamMember} className="grid gap-2 border-b border-gray-100 pb-4 sm:grid-cols-[1fr_1fr_0.8fr_auto]">
+                <input
+                  required
+                  value={teamForm.name}
+                  onChange={(event) => setTeamForm((form) => ({ ...form, name: event.target.value }))}
+                  placeholder="Name"
+                  className="rounded-md border border-gray-300 px-2.5 py-2 text-xs outline-none accent-focus"
+                  aria-label="Team member name"
+                />
+                <input
+                  required
+                  type="email"
+                  value={teamForm.email}
+                  onChange={(event) => setTeamForm((form) => ({ ...form, email: event.target.value }))}
+                  placeholder="Email"
+                  className="rounded-md border border-gray-300 px-2.5 py-2 text-xs outline-none accent-focus"
+                  aria-label="Team member email"
+                />
+                <select
+                  value={teamForm.role}
+                  onChange={(event) => setTeamForm((form) => ({ ...form, role: event.target.value }))}
+                  className="rounded-md border border-gray-300 px-2.5 py-2 text-xs outline-none accent-focus"
+                  aria-label="Team member role"
+                >
+                  {Object.keys(ROLE_PERMISSIONS).filter((role) => role !== 'Owner').map((role) => <option key={role} value={role}>{role}</option>)}
+                </select>
+                <button type="submit" className="inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 text-xs font-medium text-white accent-bg accent-hover-bg">
+                  <UserPlus className="h-3.5 w-3.5" /> Add
+                </button>
+              </form>
+
+              <div className="mt-3 space-y-2">
+                {teamMembers.map((member) => (
+                  <div key={member.id} className="flex flex-wrap items-center gap-2 rounded-md border border-gray-100 px-2.5 py-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-medium" style={{ color: 'var(--color-text)' }}>{member.name}</p>
+                      <p className="truncate text-[10px] text-gray-400">{member.email}</p>
+                    </div>
+                    <select
+                      value={member.role}
+                      disabled={member.role === 'Owner'}
+                      onChange={(event) => updateMemberRole(member, event.target.value)}
+                      title={ROLE_DESCRIPTIONS[member.role]}
+                      className="rounded-md border border-gray-200 px-2 py-1 text-[10px] outline-none accent-focus disabled:bg-gray-50"
+                    >
+                      {Object.keys(ROLE_PERMISSIONS).map((role) => <option key={role} value={role}>{role}</option>)}
+                    </select>
+                    {member.role !== 'Owner' && (
+                      <button type="button" onClick={() => removeTeamMember(member)} className="rounded p-1 text-red-500 hover:bg-red-50" aria-label={`Remove ${member.name}`}>
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </SettingsSection>
+
+            <SettingsSection
+              icon={History}
+              title="Audit log"
+              description="Review changes made by administrators and team members."
+            >
+              <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-3">
+                <p className="text-[11px] text-gray-500">{auditLog.length} recorded entr{auditLog.length === 1 ? 'y' : 'ies'}</p>
+                <button type="button" onClick={handleClearAuditLog} disabled={!auditLog.length} className="text-[11px] font-medium text-red-600 hover:underline disabled:opacity-40">
+                  Clear log
+                </button>
+              </div>
+              <div className="mt-2 max-h-56 overflow-y-auto">
+                {auditLog.length > 0 ? auditLog.slice(0, 20).map((entry) => (
+                  <div key={entry.id} className="flex items-start gap-2 border-b border-gray-50 py-2 last:border-0">
+                    <History className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gray-400" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-medium" style={{ color: 'var(--color-text)' }}>{entry.action}</p>
+                      <p className="truncate text-[10px] text-gray-400">{entry.actor} · {entry.entity}{entry.details ? ` · ${entry.details}` : ''}</p>
+                    </div>
+                    <time className="shrink-0 text-[10px] text-gray-400">{new Date(entry.createdAt).toLocaleDateString()}</time>
+                  </div>
+                )) : <p className="py-3 text-center text-xs text-gray-500">No admin activity recorded yet.</p>}
+              </div>
             </SettingsSection>
 
             <SettingsSection
