@@ -12,6 +12,7 @@ import TermsConditions from './components/legal/ServiceTerms'
 import ReturnsPolicy from './components/legal/RefundsPolicy'
 import ComingSoonNotice from './components/ComingSoonNotice'
 import AdminLogin from './admin/AdminLogin'
+import { AdminForgotPassword, AdminRegister } from './admin/AdminAuthPages'
 import AdminLayout from './admin/AdminLayout'
 import Dashboard from './admin/Dashboard'
 import ProductsPage from './admin/ProductsPage'
@@ -111,6 +112,8 @@ export default function App() {
           <Route path="*" element={<HomePage />} />
 
           <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin/register" element={<AdminRegister />} />
+          <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="products" element={<ProductsPage />} />
