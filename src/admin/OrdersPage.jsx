@@ -20,6 +20,8 @@ import {
   CreditCard,
   MapPin,
   History,
+  Truck,
+  PackageCheck,
 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getOrders, saveOrders, getProducts } from './adminStore'
@@ -28,7 +30,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { useStatus } from '../components/status/StatusContext'
 import { formatKes } from '../config'
 
-const STATUSES = ['Pending', 'Confirmed', 'Delivered', 'Cancelled']
+const STATUSES = ['Pending', 'Confirmed', 'Packed', 'Shipped', 'Delivered', 'Cancelled']
 
 const STATUS_FILTERS = ['all', ...STATUSES]
 
@@ -39,6 +41,8 @@ const PAYMENT_METHODS = ['Not specified', 'M-Pesa', 'Cash', 'Card', 'Bank transf
 const STATUS_STYLES = {
   Pending: { bg: '#FEF3C7', color: '#B45309' },
   Confirmed: { bg: '#DBEAFE', color: '#1D4ED8' },
+  Packed: { bg: '#EDE9FE', color: '#6D28D9' },
+  Shipped: { bg: '#E0E7FF', color: '#4338CA' },
   Delivered: { bg: '#DCFCE7', color: '#16A34A' },
   Cancelled: { bg: '#FEE2E2', color: '#DC2626' },
 }
@@ -93,6 +97,9 @@ function normalizeOrder(order) {
     phone: order.phone || '',
     email: order.email || '',
     deliveryAddress: order.deliveryAddress || '',
+    carrier: order.carrier || '',
+    trackingNumber: order.trackingNumber || '',
+    fulfillmentNote: order.fulfillmentNote || '',
     history,
   }
 }
@@ -109,7 +116,23 @@ function statusHistoryEntry(status) {
 
 function withStatusHistory(order, status) {
   if (order.status === status) return order
-  return { ...order, status, history: [...(order.history || []), statusHistoryEntry(status)] }
+  const timestamp = new Date().toISOString()
+  return {
+    ...order,
+    status,
+    history: [...(order.history || []), { status, at: timestamp }],
+    fulfillmentTimestamps: {
+      ...(order.fulfillmentTimestamps || {}),
+      [status]: timestamp,
+    },
+  }
+}
+
+const FULFILLMENT_STAGES = ['Pending', 'Confirmed', 'Packed', 'Shipped', 'Delivered']
+
+function nextFulfillmentStatus(status) {
+  const index = FULFILLMENT_STAGES.indexOf(status)
+  return index >= 0 ? FULFILLMENT_STAGES[index + 1] || null : null
 }
 
 function emptyOrderForm() {
@@ -199,7 +222,7 @@ function exportOrdersCsv(list) {
   const headers = [
     'Order ID', 'Date', 'Customer', 'Phone', 'Email', 'Product', 'Quantity',
     'Unit price', 'Delivery fee', 'Total', 'Status', 'Payment status',
-    'Payment method', 'Delivery address', 'Notes',
+    'Payment method', 'Delivery address', 'Carrier', 'Tracking number', 'Notes',
   ]
 
   const rows = list.map((order) => {
@@ -208,7 +231,8 @@ function exportOrdersCsv(list) {
       normalized.id, normalized.date, normalized.customer, normalized.phone, normalized.email,
       normalized.product, normalized.quantity, normalized.unitPrice, normalized.deliveryFee,
       orderTotal(normalized), normalized.status, normalized.paymentStatus,
-      normalized.paymentMethod, normalized.deliveryAddress, normalized.notes,
+      normalized.paymentMethod, normalized.deliveryAddress, normalized.carrier,
+      normalized.trackingNumber, normalized.notes,
     ]
   })
 
@@ -293,6 +317,8 @@ export default function OrdersPage() {
    * ------------------------------------------------------------ */
   const stats = useMemo(() => {
     const pending = orders.filter((o) => o.status === 'Pending').length
+    const packed = orders.filter((o) => o.status === 'Packed').length
+    const shipped = orders.filter((o) => o.status === 'Shipped').length
     const delivered = orders.filter((o) => o.status === 'Delivered').length
     const cancelled = orders.filter((o) => o.status === 'Cancelled').length
     const confirmed = orders.filter((o) => o.status === 'Confirmed').length
@@ -301,7 +327,7 @@ export default function OrdersPage() {
     const unpaid = activeOrders.filter((o) => normalizeOrder(o).paymentStatus !== 'Paid').length
     const averageValue = activeOrders.length ? revenue / activeOrders.length : 0
 
-    return { total: orders.length, pending, delivered, cancelled, confirmed, revenue, averageValue, unpaid }
+    return { total: orders.length, pending, packed, shipped, delivered, cancelled, confirmed, revenue, averageValue, unpaid }
   }, [orders])
 
   /* ------------------------------------------------------------
@@ -487,7 +513,7 @@ export default function OrdersPage() {
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 xl:grid-cols-8">
         <StatCard
           icon={ClipboardList}
           iconClassName="accent-text"
@@ -496,6 +522,8 @@ export default function OrdersPage() {
           detail={`${stats.confirmed} confirmed`}
         />
         <StatCard icon={Clock3}  value={stats.pending} label="Pending" detail="Awaiting action" />
+        <StatCard icon={PackageCheck} value={stats.packed} label="Packed" detail="Ready to ship" />
+        <StatCard icon={Truck} value={stats.shipped} label="Shipped" detail="In transit" />
         <StatCard icon={CheckCircle2} value={stats.delivered} label="Delivered" detail="Completed orders" />
         <StatCard icon={XCircle} value={stats.cancelled} label="Cancelled" detail="Excluded from revenue" />
         <StatCard icon={BarChart3} value={formatKes(Math.round(stats.averageValue || 0))} label="Avg. order value" detail="Non-cancelled orders" />
@@ -942,6 +970,21 @@ export function OrderDetailsPage() {
     showSuccess(`Order status changed to ${status}`)
   }
 
+  const updateOrderFields = (fields) => {
+    const updated = orders.map((item) => item.id === order.id ? { ...item, ...fields } : item)
+    setOrders(updated)
+    saveOrders(updated)
+  }
+
+  const advanceFulfillment = () => {
+    const nextStatus = nextFulfillmentStatus(order.status)
+    if (!nextStatus) return
+    const updated = orders.map((item) => item.id === order.id ? withStatusHistory(item, nextStatus) : item)
+    setOrders(updated)
+    saveOrders(updated)
+    showSuccess(`Order marked ${nextStatus}`)
+  }
+
   const duplicate = () => {
     const copy = {
       ...order,
@@ -990,7 +1033,19 @@ export function OrderDetailsPage() {
               <p className="mt-1 text-2xl font-semibold text-gray-800">{formatKes(Math.round(total))}</p>
               <p className="mt-1 text-xs text-gray-500">Recorded on {order.date}</p>
             </div>
-            <StatusSelect value={order.status} onChange={updateStatus} />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {nextFulfillmentStatus(order.status) && (
+                <button
+                  type="button"
+                  onClick={advanceFulfillment}
+                  className="inline-flex items-center gap-1.5 rounded-md accent-bg px-2.5 py-1.5 text-[11px] font-medium text-white accent-hover-bg"
+                >
+                  {nextFulfillmentStatus(order.status) === 'Shipped' ? <Truck className="h-3.5 w-3.5" /> : <PackageCheck className="h-3.5 w-3.5" />}
+                  Mark {nextFulfillmentStatus(order.status)}
+                </button>
+              )}
+              <StatusSelect value={order.status} onChange={updateStatus} />
+            </div>
           </div>
 
           <div className="grid gap-4 py-5 sm:grid-cols-2">
@@ -1016,11 +1071,22 @@ export function OrderDetailsPage() {
           <section className="border border-gray-200 rounded-lg bg-white p-4">
             <h2 className="text-xs font-semibold tracking-wide ">Order progress</h2>
             <div className="mt-4 space-y-3">
-              {STATUSES.filter((status) => status !== 'Cancelled').map((status, index) => {
+              {FULFILLMENT_STAGES.map((status, index) => {
                 const active = order.status === status
-                const complete = ['Confirmed', 'Delivered'].indexOf(order.status) >= index
-                return <div key={status} className="flex items-center gap-2 text-xs"><span className={`h-2.5 w-2.5 rounded-full ${active || complete ? 'accent-bg' : 'bg-gray-200'}`} /><span className={active || complete ? 'font-medium text-gray-700' : 'text-gray-400'}>{status}</span></div>
+                const currentIndex = FULFILLMENT_STAGES.indexOf(order.status)
+                const complete = currentIndex >= index
+                const timestamp = order.fulfillmentTimestamps?.[status] || order.history?.find((entry) => entry.status === status)?.at
+                return (
+                  <div key={status} className="flex items-start gap-2 text-xs">
+                    <span className={`mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full ${active || complete ? 'accent-bg' : 'bg-gray-200'}`} />
+                    <span className={active || complete ? 'font-medium text-gray-700' : 'text-gray-400'}>
+                      {status}
+                      {timestamp && <span className="ml-2 text-[10px] font-normal text-gray-400">{formatMoment(timestamp)}</span>}
+                    </span>
+                  </div>
+                )
               })}
+              {order.status === 'Cancelled' && <div className="flex items-center gap-2 text-xs font-medium text-red-600"><span className="h-2.5 w-2.5 rounded-full bg-red-500" />Cancelled</div>}
             </div>
           </section>
 
@@ -1029,7 +1095,20 @@ export function OrderDetailsPage() {
               <CreditCard className="h-3.5 w-3.5" /> Payment
             </h2>
             <div className="mt-3 space-y-2 text-xs">
-              <DetailLine label="Status" value={<PaymentPill status={order.paymentStatus} />} />
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-gray-500">Status</span>
+                <select
+                  value={order.paymentStatus}
+                  onChange={(event) => {
+                    updateOrderFields({ paymentStatus: event.target.value })
+                    showSuccess(`Payment marked ${event.target.value}`)
+                  }}
+                  className="rounded border border-gray-200 bg-transparent px-2 py-1 text-[11px] outline-none accent-focus"
+                  aria-label="Payment status"
+                >
+                  {PAYMENT_STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
+                </select>
+              </div>
               <DetailLine label="Method" value={order.paymentMethod} />
               <DetailLine label="Total" value={formatKes(Math.round(total))} />
             </div>
@@ -1042,6 +1121,26 @@ export function OrderDetailsPage() {
             <div className="mt-3 space-y-2 text-xs">
               <DetailLine label="Address" value={order.deliveryAddress || '—'} />
               <DetailLine label="Fee" value={order.deliveryFee ? formatKes(order.deliveryFee) : 'Free'} />
+              <label className="block pt-2">
+                <span className="text-gray-500">Carrier</span>
+                <input
+                  value={order.carrier}
+                  onChange={(event) => updateOrderFields({ carrier: event.target.value })}
+                  onBlur={(event) => updateOrderFields({ carrier: event.target.value.trim() })}
+                  placeholder="e.g. Fargo Courier"
+                  className="mt-1 w-full rounded border border-gray-200 px-2 py-1.5 text-[11px] outline-none accent-focus"
+                />
+              </label>
+              <label className="block pt-1">
+                <span className="text-gray-500">Tracking number</span>
+                <input
+                  value={order.trackingNumber}
+                  onChange={(event) => updateOrderFields({ trackingNumber: event.target.value })}
+                  onBlur={(event) => updateOrderFields({ trackingNumber: event.target.value.trim() })}
+                  placeholder="Add tracking number"
+                  className="mt-1 w-full rounded border border-gray-200 px-2 py-1.5 text-[11px] outline-none accent-focus"
+                />
+              </label>
             </div>
           </section>
 
