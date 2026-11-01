@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { isPublicProduct } from '../data/products'
 import { getProducts } from '../admin/adminStore'
 import { useCart } from '../store/CartContext'
+import CartDrawer from './CartDrawer'
 
 const NAV = [
   { label: 'Home', href: '/' },
@@ -22,6 +23,7 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [recentSearches, setRecentSearches] = useState([])
+  const [cartOpen, setCartOpen] = useState(false)
   const [products, setProducts] = useState(() => getProducts().filter(isPublicProduct))
   const location = useLocation()
   const navigate = useNavigate()
@@ -37,11 +39,9 @@ export default function Header() {
   }, [location.pathname])
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [open])
+    document.body.style.overflow = open || cartOpen ? 'hidden' : ''
+    return () => { document.body.style.overflow = '' }
+  }, [cartOpen, open])
 
   useEffect(() => {
     try {
@@ -148,10 +148,10 @@ export default function Header() {
           </IconPopover>
 
           {/* Cart — visible on all screen sizes */}
-          <Link to="/cart" aria-label={`Cart with ${cartCount} items`} className="relative flex h-10 w-10 items-center justify-center rounded-md accent-hover-text">
+          <button type="button" onClick={() => setCartOpen(true)} aria-label={`Cart with ${cartCount} items`} className="relative flex h-10 w-10 items-center justify-center rounded-md accent-hover-text">
             <ShoppingCart className="h-5 w-5" />
             {cartCount > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold text-white accent-bg">{cartCount > 99 ? '99+' : cartCount}</span>}
-          </Link>
+          </button>
 
           {/* Mobile menu toggle */}
           <button
@@ -166,6 +166,7 @@ export default function Header() {
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
+        <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
       </div>
 
       {/* Mobile search panel */}
