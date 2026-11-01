@@ -1,11 +1,13 @@
 import { ArrowIcon } from './Icons'
 import { formatKes } from '../config'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Heart, Scale } from 'lucide-react'
 import { useCart } from '../store/CartContext'
 
 export default function ProductCard({ product, isCompared = false, compareDisabled = false, isFavorite = false, onToggleFavorite, onToggleCompare, viewMode = 'grid' }) {
   const { addToCart } = useCart()
+  const location = useLocation()
+  const productPath = location.pathname.startsWith('/customer/') ? `/customer/product/${product.id}` : `/product/${product.id}`
   return (
     <div className={`flex overflow-hidden rounded-lg border border-gray-300 transition-shadow hover:shadow-xl ${viewMode === 'list' ? 'flex-row' : 'flex-col'}`}>
       <div
@@ -83,7 +85,7 @@ export default function ProductCard({ product, isCompared = false, compareDisabl
 
         <div className="mt-0.5 grid grid-cols-2 gap-1.5 sm:mt-1 sm:flex sm:items-center sm:justify-between sm:gap-2">
           <Link
-            to={`/product/${product.id}`}
+            to={productPath}
             className="inline-flex min-w-0 items-center justify-center gap-1 rounded-md border border-gray-300 px-1.5 py-1 text-[0.65rem] font-medium transition-colors accent-hover-text hover:font-semibold sm:px-2.5 sm:py-1.5 sm:text-xs"
           >
             View details

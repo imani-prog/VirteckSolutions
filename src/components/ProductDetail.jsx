@@ -1,6 +1,6 @@
 // src/components/ProductDetail.jsx
 import { useEffect, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useLocation } from 'react-router-dom'
 import {
   ArrowLeft,
   Battery,
@@ -37,6 +37,9 @@ import { getProductReviews, saveProductReview } from '../store/engagementStore'
 
 export default function ProductDetail() {
   const { id } = useParams()
+  const location = useLocation()
+  const customerPortal = location.pathname.startsWith('/customer/')
+  const shopPath = customerPortal ? '/customer/shop' : '/shop'
   const products = getProducts()
   const product = products.find((item) => item.id === id && isPublicProduct(item))
   const [specsOpen, setSpecsOpen] = useState(false)
@@ -106,7 +109,7 @@ export default function ProductDetail() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-5 sm:py-10">
       <Link
-        to="/shop"
+        to={shopPath}
         className="mb-5 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold transition-colors accent-hover-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] sm:mb-6"
         
       >
@@ -280,7 +283,7 @@ export default function ProductDetail() {
               <p className="text-sm font-semibold uppercase tracking-wide accent-text">Keep browsing</p>
               <h2 className="mt-1 text-2xl font-semibold">You may also like</h2>
             </div>
-            <Link to={`/shop?category=${product.category}`} className="text-sm font-semibold accent-text accent-hover-text">
+            <Link to={`${shopPath}?category=${product.category}`} className="text-sm font-semibold accent-text accent-hover-text">
               View all
             </Link>
           </div>

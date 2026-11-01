@@ -141,7 +141,7 @@ export default function CustomerProfilePage() {
         <section className="rounded-lg border border-gray-200 bg-white">
           <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
             <div><h2 className="text-sm font-semibold">Recent orders</h2><p className="mt-1 text-xs text-gray-500">Your latest purchases and delivery status.</p></div>
-            <Link to="/shop" className="text-xs font-medium accent-text hover:underline">Shop more</Link>
+            <Link to="/customer/shop" className="text-xs font-medium accent-text hover:underline">Shop more</Link>
           </div>
           {orders.length ? (
             <div className="divide-y divide-gray-100">
@@ -157,7 +157,7 @@ export default function CustomerProfilePage() {
               ))}
             </div>
           ) : (
-            <div className="px-5 py-12 text-center"><Package className="mx-auto h-9 w-9 text-gray-300" /><p className="mt-3 text-sm font-semibold">No orders yet</p><p className="mt-1 text-xs text-gray-500">Your completed purchases will appear here.</p><Link to="/shop" className="mt-5 inline-flex rounded-md px-4 py-2 text-xs font-medium text-white accent-bg">Start shopping</Link></div>
+            <div className="px-5 py-12 text-center"><Package className="mx-auto h-9 w-9 text-gray-300" /><p className="mt-3 text-sm font-semibold">No orders yet</p><p className="mt-1 text-xs text-gray-500">Your completed purchases will appear here.</p><Link to="/customer/shop" className="mt-5 inline-flex rounded-md px-4 py-2 text-xs font-medium text-white accent-bg">Start shopping</Link></div>
           )}
         </section>
 
@@ -178,7 +178,7 @@ export default function CustomerProfilePage() {
             )}
           </section>
 
-          <Link to="/cart" className="block rounded-lg border border-gray-200 bg-white p-5 transition-colors hover:border-gray-400">
+          <Link to="/customer/cart" className="block rounded-lg border border-gray-200 bg-white p-5 transition-colors hover:border-gray-400">
             <div className="flex items-center justify-between"><div className="flex items-center gap-2"><ShoppingBag className="h-5 w-5 accent-text" /><h2 className="text-sm font-semibold">Shopping cart</h2></div><ChevronRight className="h-4 w-4 text-gray-400" /></div>
             <p className="mt-3 text-xs text-gray-500">{cartCount ? `${cartCount} item${cartCount === 1 ? '' : 's'} ready for checkout.` : 'Your saved cart is currently empty.'}</p>
           </Link>

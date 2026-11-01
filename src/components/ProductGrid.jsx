@@ -5,19 +5,21 @@ import ProductCard from './ProductCard'
 import { isPublicProduct } from '../data/products'
 import { getProducts } from '../admin/adminStore'
 import SortMenu from './SortMenu'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { formatKes } from '../config'
 import { PERSONALIZATION_KEYS, readLocalStorage, writeLocalStorage } from '../utils/personalization'
 
 
 export default function ProductGrid({ horizontalFilters = false, catalogMode = 'shop' }) {
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const products = useMemo(() => getProducts().filter(isPublicProduct), [])
   const catalogProducts = catalogMode === 'deals'
     ? products.filter((product) => product.badge === 'Deal')
     : products
-  const routeBase = catalogMode === 'deals' ? '/deals' : '/shop'
+  const customerShop = location.pathname.startsWith('/customer/')
+  const routeBase = customerShop ? '/customer/shop' : catalogMode === 'deals' ? '/deals' : '/shop'
   const queryCategory = searchParams.get('category') || 'all'
   const query = searchParams.get('q')?.trim() || ''
   const savedPreferences = readLocalStorage(PERSONALIZATION_KEYS.shopPreferences, {})
@@ -124,7 +126,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
 
   const selectCategory = (categoryId) => {
     setMobileDrawer(null)
-    navigate(categoryId === 'all' ? '/shop' : `/shop?category=${categoryId}`)
+    navigate(categoryId === 'all' ? routeBase : `${routeBase}?category=${categoryId}`)
   }
 
   const clearAllFilters = () => {
@@ -474,7 +476,7 @@ export default function ProductGrid({ horizontalFilters = false, catalogMode = '
                     </button>
                   )}
                   <Link
-                    to="/shop"
+                    to={routeBase}
                     className="rounded-md border px-3 py-2 text-xs font-semibold sm:text-sm"
                     style={{ borderColor: 'var(--color-line-soft)', color: 'var(--color-text)' }}
                   >

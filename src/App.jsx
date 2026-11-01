@@ -31,7 +31,7 @@ import StatusContainer from './components/status/StatusContainer'
 import CategoryProductsPage from './admin/CategoryProductsPage'
 import ProductDetailsPage from './admin/ProductDetailsModal'
 import { ProductFormPage } from './admin/ProductForm'
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { AccentProvider } from './accentTheme'
 import CartPage from './pages/CartPage'
@@ -41,6 +41,9 @@ import CustomerProfilePage from './pages/CustomerProfilePage'
 import CheckoutPage from './pages/CheckoutPage'
 import WishlistPage from './pages/WishlistPage'
 import CustomerOrderTrackingPage from './pages/CustomerOrderTrackingPage'
+import CustomerLayout from './customer/CustomerLayout'
+import CustomerShopPage from './customer/CustomerShopPage'
+import CustomerOrdersPage from './customer/CustomerOrdersPage'
 
 function ScrollToTop() {
   const { pathname, search } = useLocation()
@@ -115,13 +118,22 @@ export default function App() {
           <Route path="/why" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/cart" element={<Page includeFooter><CartPage /></Page>} />
-          <Route path="/checkout" element={<Page includeFooter><CheckoutPage /></Page>} />
+          <Route path="/checkout" element={<Navigate to="/customer/checkout" replace />} />
           <Route path="/customer/login" element={<CustomerLoginPage />} />
           <Route path="/customer/register" element={<CustomerRegisterPage />} />
           <Route path="/customer/forgot-password" element={<CustomerForgotPasswordPage />} />
-          <Route path="/customer/profile" element={<Page includeFooter><CustomerProfilePage /></Page>} />
-          <Route path="/customer/wishlist" element={<Page includeFooter><WishlistPage /></Page>} />
-          <Route path="/customer/orders/:orderId" element={<Page includeFooter><CustomerOrderTrackingPage /></Page>} />
+          <Route path="/customer" element={<CustomerLayout />}>
+            <Route index element={<Navigate to="shop" replace />} />
+            <Route path="shop" element={<CustomerShopPage />} />
+            <Route path="product/:id" element={<ProductDetail />} />
+            <Route path="dashboard" element={<CustomerProfilePage />} />
+            <Route path="profile" element={<CustomerProfilePage />} />
+            <Route path="orders" element={<CustomerOrdersPage />} />
+            <Route path="orders/:orderId" element={<CustomerOrderTrackingPage />} />
+            <Route path="wishlist" element={<WishlistPage />} />
+            <Route path="cart" element={<CartPage />} />
+            <Route path="checkout" element={<CheckoutPage />} />
+          </Route>
           <Route path="/privacy-policy" element={<Page includeFooter><PrivacyPolicy /></Page>} />
           <Route path="/terms-and-conditions" element={<Page includeFooter><TermsConditions /></Page>} />
           <Route path="/returns-policy" element={<Page includeFooter><ReturnsPolicy /></Page>} />

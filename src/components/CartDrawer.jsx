@@ -55,7 +55,7 @@ export default function CartDrawer({ open, onClose }) {
               <div className="flex items-center justify-between text-sm font-semibold"><span>Subtotal</span><span className="accent-text">{formatKes(subtotal)}</span></div>
               <p className="mt-1 text-[11px] text-gray-500">Delivery and taxes are calculated at checkout.</p>
               <button type="button" onClick={goToCart} className="mt-4 flex w-full items-center justify-center gap-2 rounded-md py-3 text-sm font-medium text-white accent-bg accent-hover-bg">View full cart <ArrowRight className="h-4 w-4" /></button>
-              <button type="button" onClick={() => { onClose(); navigate('/checkout') }} className="mt-2 w-full rounded-md border border-gray-300 py-2.5 text-xs font-medium hover:bg-gray-50">Proceed to checkout</button>
+              <button type="button" onClick={() => { onClose(); navigate('/customer/checkout') }} className="mt-2 w-full rounded-md border border-gray-300 py-2.5 text-xs font-medium hover:bg-gray-50">Proceed to checkout</button>
             </div>
           </>
         ) : (
