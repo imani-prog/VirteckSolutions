@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CheckCircle2, CreditCard, MapPin, Smartphone, Truck } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { formatKes } from '../config'
 import { getCustomerSession } from '../store/customerStore'
 import { useCart } from '../store/CartContext'
@@ -24,7 +24,6 @@ function Field({ label, ...props }) {
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart()
   const customer = getCustomerSession()
-  const navigate = useNavigate()
   const [form, setForm] = useState(() => ({ ...initialForm, fullName: customer?.name || '', email: customer?.email || '' }))
   const [error, setError] = useState('')
   const [order, setOrder] = useState(null)
