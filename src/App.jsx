@@ -36,6 +36,9 @@ import { useEffect } from 'react'
 import { AccentProvider } from './accentTheme'
 import CartPage from './pages/CartPage'
 import { CartProvider } from './store/CartContext'
+import { CustomerForgotPasswordPage, CustomerLoginPage, CustomerRegisterPage } from './pages/CustomerAuthPages'
+import CustomerProfilePage from './pages/CustomerProfilePage'
+import CheckoutPage from './pages/CheckoutPage'
 
 function ScrollToTop() {
   const { pathname, search } = useLocation()
@@ -110,6 +113,11 @@ export default function App() {
           <Route path="/why" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/cart" element={<Page includeFooter><CartPage /></Page>} />
+          <Route path="/checkout" element={<Page includeFooter><CheckoutPage /></Page>} />
+          <Route path="/customer/login" element={<CustomerLoginPage />} />
+          <Route path="/customer/register" element={<CustomerRegisterPage />} />
+          <Route path="/customer/forgot-password" element={<CustomerForgotPasswordPage />} />
+          <Route path="/customer/profile" element={<Page includeFooter><CustomerProfilePage /></Page>} />
           <Route path="/privacy-policy" element={<Page includeFooter><PrivacyPolicy /></Page>} />
           <Route path="/terms-and-conditions" element={<Page includeFooter><TermsConditions /></Page>} />
           <Route path="/returns-policy" element={<Page includeFooter><ReturnsPolicy /></Page>} />

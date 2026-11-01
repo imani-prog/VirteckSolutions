@@ -27,7 +27,12 @@ function write(key, value) {
 }
 
 export function getCustomerSession() {
-  return read(CUSTOMER_KEYS.session, null)
+  const session = read(CUSTOMER_KEYS.session, null)
+  if (session?.expiresAt && session.expiresAt <= Date.now()) {
+    clearCustomerSession()
+    return null
+  }
+  return session
 }
 
 export function saveCustomerSession(customer) {
