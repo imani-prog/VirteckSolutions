@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import {
+  clearCartItems,
   getCartItems,
   getCustomerSession,
   hydrateCartItems,
@@ -12,11 +13,14 @@ const CartContext = createContext(null)
 export function CartProvider({ children }) {
   const [customer, setCustomer] = useState(() => getCustomerSession())
   const [items, setItems] = useState(() => hydrateCartItems(getCartItems(getCustomerSession()?.id)))
+  const [cartOwnerId, setCartOwnerId] = useState(() => getCustomerSession()?.id || null)
 
   useEffect(() => {
     const syncCustomer = () => {
       const nextCustomer = getCustomerSession()
+      const nextOwnerId = nextCustomer?.id || null
       setCustomer(nextCustomer)
+      setCartOwnerId(nextOwnerId)
       setItems(hydrateCartItems(nextCustomer ? mergeGuestCart(nextCustomer.id) : getCartItems()))
     }
     window.addEventListener('virteck:customer-session', syncCustomer)
@@ -28,8 +32,8 @@ export function CartProvider({ children }) {
   }, [])
 
   useEffect(() => {
-    saveCartItems(items.map(({ product, ...item }) => item), customer?.id)
-  }, [customer?.id, items])
+    saveCartItems(items.map(({ product, ...item }) => item), cartOwnerId)
+  }, [cartOwnerId, items])
 
   const cartCount = items.reduce((total, item) => total + item.quantity, 0)
   const subtotal = items.reduce((total, item) => total + item.product.price * item.quantity, 0)
@@ -48,7 +52,10 @@ export function CartProvider({ children }) {
   }
 
   const removeFromCart = (productId) => updateQuantity(productId, 0)
-  const clearCart = () => setItems([])
+  const clearCart = () => {
+    clearCartItems(cartOwnerId)
+    setItems([])
+  }
 
   const value = useMemo(() => ({
     items, cartCount, subtotal, customer, addToCart, updateQuantity, removeFromCart, clearCart,

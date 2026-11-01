@@ -43,11 +43,20 @@ export function getCustomerCartKey(customerId = getCustomerSession()?.id) {
 }
 
 export function getCartItems(customerId) {
-  return read(getCustomerCartKey(customerId), [])
+  const items = read(getCustomerCartKey(customerId), [])
+  return Array.isArray(items) ? items : []
 }
 
 export function saveCartItems(items, customerId) {
-  write(getCustomerCartKey(customerId), items)
+  write(getCustomerCartKey(customerId), items.map((item) => ({
+    productId: item.productId,
+    quantity: Math.max(1, Math.min(99, Number(item.quantity) || 1)),
+    addedAt: item.addedAt || new Date().toISOString(),
+  })))
+}
+
+export function clearCartItems(customerId) {
+  try { localStorage.removeItem(getCustomerCartKey(customerId)) } catch {}
 }
 
 export function mergeGuestCart(customerId) {
@@ -61,7 +70,7 @@ export function mergeGuestCart(customerId) {
     else merged.push(guestItem)
   })
   saveCartItems(merged, customerId)
-  try { localStorage.removeItem(CUSTOMER_KEYS.guestCart) } catch {}
+  clearCartItems(null)
   return merged
 }
 
