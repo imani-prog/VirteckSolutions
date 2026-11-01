@@ -12,6 +12,8 @@ import {
   User,
   XCircle,
   Heart,
+  Award,
+  Star,
 } from 'lucide-react'
 import { formatKes } from '../config'
 import { getOrders } from '../admin/adminStore'
@@ -24,6 +26,7 @@ import { logoutCustomer } from '../store/customerAuth'
 import { notifyCustomerSessionChanged } from '../store/CartContext'
 import { useCart } from '../store/CartContext'
 import { PERSONALIZATION_KEYS, readLocalStorage } from '../utils/personalization'
+import { getCustomerLoyalty, getCustomerReviews } from '../store/engagementStore'
 
 const emptyProfile = {
   phone: '',
@@ -57,6 +60,8 @@ export default function CustomerProfilePage() {
   const customer = getCustomerSession()
   const { cartCount } = useCart()
   const wishlistCount = readLocalStorage(PERSONALIZATION_KEYS.favoriteProducts, []).length
+  const loyalty = getCustomerLoyalty(customer?.id)
+  const reviewCount = getCustomerReviews(customer?.id).length
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -121,6 +126,7 @@ export default function CustomerProfilePage() {
           <div className="flex items-center justify-between"><Package className="h-5 w-5 accent-text" /><span className="text-2xl font-semibold">{orders.length}</span></div>
           <p className="mt-3 text-xs text-gray-500">Total orders</p>
         </div>
+        <section className="mt-6 rounded-lg border border-gray-200 bg-white p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-50 text-amber-600"><Award className="h-5 w-5" /></div><div><h2 className="text-sm font-semibold">{loyalty.tier} rewards</h2><p className="mt-1 text-xs text-gray-500">{loyalty.points.toLocaleString()} points · {loyalty.deliveredOrders.length} completed order{loyalty.deliveredOrders.length === 1 ? '' : 's'}</p></div></div><p className="text-xs font-semibold text-amber-700">{loyalty.nextTier} tier</p></div><div className="mt-4 h-2 overflow-hidden rounded-full bg-gray-100"><div className="h-full rounded-full bg-amber-500" style={{ width: `${loyalty.progress}%` }} /></div><p className="mt-2 text-[11px] text-gray-500">{loyalty.tier === 'Gold' ? 'You have reached our highest rewards tier.' : `${loyalty.progress}% progress toward ${loyalty.nextTier}. Earn points from completed purchases.`}</p></section>
         <div className="rounded-lg border border-gray-200 bg-white p-4">
           <div className="flex items-center justify-between"><Clock3 className="h-5 w-5 text-amber-600" /><span className="text-2xl font-semibold">{activeOrders}</span></div>
           <p className="mt-3 text-xs text-gray-500">Orders in progress</p>
@@ -180,6 +186,7 @@ export default function CustomerProfilePage() {
             <div className="flex items-center justify-between"><div className="flex items-center gap-2"><Heart className="h-5 w-5 accent-text" /><h2 className="text-sm font-semibold">Wishlist</h2></div><ChevronRight className="h-4 w-4 text-gray-400" /></div>
             <p className="mt-3 text-xs text-gray-500">{wishlistCount ? `${wishlistCount} saved product${wishlistCount === 1 ? '' : 's'} waiting for you.` : 'Save products you want to revisit later.'}</p>
           </Link>
+          <div className="rounded-lg border border-gray-200 bg-white p-5"><div className="flex items-center gap-2"><Star className="h-5 w-5 text-amber-500" fill="currentColor" /><h2 className="text-sm font-semibold">Reviews shared</h2></div><p className="mt-3 text-xs text-gray-500">{reviewCount ? `You have shared ${reviewCount} product review${reviewCount === 1 ? '' : 's'}.` : 'Share your experience after shopping.'}</p></div>
         </div>
       </div>
     </div>
